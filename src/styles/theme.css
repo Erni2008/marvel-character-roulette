@@ -296,11 +296,15 @@ main { position: relative; z-index: 2; min-height: 100svh; outline: none; }
 .roulette-wheel > svg, .wheel-spin, .wheel-spin svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .wheel-shadow { position: absolute; inset: 4% 2% -4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), transparent); filter: blur(14px); transform: translateY(5%); }
 .wheel-spin { will-change: transform; }
-.seg { transition: filter 0.3s; }
-.seg-win { filter: brightness(1.6) saturate(1.2); animation: seg-win 0.6s ease-in-out infinite alternate; }
-@keyframes seg-win { to { filter: brightness(2.1) saturate(1.3); } }
-.seg-label { fill: #fff8ea; font-family: var(--cond); font-weight: 800; letter-spacing: 0.06em; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 3px; }
-.seg-label-win { fill: #fff; }
+.seg { stroke: none; }
+.seg-group { transition: filter 0.5s, opacity 0.5s; }
+.seg-divider { stroke: #f0c873; stroke-width: 3; stroke-opacity: 0.9; }
+.seg-stud { fill: #fff1c9; stroke: #6e4610; stroke-width: 2; }
+.seg-label { fill: #fff8ea; font-family: var(--cond); font-weight: 800; letter-spacing: 0.08em; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px; }
+.wheel-won .seg-group:not(.seg-win) { filter: brightness(0.45) saturate(0.6); }
+.seg-win { filter: brightness(1.25) saturate(1.15) drop-shadow(0 0 18px var(--glow)); animation: seg-win 0.7s ease-in-out infinite alternate; }
+.seg-win .seg-label { fill: #fff; }
+@keyframes seg-win { to { filter: brightness(1.5) saturate(1.25) drop-shadow(0 0 30px var(--glow)); } }
 .wheel-metal { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
 .wheel-bulbs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 .wheel-bulbs .bulb { animation: bulb 0.9s steps(1) infinite; }
@@ -556,7 +560,6 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
   30%, 50%, 70% { transform: translate3d(-6px, 2px, 0); }
   40%, 60% { transform: translate3d(6px, -1px, 0); }
 }
-.drawing-wheel.stage-1 .seg-label { opacity: 0.55; transition: opacity 0.4s; }
 .drawing-wheel.stage-3 .wheel-bulbs .bulb, .selection-ready .wheel-bulbs .bulb { animation: bulb 0.16s steps(1) infinite; }
 /* god rays behind the reveal */
 .reveal-rays { position: absolute; width: min(150vmin, 1300px); aspect-ratio: 1; opacity: 0; transform: scale(0.3) rotate(0); pointer-events: none; mix-blend-mode: screen; z-index: 4; transition: opacity 0.8s, transform 1.2s var(--ease-out); }

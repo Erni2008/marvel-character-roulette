@@ -165,7 +165,7 @@ function arc(r1: number, r2: number, a1: number, a2: number) {
 
 export function RouletteWheel({
   rotation = 0,
-  count = 40,
+  count = 16,
   entries,
   selectedIndex = -1,
   decorative = false,
@@ -189,100 +189,124 @@ export function RouletteWheel({
     return rotation.on('change', apply);
   }, [rotation]);
   const step = 360 / n;
+  // Geometry (viewBox 1000): bezel 500→452, faces 452→158, hub inside 158.
+  const R_OUT = 452,
+    R_IN = 158,
+    R_SPLIT = 318; // portrait window outside, name plate inside
+  const wedge = arc(R_IN, R_OUT, -step / 2, step / 2),
+    portraitWindow = arc(R_SPLIT, R_OUT - 6, -step / 2, step / 2),
+    chord = 2 * R_OUT * Math.sin(((step / 2) * Math.PI) / 180);
   const segments = useMemo(
     () =>
       Array.from({ length: n }, (_, i) => {
-        const c = entries?.[i],
-          ident = identity(c ?? { id: `x-${i}`, name: '', imagePath: '', enabled: true });
-        return { c, ident, d: arc(250, 452, i * step, (i + 1) * step) };
+        const c = entries?.[i];
+        return { c, ident: identity(c ?? { id: `x-${i}`, name: '', imagePath: '', enabled: true }) };
       }),
-    [n, entries, step],
+    [n, entries],
   );
-  const bulbs = 36;
+  const bulbs = Math.max(24, n * 2);
+  const won = selectedIndex >= 0;
   return (
-    <div className={`roulette-wheel ${decorative ? 'wheel-decorative' : ''}`}>
+    <div className={`roulette-wheel ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
       <div className="wheel-shadow" />
       <svg className="wheel-frame" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#fff1c9" />
-            <stop offset=".22" stopColor="#c8891f" />
-            <stop offset=".45" stopColor="#5e3a08" />
-            <stop offset=".62" stopColor="#f6d27f" />
-            <stop offset=".82" stopColor="#8a5a12" />
-            <stop offset="1" stopColor="#ffe6a3" />
+            <stop stopColor="#fff4d6" />
+            <stop offset=".25" stopColor="#d49a32" />
+            <stop offset=".5" stopColor="#6e4610" />
+            <stop offset=".72" stopColor="#f2cd78" />
+            <stop offset="1" stopColor="#8a5a14" />
           </linearGradient>
+          <radialGradient id={`${id}-bezel`}>
+            <stop offset=".9" stopColor="#1c1013" />
+            <stop offset=".96" stopColor="#2b1519" />
+            <stop offset="1" stopColor="#0a0507" />
+          </radialGradient>
         </defs>
-        <circle cx={C} cy={C} r="496" fill="#07070c" />
-        <circle cx={C} cy={C} r="470" fill="#14070b" />
+        <circle cx={C} cy={C} r="499" fill={`url(#${id}-gold)`} />
+        <circle cx={C} cy={C} r="490" fill={`url(#${id}-bezel)`} />
+        <circle cx={C} cy={C} r="462" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="10" />
       </svg>
       <div className="wheel-spin" ref={spin} style={typeof rotation === 'number' ? { transform: `rotate(${rotation}deg)` } : undefined}>
         <svg viewBox="0 0 1000 1000" aria-hidden="true">
           <defs>
-            <radialGradient id={`${id}-shade`} cx="50%" cy="50%" r="50%">
-              <stop offset=".5" stopColor="#000" stopOpacity=".55" />
-              <stop offset=".75" stopColor="#000" stopOpacity="0" />
-              <stop offset=".93" stopColor="#000" stopOpacity=".05" />
-              <stop offset="1" stopColor="#000" stopOpacity=".5" />
+            <clipPath id={`${id}-win`} clipPathUnits="userSpaceOnUse">
+              <path d={portraitWindow} />
+            </clipPath>
+            <linearGradient id={`${id}-fade`} x1="0" y1={C - R_OUT} x2="0" y2={C - R_SPLIT} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#000" stopOpacity="0" />
+              <stop offset=".55" stopColor="#000" stopOpacity=".1" />
+              <stop offset="1" stopColor="#000" stopOpacity=".85" />
+            </linearGradient>
+            <radialGradient id={`${id}-depth`} cx="50%" cy="50%" r="50%">
+              <stop offset=".3" stopColor="#000" stopOpacity=".5" />
+              <stop offset=".5" stopColor="#000" stopOpacity="0" />
+              <stop offset=".86" stopColor="#000" stopOpacity="0" />
+              <stop offset=".905" stopColor="#000" stopOpacity=".45" />
             </radialGradient>
           </defs>
           <g className="wheel-rotor">
-            {segments.map(({ d, ident }, i) => (
-              <path
-                key={i}
-                d={d}
-                fill={i % 10 === 0 ? '#16357a' : i % 2 ? '#7a0c1e' : '#1b1e29'}
-                className={i === selectedIndex ? 'seg seg-win' : 'seg'}
-                style={{ '--glow': ident.glow } as CSSProperties}
-                stroke="#c9ced8"
-                strokeOpacity=".35"
-                strokeWidth="1.6"
-                data-wheel-index={i}
-                data-selected={i === selectedIndex ? true : undefined}
-              />
-            ))}
-            <circle cx={C} cy={C} r="452" fill={`url(#${id}-shade)`} pointerEvents="none" />
-            {!decorative &&
-              segments.map(({ c }, i) => {
-                const a = (i + 0.5) * step,
-                  [x, y] = polar(c?.imagePath ? 318 : 352, a),
-                  label = c ? characterName(c, settings.language) : String(i + 1).padStart(2, '0');
-                const size = n > 48 ? 15 : n > 30 ? 19 : 24;
-                return (
-                  <text
-                    key={`t${i}`}
-                    x={x}
-                    y={y}
-                    className={i === selectedIndex ? 'seg-label seg-label-win' : 'seg-label'}
-                    fontSize={label.length > 15 ? size * 0.82 : size}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    transform={`rotate(${a - 90} ${x} ${y})`}
-                  >
-                    {label.toUpperCase()}
-                  </text>
-                );
-              })}
-            {!decorative &&
-              segments.map(({ c, ident }, i) => {
-                if (!c?.imagePath) return null;
-                const a = (i + 0.5) * step,
-                  [x, y] = polar(410, a);
-                return (
-                  <g key={`p${i}`} transform={`rotate(${a} ${x} ${y})`}>
-                    <clipPath id={`${id}-clip${i}`}>
-                      <circle cx={x} cy={y} r="30" />
-                    </clipPath>
-                    <circle cx={x} cy={y} r="33" fill="#120308" stroke="#f3c56b" strokeWidth="3" />
-                    <circle cx={x} cy={y} r="30" fill={ident.a} />
-                    <image href={asset(c.imagePath)} x={x - 30} y={y - 26} width="60" height="150" preserveAspectRatio="xMidYMin slice" clipPath={`url(#${id}-clip${i})`} />
-                  </g>
-                );
-              })}
+            {segments.map(({ c, ident }, i) => {
+              const a = (i + 0.5) * step,
+                label = c ? characterName(c, settings.language).toUpperCase() : '',
+                est = label.length * 13.5,
+                room = R_SPLIT - R_IN - 34;
+              return (
+                <g
+                  key={i}
+                  transform={`rotate(${a} ${C} ${C})`}
+                  className={`seg-group ${i === selectedIndex ? 'seg-win' : ''}`}
+                  style={{ '--glow': ident.glow } as CSSProperties}
+                >
+                  <path
+                    d={wedge}
+                    className="seg"
+                    fill={i % 2 ? '#8e0f22' : '#161a26'}
+                    data-wheel-index={i}
+                    data-selected={i === selectedIndex ? true : undefined}
+                  />
+                  {c?.imagePath && (
+                    <g clipPath={`url(#${id}-win)`}>
+                      <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={ident.a} opacity=".55" />
+                      <image
+                        href={asset(c.imagePath)}
+                        x={C - chord * 0.62}
+                        y={C - R_OUT + 4}
+                        width={chord * 1.24}
+                        height={chord * 2.6}
+                        preserveAspectRatio="xMidYMin slice"
+                      />
+                      <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={`url(#${id}-fade)`} />
+                    </g>
+                  )}
+                  <path d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)} fill="#e7b85a" opacity=".85" />
+                  {!decorative && label && (
+                    <text
+                      x={C}
+                      y={C - (R_IN + R_SPLIT) / 2}
+                      className="seg-label"
+                      fontSize={n > 20 ? 17 : 22}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      transform={`rotate(-90 ${C} ${C - (R_IN + R_SPLIT) / 2})`}
+                      {...(est > room ? { textLength: room, lengthAdjust: 'spacingAndGlyphs' } : {})}
+                    >
+                      {label}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
             {Array.from({ length: n }, (_, i) => {
-              const [x1, y1] = polar(452, i * step),
-                [x2, y2] = polar(250, i * step);
-              return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#d7dce6" strokeOpacity=".55" strokeWidth="1.6" />;
+              const [x1, y1] = polar(R_OUT, i * step),
+                [x2, y2] = polar(R_IN, i * step);
+              return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className="seg-divider" />;
+            })}
+            <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />
+            {Array.from({ length: n }, (_, i) => {
+              const [x, y] = polar(R_OUT - 10, i * step);
+              return <circle key={`s${i}`} cx={x} cy={y} r="6" className="seg-stud" />;
             })}
           </g>
         </svg>
@@ -290,23 +314,23 @@ export function RouletteWheel({
       <svg className="wheel-hub" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-hub`} x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#fff1c9" />
-            <stop offset=".3" stopColor="#b47a1a" />
+            <stop stopColor="#fff4d6" />
+            <stop offset=".3" stopColor="#c08524" />
             <stop offset=".55" stopColor="#4a2c05" />
-            <stop offset=".75" stopColor="#e9bf63" />
+            <stop offset=".78" stopColor="#ecc469" />
             <stop offset="1" stopColor="#6b430c" />
           </linearGradient>
           <radialGradient id={`${id}-core`}>
-            <stop stopColor="#2a0910" />
-            <stop offset=".8" stopColor="#0b0306" />
-            <stop offset="1" stopColor="#000" />
+            <stop stopColor="#3a0c15" />
+            <stop offset=".75" stopColor="#12050a" />
+            <stop offset="1" stopColor="#050203" />
           </radialGradient>
         </defs>
-                <circle cx={C} cy={C} r="238" fill={`url(#${id}-core)`} />
-        <circle cx={C} cy={C} r="205" fill="none" stroke="#f3c56b" strokeOpacity=".3" strokeWidth="2" strokeDasharray="3 9" />
+        <circle cx={C} cy={C} r={R_IN + 4} fill="#050203" opacity=".6" />
+        <circle cx={C} cy={C} r={R_IN} fill={`url(#${id}-hub)`} />
+        <circle cx={C} cy={C} r={R_IN - 12} fill={`url(#${id}-core)`} />
+        <circle cx={C} cy={C} r={R_IN - 24} fill="none" stroke="#f3c56b" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 10" />
       </svg>
-      <img className="wheel-metal" src={asset('art/wheel-hub.webp')} alt="" draggable={false} />
-      <img className="wheel-metal" src={asset('art/wheel-rim.webp')} alt="" draggable={false} />
       <svg className="wheel-bulbs" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
           <radialGradient id={`${id}-bulb`}>
@@ -316,11 +340,11 @@ export function RouletteWheel({
           </radialGradient>
         </defs>
         {Array.from({ length: bulbs }, (_, i) => {
-          const [x, y] = polar(485, (360 / bulbs) * i);
+          const [x, y] = polar(476, (360 / bulbs) * (i + 0.5));
           return (
             <g key={i} className={`bulb bulb-${i % 2}`}>
-              <circle cx={x} cy={y} r="22" fill={`url(#${id}-bulb)`} opacity=".55" />
-              <circle cx={x} cy={y} r="6" fill="#fff6d8" />
+              <circle cx={x} cy={y} r="18" fill={`url(#${id}-bulb)`} opacity=".6" />
+              <circle cx={x} cy={y} r="5.5" fill="#fff6d8" />
             </g>
           );
         })}
@@ -330,7 +354,7 @@ export function RouletteWheel({
       </div>
       <div className="wheel-gloss" />
       <div className="wheel-pointer" aria-hidden="true">
-        <svg viewBox="0 0 80 110">
+        <svg viewBox="0 0 80 120">
           <defs>
             <linearGradient id={`${id}-ptr`} x1="0" x2="1">
               <stop stopColor="#fff3d1" />
@@ -338,8 +362,9 @@ export function RouletteWheel({
               <stop offset="1" stopColor="#7a4e12" />
             </linearGradient>
           </defs>
-          <path d="M40 106 L8 30 A34 34 0 1 1 72 30 Z" fill={`url(#${id}-ptr)`} stroke="#3a0208" strokeWidth="3" />
-          <circle cx="40" cy="34" r="13" fill="#c8102e" stroke="#fff1c9" strokeWidth="3" />
+          <path d="M40 116 L10 34 A32 32 0 1 1 70 34 Z" fill={`url(#${id}-ptr)`} stroke="#2a0106" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M40 104 L20 40 L60 40 Z" fill="#000" opacity=".18" />
+          <circle cx="40" cy="34" r="12" fill="#c8102e" stroke="#fff1c9" strokeWidth="3" />
         </svg>
       </div>
     </div>

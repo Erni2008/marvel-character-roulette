@@ -3,6 +3,7 @@ import { motionValue, useMotionValue } from 'motion/react';
 import { cardShufflePose, DECK_SIZE } from '../domain/shuffle';
 import { selectionProgress, wheelStopAngle } from '../domain/game';
 import type { Character, SelectionMethod } from '../domain/game';
+const WHEEL_SLOTS = 16;
 interface Options {
   method: SelectionMethod;
   entries: Character[];
@@ -54,7 +55,17 @@ export function useSelectionSequence({
     done.current = false;
     const winner = options.current.prepare();
     setCharacter(winner);
-    const list = entries.some((c) => c.id === winner.id) ? entries : [winner, ...entries];
+    // A readable wheel: the winner plus a random handful of others, never the whole roster.
+    const shuffled = <T,>(a: T[]) => {
+      const r = [...a];
+      for (let i = r.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [r[i], r[j]] = [r[j], r[i]];
+      }
+      return r;
+    };
+    const others = shuffled(entries.filter((c) => c.id !== winner.id)).slice(0, WHEEL_SLOTS - 1),
+      list = shuffled([winner, ...others]);
     setWheelEntries(list);
     const index = list.findIndex((c) => c.id === winner.id),
       target = wheelStopAngle(index, list.length);

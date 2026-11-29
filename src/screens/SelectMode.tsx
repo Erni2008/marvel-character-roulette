@@ -81,7 +81,7 @@ export default function SelectMode() {
           )}
         >
           <div className="mode-art roulette-mode-art">
-            <RouletteWheel decorative entries={characters.slice(0, 24)} />
+            <RouletteWheel decorative entries={characters.slice(0, 12)} />
           </div>
           <div className="mode-copy">
             <span className="mode-index">02</span>
