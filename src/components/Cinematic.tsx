@@ -7,6 +7,7 @@ import type { Character } from '../domain/game';
 import { asset, identity, monogram } from '../domain/identity';
 import { useGame } from '../app/Store';
 import { sfx } from '../fx/sound';
+import { drawSliceTop, heroBitmapNow, preloadHeroes } from '../graphics/heroBitmaps';
 
 export type Tone = 'red' | 'blue' | 'green' | 'silver' | 'gold';
 const hues: Record<Tone, string> = {
@@ -209,6 +210,90 @@ export function RouletteWheel({
   );
   const bulbs = dense ? 48 : Math.max(24, n * 2);
   const won = selectedIndex >= 0;
+  // Dense wheels are painted once into a bitmap; spinning is then a pure GPU rotation of one layer.
+  const disc = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!dense) return;
+    const canvas = disc.current;
+    if (!canvas) return;
+    let cancelled = false;
+    const paint = () => {
+      if (cancelled) return;
+      const css = canvas.parentElement?.clientWidth || 700,
+        S = Math.round(Math.min(2048, Math.max(600, css * Math.min(2, window.devicePixelRatio || 1))));
+      canvas.width = S;
+      canvas.height = S;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(S / 1000, 0, 0, S / 1000, 0, 0);
+      const rad = Math.PI / 180,
+        half = (step / 2) * rad;
+      segments.forEach(({ c, ident }, i) => {
+        const a = (i + 0.5) * step;
+        ctx.save();
+        ctx.translate(C, C);
+        ctx.rotate(a * rad);
+        ctx.translate(-C, -C);
+        // wedge pointing up, like the SVG base frame
+        ctx.beginPath();
+        ctx.arc(C, C, R_OUT, -Math.PI / 2 - half, -Math.PI / 2 + half);
+        ctx.arc(C, C, R_IN, -Math.PI / 2 + half, -Math.PI / 2 - half, true);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 ? '#8e0f22' : '#161a26';
+        ctx.fill();
+        ctx.clip();
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = ident.a;
+        ctx.fillRect(C - 80, C - R_OUT, 160, R_OUT - R_IN);
+        ctx.globalAlpha = 1;
+        const bmp = c?.imagePath ? heroBitmapNow(asset(c.imagePath)) : null;
+        if (bmp) drawSliceTop(ctx, bmp, C - 75, C - R_OUT - 6, 150, 380);
+        const fade = ctx.createLinearGradient(0, C - R_OUT, 0, C - R_SPLIT);
+        fade.addColorStop(0, 'rgba(0,0,0,0)');
+        fade.addColorStop(0.55, 'rgba(0,0,0,0.1)');
+        fade.addColorStop(1, 'rgba(0,0,0,0.85)');
+        ctx.fillStyle = fade;
+        ctx.fillRect(C - 80, C - R_OUT, 160, R_OUT - R_IN);
+        // identity colour band on the rim
+        ctx.beginPath();
+        ctx.arc(C, C, R_OUT, -Math.PI / 2 - half, -Math.PI / 2 + half);
+        ctx.arc(C, C, R_OUT - 16, -Math.PI / 2 + half, -Math.PI / 2 - half, true);
+        ctx.closePath();
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = ident.glow;
+        ctx.fill();
+        ctx.restore();
+      });
+      // dividers
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const [x1, y1] = polar(R_OUT, i * step),
+          [x2, y2] = polar(R_IN, i * step);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+      // depth
+      const depth = ctx.createRadialGradient(C, C, 0, C, C, 500);
+      depth.addColorStop(0.3, 'rgba(0,0,0,0.5)');
+      depth.addColorStop(0.5, 'rgba(0,0,0,0)');
+      depth.addColorStop(0.86, 'rgba(0,0,0,0)');
+      depth.addColorStop(0.905, 'rgba(0,0,0,0.45)');
+      ctx.fillStyle = depth;
+      ctx.beginPath();
+      ctx.arc(C, C, R_OUT, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    paint(); // colours first, portraits as soon as they are decoded
+    const srcs = segments.flatMap(({ c }) => (c?.imagePath ? [asset(c.imagePath)] : []));
+    preloadHeroes(srcs).then(paint);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dense, segments]);
   return (
     <div className={`roulette-wheel ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
       <div className="wheel-shadow" />
@@ -232,6 +317,7 @@ export function RouletteWheel({
         <circle cx={C} cy={C} r="462" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="10" />
       </svg>
       <div className="wheel-spin" ref={spin} style={typeof rotation === 'number' ? { transform: `rotate(${rotation}deg)` } : undefined}>
+        {dense && <canvas ref={disc} className="wheel-disc" aria-hidden="true" />}
         <svg viewBox="0 0 1000 1000" aria-hidden="true">
           <defs>
             <clipPath id={`${id}-win`} clipPathUnits="userSpaceOnUse">
@@ -271,11 +357,14 @@ export function RouletteWheel({
                   <path
                     d={wedge}
                     className="seg"
-                    fill={i % 2 ? '#8e0f22' : '#161a26'}
+                    fill={dense ? (i === selectedIndex ? ident.glow : 'transparent') : i % 2 ? '#8e0f22' : '#161a26'}
+                    fillOpacity={dense && i === selectedIndex ? 0.35 : undefined}
+                    stroke={dense && i === selectedIndex ? '#ffe3a0' : undefined}
+                    strokeWidth={dense && i === selectedIndex ? 3 : undefined}
                     data-wheel-index={i}
                     data-selected={i === selectedIndex ? true : undefined}
                   />
-                  {c?.imagePath && (
+                  {!dense && c?.imagePath && (
                     <g clipPath={`url(#${id}-win)`}>
                       <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={ident.a} opacity=".55" />
                       <image
@@ -289,11 +378,7 @@ export function RouletteWheel({
                       <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={`url(#${id}-fade)`} />
                     </g>
                   )}
-                  {dense ? (
-                    <path d={arc(R_OUT - 16, R_OUT, -step / 2, step / 2)} fill={ident.glow} opacity=".9" />
-                  ) : (
-                    <path d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)} fill="#e7b85a" opacity=".85" />
-                  )}
+                  {!dense && <path d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)} fill="#e7b85a" opacity=".85" />}
                   {!decorative && !dense && label && (
                     <text
                       x={C}
@@ -311,12 +396,12 @@ export function RouletteWheel({
                 </g>
               );
             })}
-            {Array.from({ length: n }, (_, i) => {
+            {!dense && Array.from({ length: n }, (_, i) => {
               const [x1, y1] = polar(R_OUT, i * step),
                 [x2, y2] = polar(R_IN, i * step);
               return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className={dense ? 'seg-divider seg-divider-thin' : 'seg-divider'} />;
             })}
-            <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />
+            {!dense && <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />}
             {!dense && Array.from({ length: n }, (_, i) => {
               const [x, y] = polar(R_OUT - 10, i * step);
               return <circle key={`s${i}`} cx={x} cy={y} r="6" className="seg-stud" />;

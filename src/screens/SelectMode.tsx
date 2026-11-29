@@ -3,9 +3,15 @@ import { ArrowUpRight, ChevronLeft } from 'lucide-react';
 import { motion as m } from 'motion/react';
 import type { SelectionMethod } from '../domain/game';
 import { useGame } from '../app/Store';
+import { preloadHeroes } from '../graphics/heroBitmaps';
+import { asset } from '../domain/identity';
 import { CardFan, MetallicButton, RouletteWheel } from '../components/Cinematic';
 export default function SelectMode() {
   const { t, navigate, start, motion, catalogReady, characters } = useGame();
+  // Decode wheel portraits while the player is choosing, so the spin starts fully painted.
+  useEffect(() => {
+    preloadHeroes(characters.filter((c) => c.enabled && c.imagePath).map((c) => asset(c.imagePath)));
+  }, [characters]);
   const [armed, setArmed] = useState<SelectionMethod | null>(null);
   const activation = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(

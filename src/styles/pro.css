@@ -240,3 +240,23 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; background: #
 .sequence-skip { border-radius: 999px !important; }
 .next-control.tone-gold .btn-plate, .guess-controls .tone-gold .btn-plate { background: linear-gradient(180deg, #ffffff, #dcdce4) !important; }
 .guess-controls .tone-gold { color: #111 !important; }
+
+/* ---------------------------------------------------------------- WHEEL PERFORMANCE */
+.wheel-disc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wheel-spin { will-change: transform; transform: translateZ(0); backface-visibility: hidden; contain: strict; }
+.drawing-wheel.stage-1 .selection-wheel-wrap .roulette-wheel { filter: none !important; }
+.wheel-bulbs { mix-blend-mode: normal !important; }
+.wheel-live-portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wheel-live-portrait img { opacity: 0; transition: opacity 0.25s; }
+.wheel-live-portrait { transition: none !important; }
+.wheel-pointer { will-change: transform; }
+/* stage beams: same look, no live blur/blend (those were re-composited every frame) */
+.bg-beam {
+  filter: none !important; mix-blend-mode: normal !important; will-change: transform;
+  background: linear-gradient(180deg, rgba(255, 220, 170, 0.10), rgba(255, 60, 80, 0.035) 50%, transparent 80%) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+}
+.app-shell:has(.drawing-wheel) .bg-beam, .app-shell:has(.drawing-wheel) .bg-embers i { animation-play-state: paused !important; }
+.bg-grain { mix-blend-mode: normal !important; opacity: 0.035 !important; }
+.bg-floor { filter: none !important; }

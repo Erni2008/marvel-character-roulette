@@ -7,6 +7,7 @@ import { useGame } from '../app/Store';
 import { Burst, CharacterCard, RouletteWheel } from '../components/Cinematic';
 import { useSelectionSequence } from '../hooks/useSelectionSequence';
 import { sfx } from '../fx/sound';
+import { drawSliceTop, heroBitmapNow } from '../graphics/heroBitmaps';
 import type { CSSProperties } from 'react';
 export default function Selection() {
   const { session, characters, prepare, reveal, enterGuess, motion, t, settings } = useGame(),
@@ -25,17 +26,33 @@ export default function Selection() {
   const progressBar = useRef<HTMLDivElement>(null),
     pointer = useRef<HTMLDivElement>(null),
     liveImg = useRef<HTMLImageElement>(null),
+    liveCanvas = useRef<HTMLCanvasElement>(null),
     liveName = useRef<HTMLSpanElement>(null),
     liveBox = useRef<HTMLDivElement>(null);
   // Hub readout: who is under the pointer right now. Direct DOM writes, no re-render per tick.
   const wheelList = useRef(seq.wheelEntries);
   wheelList.current = seq.wheelEntries;
-  const showLive = (i: number) => {
+  const showLive = (i: number, final = false) => {
     const c = wheelList.current[i];
     if (!c) return;
+    const src = c.imagePath ? asset(c.imagePath) : '';
+    // While spinning: blit a pre-decoded bitmap into a canvas (no image decode per tick).
+    const cv = liveCanvas.current;
+    if (cv) {
+      const size = Math.round((cv.clientWidth || 240) * Math.min(2, window.devicePixelRatio || 1));
+      if (cv.width !== size) cv.width = cv.height = size;
+      const ctx = cv.getContext('2d'),
+        bmp = src ? heroBitmapNow(src) : null;
+      if (ctx) {
+        ctx.clearRect(0, 0, size, size);
+        if (bmp) drawSliceTop(ctx, bmp, size * 0.04, size * 0.06, size * 0.92, size * 2.4);
+      }
+      cv.style.opacity = final ? '0' : '1';
+    }
+    // At rest: the crisp full-resolution portrait.
     if (liveImg.current) {
-      const src = c.imagePath ? asset(c.imagePath) : '';
-      if (liveImg.current.getAttribute('src') !== src) liveImg.current.src = src;
+      if (final && liveImg.current.getAttribute('src') !== src) liveImg.current.src = src;
+      liveImg.current.style.opacity = final ? '1' : '0';
     }
     if (liveName.current) liveName.current.textContent = characterName(c, settings.language);
     liveBox.current?.style.setProperty('--live', identity(c).glow);
@@ -54,7 +71,8 @@ export default function Selection() {
       lastSound = 0,
       lastV = 0,
       lastT = performance.now(),
-      stopped = false;
+      stopped = false,
+      pointerEl: HTMLElement | null = null;
     return seq.rotation.on('change', (v) => {
       const now = performance.now(),
         vel = Math.abs(v - lastV) / Math.max(1, now - lastT); // deg per ms
@@ -75,17 +93,17 @@ export default function Selection() {
         lastSound = now;
         sfx.tick(Math.min(1, vel / 1.2));
       }
-      const p = pointer.current?.querySelector<HTMLElement>('.wheel-pointer');
-      if (p) {
-        p.classList.remove('flick');
-        void p.offsetWidth;
-        p.classList.add('flick');
-      }
+      // flick the pointer without forcing a layout per peg
+      pointerEl ??= pointer.current?.querySelector<HTMLElement>('.wheel-pointer') ?? null;
+      pointerEl?.animate(
+        [{ rotate: '0deg' }, { rotate: `${-6 - Math.min(12, vel * 10)}deg`, offset: 0.3 }, { rotate: '0deg' }],
+        { duration: 140, easing: 'ease-out' },
+      );
     });
   }, [isWheel, seq.rotation, seq.wheelEntries.length, seq.progress]);
   // Lock the readout to the winner once the wheel has settled (also covers skip).
   useEffect(() => {
-    if (isWheel && seq.selectedIndex >= 0) showLive(seq.selectedIndex);
+    if (isWheel && seq.selectedIndex >= 0) showLive(seq.selectedIndex, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWheel, seq.selectedIndex, seq.wheelEntries]);
   const stopShuffle = useRef<(() => void) | null>(null);
@@ -144,6 +162,7 @@ export default function Selection() {
               <RouletteWheel rotation={seq.rotation} entries={seq.wheelEntries} restRotation={seq.wheelRest} selectedIndex={seq.selectedIndex} />
               <div className="wheel-live" ref={liveBox} aria-hidden="true">
                 <div className="wheel-live-portrait">
+                  <canvas ref={liveCanvas} />
                   <img ref={liveImg} alt="" draggable={false} />
                 </div>
                 <span ref={liveName} className="wheel-live-name" />
