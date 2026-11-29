@@ -194,7 +194,8 @@ export function RouletteWheel({
   // Geometry (viewBox 1000): bezel 500→452, faces 452→158, hub inside 158.
   const R_OUT = 452,
     R_IN = 158,
-    R_SPLIT = 318; // portrait window outside, name plate inside
+    dense = n > 24, // whole roster: every slot is a portrait sliver, names live in the hub readout
+    R_SPLIT = dense ? R_IN + 18 : 318; // portrait window outside, name plate inside
   const wedge = arc(R_IN, R_OUT, -step / 2, step / 2),
     portraitWindow = arc(R_SPLIT, R_OUT - 6, -step / 2, step / 2),
     chord = 2 * R_OUT * Math.sin(((step / 2) * Math.PI) / 180);
@@ -206,7 +207,7 @@ export function RouletteWheel({
       }),
     [n, entries],
   );
-  const bulbs = Math.max(24, n * 2);
+  const bulbs = dense ? 48 : Math.max(24, n * 2);
   const won = selectedIndex >= 0;
   return (
     <div className={`roulette-wheel ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
@@ -279,17 +280,21 @@ export function RouletteWheel({
                       <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={ident.a} opacity=".55" />
                       <image
                         href={asset(c.imagePath)}
-                        x={C - chord * 0.62}
-                        y={C - R_OUT + 4}
-                        width={chord * 1.24}
-                        height={chord * 2.6}
+                        x={dense ? C - 75 : C - chord * 0.62}
+                        y={dense ? C - R_OUT - 6 : C - R_OUT + 4}
+                        width={dense ? 150 : chord * 1.24}
+                        height={dense ? 380 : chord * 2.6}
                         preserveAspectRatio="xMidYMin slice"
                       />
                       <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={`url(#${id}-fade)`} />
                     </g>
                   )}
-                  <path d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)} fill="#e7b85a" opacity=".85" />
-                  {!decorative && label && (
+                  {dense ? (
+                    <path d={arc(R_OUT - 16, R_OUT, -step / 2, step / 2)} fill={ident.glow} opacity=".9" />
+                  ) : (
+                    <path d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)} fill="#e7b85a" opacity=".85" />
+                  )}
+                  {!decorative && !dense && label && (
                     <text
                       x={C}
                       y={ly}
@@ -309,16 +314,27 @@ export function RouletteWheel({
             {Array.from({ length: n }, (_, i) => {
               const [x1, y1] = polar(R_OUT, i * step),
                 [x2, y2] = polar(R_IN, i * step);
-              return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className="seg-divider" />;
+              return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className={dense ? 'seg-divider seg-divider-thin' : 'seg-divider'} />;
             })}
             <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />
-            {Array.from({ length: n }, (_, i) => {
+            {!dense && Array.from({ length: n }, (_, i) => {
               const [x, y] = polar(R_OUT - 10, i * step);
               return <circle key={`s${i}`} cx={x} cy={y} r="6" className="seg-stud" />;
             })}
           </g>
         </svg>
       </div>
+      {dense && (
+        <svg className="wheel-lens" viewBox="0 0 1000 1000" aria-hidden="true">
+          <path
+            d={`${arc(R_IN, R_OUT, 0, 359.99)} ${arc(R_IN, R_OUT + 4, -Math.max(step, 3) / 2, Math.max(step, 3) / 2)}`}
+            fillRule="evenodd"
+            fill="#05020a"
+            opacity=".42"
+          />
+          <path d={arc(R_IN, R_OUT + 4, -Math.max(step, 3) / 2, Math.max(step, 3) / 2)} fill="none" stroke="#ffe3a0" strokeWidth="3.5" strokeLinejoin="round" />
+        </svg>
+      )}
       <svg className="wheel-hub" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-hub`} x1="0" y1="0" x2="1" y2="1">

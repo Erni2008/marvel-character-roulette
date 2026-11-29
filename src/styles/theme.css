@@ -299,6 +299,7 @@ main { position: relative; z-index: 2; min-height: 100svh; outline: none; }
 .seg { stroke: none; }
 .seg-group { transition: filter 0.5s, opacity 0.5s; }
 .seg-divider { stroke: #f0c873; stroke-width: 3; stroke-opacity: 0.9; }
+.seg-divider-thin { stroke-width: 1.4; stroke-opacity: 0.55; stroke: #000; }
 .seg-stud { fill: #fff1c9; stroke: #6e4610; stroke-width: 2; }
 .seg-label { fill: #fff8ea; font-family: var(--cond); font-weight: 800; letter-spacing: 0.08em; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px; }
 .wheel-won .seg-group:not(.seg-win) { filter: brightness(0.45) saturate(0.6); }
@@ -1190,3 +1191,14 @@ html[lang='en'] .rb-value::before { content: 'ROUND '; }
   .gallery-zoom-card { height: min(86svh, 760px) !important; }
   .gallery-hints { width: 420px; }
 }
+
+/* ================================================================ wheel: live hub readout */
+.selection-wheel-wrap .wheel-center { display: none; }
+.wheel-live { --live: #f3c56b; position: absolute; inset: 34.6%; border-radius: 50%; z-index: 2; pointer-events: none; display: grid; place-items: center; }
+.wheel-live-portrait { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--live) 45%, #12050a), #07020a 72%); box-shadow: inset 0 0 0 3px rgba(243, 197, 107, 0.55), inset 0 -40px 50px rgba(0, 0, 0, 0.85), 0 0 40px color-mix(in srgb, var(--live) 40%, transparent); transition: background 0.18s, box-shadow 0.18s; }
+.wheel-live-portrait img { position: absolute; left: 50%; top: 6%; width: 92%; transform: translateX(-50%); object-fit: cover; object-position: top; height: 240%; }
+.wheel-live-portrait img:not([src]), .wheel-live-portrait img[src=''] { display: none; }
+.wheel-live-name { position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%); width: 120%; text-align: center; font: 800 clamp(11px, 1.9vmin, 18px) var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px #000, 0 0 14px color-mix(in srgb, var(--live) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wheel-lens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 210, 120, 0.55)); }
+.wheel-won .wheel-lens { opacity: 0; transition: opacity 0.4s; }
+.wheel-live-name { font-size: clamp(12px, 2.3vmin, 22px); bottom: 8%; }

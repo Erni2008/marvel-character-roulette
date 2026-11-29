@@ -80,12 +80,11 @@ test('roulette runs the full sequence and its physical stopping angle matches se
   const style = await page.locator('.wheel-spin').getAttribute('style');
   const angle = Number(style?.match(/rotate\(([-\d.]+)/)?.[1]);
   const count = await page.locator('.wheel-rotor path[data-wheel-index]').count();
-  expect(count).toBeLessThanOrEqual(16);
   const selected = Math.min(count - 1, Math.floor((((-angle % 360) + 360) % 360) / (360 / count)));
   expect(selected).toBe(index);
   await expect(page.locator(`.wheel-rotor path[data-wheel-index="${index}"]`)).toHaveAttribute('data-selected', 'true');
   const shown = await page.getByTestId('selection-result').textContent();
-  const winLabel = await page.locator(`.wheel-rotor path[data-wheel-index="${index}"] ~ text`).textContent();
+  const winLabel = (await page.locator(".wheel-live-name").textContent())?.toUpperCase();
   expect(shown?.toUpperCase()).toBe(winLabel);
   await expect(page.locator('.guess-screen')).toBeVisible();
   const s = await page.evaluate(() => JSON.parse(sessionStorage.getItem('roulette.session.v3')!));

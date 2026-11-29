@@ -23,7 +23,23 @@ export default function Selection() {
     }),
     isWheel = snapshot.method === 'roulette';
   const progressBar = useRef<HTMLDivElement>(null),
-    pointer = useRef<HTMLDivElement>(null);
+    pointer = useRef<HTMLDivElement>(null),
+    liveImg = useRef<HTMLImageElement>(null),
+    liveName = useRef<HTMLSpanElement>(null),
+    liveBox = useRef<HTMLDivElement>(null);
+  // Hub readout: who is under the pointer right now. Direct DOM writes, no re-render per tick.
+  const wheelList = useRef(seq.wheelEntries);
+  wheelList.current = seq.wheelEntries;
+  const showLive = (i: number) => {
+    const c = wheelList.current[i];
+    if (!c) return;
+    if (liveImg.current) {
+      const src = c.imagePath ? asset(c.imagePath) : '';
+      if (liveImg.current.getAttribute('src') !== src) liveImg.current.src = src;
+    }
+    if (liveName.current) liveName.current.textContent = characterName(c, settings.language);
+    liveBox.current?.style.setProperty('--live', identity(c).glow);
+  };
   useEffect(
     () =>
       seq.progress.on('change', (value) =>
@@ -53,6 +69,7 @@ export default function Selection() {
         return;
       }
       last = i;
+      showLive(i);
       // at top speed pegs blur together: thin them out like a real wheel's flapper
       if (now - lastSound > (vel > 1 ? 55 : 28)) {
         lastSound = now;
@@ -66,6 +83,11 @@ export default function Selection() {
       }
     });
   }, [isWheel, seq.rotation, seq.wheelEntries.length, seq.progress]);
+  // Lock the readout to the winner once the wheel has settled (also covers skip).
+  useEffect(() => {
+    if (isWheel && seq.selectedIndex >= 0) showLive(seq.selectedIndex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isWheel, seq.selectedIndex, seq.wheelEntries]);
   const stopShuffle = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (seq.stage === 1) {
@@ -120,6 +142,12 @@ export default function Selection() {
           <>
             <m.div className="selection-wheel-wrap" ref={pointer} style={{ opacity: seq.wheelOpacity }}>
               <RouletteWheel rotation={seq.rotation} entries={seq.wheelEntries} restRotation={seq.wheelRest} selectedIndex={seq.selectedIndex} />
+              <div className="wheel-live" ref={liveBox} aria-hidden="true">
+                <div className="wheel-live-portrait">
+                  <img ref={liveImg} alt="" draggable={false} />
+                </div>
+                <span ref={liveName} className="wheel-live-name" />
+              </div>
             </m.div>
             <m.div
               className="wheel-reveal-card"
