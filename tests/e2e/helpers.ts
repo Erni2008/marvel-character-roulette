@@ -3,11 +3,11 @@ export const prefsKey = 'character-roulette.settings.v3';
 export const sessionKey = 'roulette.session.v3';
 export async function openApp(page: Page) {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'PLAY', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(PLAY|ИГРАТЬ)$/ })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 export async function select(page: Page, method = 'CARD DRAW') {
-  await page.getByRole('button', { name: 'PLAY', exact: true }).click();
+  await page.getByRole('button', { name: /^(PLAY|ИГРАТЬ)$/ }).click();
   await page.locator(method === 'CARD DRAW' ? '.mode-card-draw' : '.mode-roulette').click();
   await expect(page.locator('.guess-screen')).toBeVisible();
 }

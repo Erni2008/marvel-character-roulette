@@ -169,7 +169,9 @@ export function RouletteWheel({
   entries,
   selectedIndex = -1,
   decorative = false,
+  restRotation = 0,
 }: {
+  restRotation?: number;
   rotation?: number | MotionValue<number>;
   count?: number;
   entries?: Character[];
@@ -250,8 +252,14 @@ export function RouletteWheel({
             {segments.map(({ c, ident }, i) => {
               const a = (i + 0.5) * step,
                 label = c ? characterName(c, settings.language).toUpperCase() : '',
-                est = label.length * 13.5,
-                room = R_SPLIT - R_IN - 34;
+                room = R_SPLIT - R_IN - 30,
+                base = n > 20 ? 17 : 22,
+                fit = Math.max(13, Math.min(base, room / (label.length * 0.62))),
+                squeeze = label.length * fit * 0.62 > room,
+                // read upright where the wheel comes to rest: flip labels that land on the left half
+                screen = (((a + restRotation) % 360) + 360) % 360,
+                flip = screen > 180,
+                ly = C - (R_IN + R_SPLIT) / 2;
               return (
                 <g
                   key={i}
@@ -284,13 +292,13 @@ export function RouletteWheel({
                   {!decorative && label && (
                     <text
                       x={C}
-                      y={C - (R_IN + R_SPLIT) / 2}
+                      y={ly}
                       className="seg-label"
-                      fontSize={n > 20 ? 17 : 22}
+                      fontSize={fit}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      transform={`rotate(-90 ${C} ${C - (R_IN + R_SPLIT) / 2})`}
-                      {...(est > room ? { textLength: room, lengthAdjust: 'spacingAndGlyphs' } : {})}
+                      transform={`rotate(${flip ? 90 : -90} ${C} ${ly})`}
+                      {...(squeeze ? { textLength: room, lengthAdjust: 'spacingAndGlyphs' } : {})}
                     >
                       {label}
                     </text>

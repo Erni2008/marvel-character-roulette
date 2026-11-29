@@ -44,7 +44,8 @@ export function useSelectionSequence({
     [frontVisible, setFrontVisible] = useState(restored),
     [stage, setStage] = useState(0),
     [selectedIndex, setSelectedIndex] = useState(-1),
-    [wheelEntries, setWheelEntries] = useState(entries);
+    [wheelEntries, setWheelEntries] = useState(entries),
+    [wheelRest, setWheelRest] = useState(0);
   const frame = useRef(0),
     hold = useRef<ReturnType<typeof setTimeout> | null>(null),
     done = useRef(false),
@@ -69,6 +70,7 @@ export function useSelectionSequence({
     setWheelEntries(list);
     const index = list.findIndex((c) => c.id === winner.id),
       target = wheelStopAngle(index, list.length);
+    setWheelRest(target);
     let start = performance.now(),
       elapsed = 0,
       currentStage = -1,
@@ -169,6 +171,7 @@ export function useSelectionSequence({
     stage,
     selectedIndex,
     wheelEntries,
+    wheelRest,
     skip,
     progress,
     rotation,

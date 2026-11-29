@@ -31,7 +31,7 @@ test('standalone manifest, versioned art/fonts/screen precache and offline gamep
     expect(urls.some((url) => url.includes(asset))).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'PLAY', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(PLAY|ИГРАТЬ)$/ })).toBeVisible();
   await select(page, 'ROULETTE');
   await expect(page.locator('.guess-character')).toBeVisible();
   await context.setOffline(false);

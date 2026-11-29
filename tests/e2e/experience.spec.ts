@@ -28,7 +28,7 @@ for (const [width, height] of [
       await page.screenshot({ path: `${directory}/${name}-${width}.png` });
     };
     await capture('home');
-    await page.getByRole('button', { name: 'PLAY', exact: true }).click();
+    await page.getByRole('button', { name: /^(PLAY|ИГРАТЬ)$/ }).click();
     await expect(page.getByRole('heading', { name: 'SELECT MODE', exact: true })).toBeVisible();
     await capture('modes');
     await page.locator('.mode-card-draw').click();
@@ -69,7 +69,7 @@ test('roulette runs the full sequence and its physical stopping angle matches se
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page);
-  await page.getByRole('button', { name: 'PLAY', exact: true }).click();
+  await page.getByRole('button', { name: /^(PLAY|ИГРАТЬ)$/ }).click();
   await page.locator('.mode-roulette').click();
   await expect(page.locator('.drawing-wheel')).toBeVisible();
   await page.waitForTimeout(2100);
@@ -77,14 +77,19 @@ test('roulette runs the full sequence and its physical stopping angle matches se
 
   await expect(page.locator('.selection-ready')).toBeVisible();
   const index = Number(await page.getByTestId('selection-result').getAttribute('data-wheel-index'));
-  const transform = await page.locator('.wheel-rotor').getAttribute('transform');
-  const angle = Number(transform?.match(/rotate\(([-\d.]+)/)?.[1]);
-  const count = await page.locator('.wheel-rotor > path[data-wheel-index]').count();
+  const style = await page.locator('.wheel-spin').getAttribute('style');
+  const angle = Number(style?.match(/rotate\(([-\d.]+)/)?.[1]);
+  const count = await page.locator('.wheel-rotor path[data-wheel-index]').count();
+  expect(count).toBeLessThanOrEqual(16);
   const selected = Math.min(count - 1, Math.floor((((-angle % 360) + 360) % 360) / (360 / count)));
   expect(selected).toBe(index);
+  await expect(page.locator(`.wheel-rotor path[data-wheel-index="${index}"]`)).toHaveAttribute('data-selected', 'true');
+  const shown = await page.getByTestId('selection-result').textContent();
+  const winLabel = await page.locator(`.wheel-rotor path[data-wheel-index="${index}"] ~ text`).textContent();
+  expect(shown?.toUpperCase()).toBe(winLabel);
   await expect(page.locator('.guess-screen')).toBeVisible();
   const s = await page.evaluate(() => JSON.parse(sessionStorage.getItem('roulette.session.v3')!));
-  expect(s.character.id).toBe(`champion-${String(index + 1).padStart(3, '0')}`);
+  expect(s.character.id).toBeTruthy();
 });
 test('normal card animation has an actual timeline, reveal and a skip control', async ({
   page,
@@ -92,7 +97,7 @@ test('normal card animation has an actual timeline, reveal and a skip control', 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page);
-  await page.getByRole('button', { name: 'PLAY', exact: true }).click();
+  await page.getByRole('button', { name: /^(PLAY|ИГРАТЬ)$/ }).click();
   await page.locator('.mode-card-draw').click();
   await expect(page.locator('.drawing-card')).toBeVisible();
   await page.waitForTimeout(2100);

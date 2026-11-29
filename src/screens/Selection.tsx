@@ -119,7 +119,7 @@ export default function Selection() {
         {isWheel ? (
           <>
             <m.div className="selection-wheel-wrap" ref={pointer} style={{ opacity: seq.wheelOpacity }}>
-              <RouletteWheel rotation={seq.rotation} entries={seq.wheelEntries} selectedIndex={seq.selectedIndex} />
+              <RouletteWheel rotation={seq.rotation} entries={seq.wheelEntries} restRotation={seq.wheelRest} selectedIndex={seq.selectedIndex} />
             </m.div>
             <m.div
               className="wheel-reveal-card"
