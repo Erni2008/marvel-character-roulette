@@ -231,3 +231,179 @@
   .ts-hud .home-navigation button { min-width: 0; padding: 8px 2px; letter-spacing: 0.04em; font-size: calc(9.5px * var(--ui-text-scale)); line-height: 1.15; text-align: center; }
   .ts-hud .home-navigation button span { overflow-wrap: anywhere; }
 }
+
+/* =====================================================================
+   Streamer skin: neon, energy, big type, a proper "wow" on the win.
+   Everything animates with transform/opacity only (60 fps on iPad).
+   ===================================================================== */
+.custom-screen { --neon: #ff2e55; --neon-2: #ff7a2e; --neon-soft: rgba(255, 46, 85, 0.35); }
+
+/* ---------- header */
+.custom-screen .page-title { display: grid; justify-items: center; gap: 6px; }
+.cw-live {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 99px;
+  font: 800 calc(11px * var(--ui-text-scale)) var(--cond); letter-spacing: 0.22em; color: #fff;
+  background: linear-gradient(90deg, rgba(255, 46, 85, 0.9), rgba(255, 46, 85, 0.55));
+  box-shadow: 0 0 18px var(--neon-soft), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.cw-live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: cw-blink 1.4s ease-in-out infinite; }
+@keyframes cw-blink { 50% { opacity: 0.25; } }
+.custom-screen .page-title h1.metallic-title {
+  transform: skewX(-6deg);
+  text-shadow: 0 0 22px rgba(255, 46, 85, 0.55), 0 0 2px rgba(255, 255, 255, 0.9), 0 6px 26px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* ---------- HUD panel */
+.custom-screen .cw-editor {
+  border: 0; border-radius: 0; position: relative;
+  clip-path: polygon(0 18px, 18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 46, 85, 0.1), transparent 120px),
+    linear-gradient(160deg, rgba(24, 14, 26, 0.94), rgba(10, 7, 14, 0.94));
+  box-shadow: none;
+}
+.custom-screen .cw-editor::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; padding: 1.5px;
+  clip-path: inherit;
+  background: linear-gradient(160deg, var(--neon), rgba(255, 46, 85, 0.15) 35%, rgba(255, 255, 255, 0.06) 60%, var(--neon-2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.custom-screen .cw-editor input:not([type='checkbox']) { border-radius: 10px; background: rgba(0, 0, 0, 0.45); }
+.custom-screen .cw-editor input:focus { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(255, 46, 85, 0.25), 0 0 22px rgba(255, 46, 85, 0.35); }
+.custom-screen .cw-add-btn { border-radius: 10px; box-shadow: 0 0 18px rgba(255, 46, 85, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+.cw-count { display: inline-flex; align-items: center; gap: 8px; }
+.cw-capacity { position: relative; display: inline-block; width: 64px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.cw-capacity i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, var(--neon), var(--neon-2)); box-shadow: 0 0 10px var(--neon); transition: width 0.3s var(--ease-out); }
+
+/* entry cards: slanted "player number" badge, neon strip, glow on hover */
+.custom-screen .cw-item {
+  grid-template-columns: 34px 40px 1fr 32px 32px; border-radius: 10px; border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, rgba(8, 5, 12, 0.6)), rgba(255, 255, 255, 0.02) 60%);
+  transition: transform 0.18s var(--ease-out), border-color 0.2s, box-shadow 0.2s;
+}
+.custom-screen .cw-item::before { top: 6px; bottom: 6px; width: 3px; box-shadow: 0 0 10px var(--c); }
+.custom-screen .cw-item:hover { transform: translateX(3px); border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 25%, transparent); }
+.custom-screen .cw-num {
+  display: grid; place-items: center; height: 24px; margin-left: 4px; transform: skewX(-12deg);
+  font: 900 13px var(--display); font-style: italic; color: #fff;
+  background: color-mix(in srgb, var(--c) 45%, rgba(0, 0, 0, 0.5)); border-radius: 4px;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 35%, transparent);
+}
+.custom-screen .cw-thumb { border-radius: 8px; }
+.custom-screen .cw-text { font-weight: 800; letter-spacing: 0.01em; }
+.custom-screen .cw-tools > button { border-radius: 8px; transform: skewX(-8deg); }
+.custom-screen .cw-tools > button > * { transform: skewX(8deg); }
+.custom-screen .cw-tools > button:hover:not(:disabled) { border-color: var(--neon); box-shadow: 0 0 14px rgba(255, 46, 85, 0.35); }
+
+/* ---------- stage around the wheel */
+.custom-screen .cw-spot { background: radial-gradient(45% 48% at 50% 44%, rgba(255, 46, 85, 0.24), transparent 72%); }
+.cw-beams { position: absolute; inset: -12% -10% 6%; z-index: -1; pointer-events: none; overflow: hidden; }
+.cw-beams i {
+  position: absolute; top: -10%; width: 12%; height: 120%;
+  background: linear-gradient(180deg, rgba(255, 46, 85, 0.13), transparent 70%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  filter: blur(10px); transform-origin: 50% 0;
+}
+.cw-beams i:first-child { left: 18%; rotate: 16deg; }
+.cw-beams i:last-child { right: 18%; rotate: -16deg; }
+.custom-screen.is-spinning .cw-beams i { animation: cw-beam 1.2s ease-in-out infinite alternate; }
+@keyframes cw-beam { to { opacity: 0.4; } }
+
+/* neon halo ring behind the wheel: idles slowly, races while spinning */
+.cw-halo {
+  position: absolute; inset: -5%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, var(--neon), transparent 18%, var(--neon-2) 32%, transparent 50%, var(--neon) 66%, transparent 82%, var(--neon-2));
+  -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 91%, #000 96%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 88%, #000 91%, #000 96%, transparent 100%);
+  filter: blur(4px); opacity: 0.85;
+  animation: cw-halo 14s linear infinite;
+}
+.custom-screen.is-spinning .cw-halo { animation-duration: 1.6s; opacity: 1; }
+@keyframes cw-halo { to { rotate: 360deg; } }
+.cw-floor {
+  position: absolute; left: 6%; right: 6%; bottom: -9%; height: 16%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 46, 85, 0.45), rgba(255, 46, 85, 0.08) 60%, transparent);
+  filter: blur(6px);
+}
+
+/* the spin button calls for attention while idle */
+.custom-screen .cw-spin:not(:disabled) { animation: cw-cta 2.2s ease-in-out infinite; }
+@keyframes cw-cta {
+  0%, 100% { box-shadow: 0 10px 30px rgba(255, 46, 85, 0.35), 0 0 0 0 rgba(255, 46, 85, 0.45); }
+  50% { box-shadow: 0 10px 40px rgba(255, 46, 85, 0.6), 0 0 0 12px rgba(255, 46, 85, 0); }
+}
+.cw-keys { margin: -8px 0 0; color: var(--pro-text-2); font: 700 12px var(--cond); letter-spacing: 0.14em; text-transform: uppercase; }
+.cw-keys kbd {
+  display: inline-block; padding: 2px 7px; margin-left: 4px; border-radius: 6px; font: 800 11px var(--cond); color: #fff;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-bottom-width: 3px;
+}
+
+/* ---------- the win */
+.custom-screen .cw-result-backdrop { background: radial-gradient(60% 60% at 50% 45%, rgba(60, 6, 20, 0.6), rgba(3, 2, 6, 0.92)); }
+/* the chamfered card shape lives on pseudo layers, so the WINNER tag, shockwave and confetti can break out of it */
+.custom-screen .cw-result {
+  overflow: visible; background: none; border: 0; border-radius: 0; padding-top: 50px; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+  --chamfer: polygon(0 22px, 22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+.custom-screen .cw-result::after {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; clip-path: var(--chamfer);
+  background: radial-gradient(70% 45% at 50% 30%, color-mix(in srgb, var(--win) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(34, 14, 26, 0.97), rgba(10, 6, 14, 0.98));
+}
+.custom-screen .cw-result::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; padding: 2px; clip-path: var(--chamfer);
+  background: linear-gradient(150deg, var(--neon), var(--win) 45%, var(--neon-2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.cw-flash { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #fff; animation: cw-flash 0.55s ease-out forwards; }
+@keyframes cw-flash { from { opacity: 0.85; } to { opacity: 0; } }
+.cw-shock {
+  position: absolute; left: 50%; top: 34%; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
+  border: 4px solid var(--win); pointer-events: none; z-index: -1;
+  animation: cw-shock 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes cw-shock { from { scale: 0.3; opacity: 1; } to { scale: 4.2; opacity: 0; } }
+.cw-winner-tag {
+  position: absolute; top: -18px; left: 50%; translate: -50% 0;
+  padding: 7px 22px; font: 900 calc(20px * var(--ui-text-scale)) var(--display); font-style: italic; letter-spacing: 0.08em; color: #fff;
+  background: linear-gradient(90deg, var(--neon), var(--neon-2));
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: 0 0 30px var(--neon); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.custom-screen .cw-result-kicker { color: rgba(255, 255, 255, 0.7); letter-spacing: 0.26em; }
+.cw-result-medal { position: relative; display: grid; place-items: center; }
+.cw-medal-ring {
+  position: absolute; inset: -10px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--neon), var(--win), var(--neon-2), var(--neon));
+  -webkit-mask: radial-gradient(closest-side, transparent 90%, #000 92%);
+  mask: radial-gradient(closest-side, transparent 90%, #000 92%);
+  animation: cw-halo 3s linear infinite; filter: drop-shadow(0 0 10px var(--neon));
+}
+.custom-screen .cw-result-portrait, .custom-screen .cw-result-emblem { box-shadow: 0 0 60px color-mix(in srgb, var(--win) 45%, transparent); }
+.custom-screen .cw-result-text {
+  position: relative; font-size: clamp(34px, 7.5vmin, 64px); letter-spacing: 0.01em;
+  text-shadow: 0 0 24px rgba(255, 46, 85, 0.7), 0 0 2px #fff, 0 6px 24px rgba(0, 0, 0, 0.7);
+}
+/* glitch echoes on the name */
+.custom-screen .cw-result-text::before, .custom-screen .cw-result-text::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.7;
+}
+.custom-screen .cw-result-text::before { color: #00e5ff; animation: cw-glitch-a 2.6s steps(1) infinite; }
+.custom-screen .cw-result-text::after { color: #ff2e55; animation: cw-glitch-b 2.6s steps(1) infinite; }
+@keyframes cw-glitch-a { 0%, 86%, 100% { translate: 0 0; opacity: 0; } 88% { translate: -3px 1px; opacity: 0.7; } 92% { translate: 2px -1px; opacity: 0.7; } }
+@keyframes cw-glitch-b { 0%, 86%, 100% { translate: 0 0; opacity: 0; } 89% { translate: 3px -1px; opacity: 0.7; } 93% { translate: -2px 1px; opacity: 0.7; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-live i, .cw-halo, .custom-screen .cw-spin, .cw-medal-ring, .custom-screen .cw-result-text::before,
+  .custom-screen .cw-result-text::after, .custom-screen.is-spinning .cw-beams i { animation: none !important; }
+}
+.cw-count, .cw-clear-all { white-space: nowrap; }
+@media (max-width: 520px) {
+  .cw-capacity { display: none; }
+  .cw-clear-all { padding: 0 8px; letter-spacing: 0.06em; }
+  .custom-screen .page-title { padding: 0 52px; }
+}

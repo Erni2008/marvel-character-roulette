@@ -285,6 +285,10 @@ export default function CustomWheel() {
           <ArrowLeft />
         </MetallicButton>
         <div className="page-title">
+          <span className="cw-live" aria-hidden="true">
+            <i />
+            {t('STREAM WHEEL', 'СТРИМ-РУЛЕТКА')}
+          </span>
           <h1 className="metallic-title">{state.title.trim() || t('CUSTOM WHEEL', 'СВОЯ РУЛЕТКА')}</h1>
           <p>{t('Type anything — hero names show their portrait', 'Впишите что угодно — имена героев покажут портрет')}</p>
         </div>
@@ -322,8 +326,11 @@ export default function CustomWheel() {
           <p className="cw-hint">{t('Paste a list: one entry per line', 'Можно вставить список целиком: каждая строка — отдельный пункт')}</p>
 
           <div className="cw-meta">
-            <span>
+            <span className="cw-count">
               {t('Entries', 'Пунктов')} <b>{count}</b> / {MAX_ENTRIES}
+              <i className="cw-capacity" aria-hidden="true">
+                <i style={{ width: `${(count / MAX_ENTRIES) * 100}%` }} />
+              </i>
             </span>
             <button className={`cw-clear-all ${confirmClear ? 'is-armed' : ''}`} onClick={clearAll} disabled={spinning || !count}>
               <ListX size={15} />
@@ -438,13 +445,24 @@ export default function CustomWheel() {
 
         <div className="cw-stage">
           <div className="cw-spot" aria-hidden="true" />
+          <div className="cw-beams" aria-hidden="true">
+            <i />
+            <i />
+          </div>
           <div className="cw-wheel-wrap" ref={wheelWrap}>
+            <div className="cw-halo" aria-hidden="true" />
+            <div className="cw-floor" aria-hidden="true" />
             <RouletteWheel variant="custom" rotation={rotation} entries={slots.length ? slots : undefined} count={16} restRotation={rest} selectedIndex={winnerIndex} decorative={!slots.length} />
           </div>
           <MetallicButton className="play-button cw-spin" onClick={spin} disabled={!canSpin}>
             <RotateCw className={spinning ? 'cw-spin-icon' : ''} />
             <span>{spinning ? t('SPINNING…', 'КРУТИМ…') : t('SPIN', 'КРУТИТЬ')}</span>
           </MetallicButton>
+          {count >= MIN_SPIN_ENTRIES && !spinning && (
+            <p className="cw-keys" aria-hidden="true">
+              {t('or press', 'или нажмите')} <kbd>Enter</kbd>
+            </p>
+          )}
           {count < MIN_SPIN_ENTRIES && <p className="cw-need">{t('Add at least two entries to spin', 'Чтобы крутить, нужно минимум два пункта')}</p>}
         </div>
       </div>
@@ -469,19 +487,46 @@ export default function CustomWheel() {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={motion ? { type: 'spring', stiffness: 160, damping: 17 } : { duration: 0 }}
             >
+              {motion && <i className="cw-flash" aria-hidden="true" />}
+              {motion && <i className="cw-shock" aria-hidden="true" />}
               {motion && <Burst color={glow} />}
+              {motion && <Burst color="#ff2e55" count={22} />}
               <img className="cw-result-rays" src={asset('art/rays.webp')} alt="" aria-hidden="true" />
+              <m.span
+                className="cw-winner-tag"
+                initial={motion ? { opacity: 0, scale: 2.4, rotate: -8 } : false}
+                animate={{ opacity: 1, scale: 1, rotate: -3 }}
+                transition={motion ? { type: 'spring', stiffness: 420, damping: 18, delay: 0.12 } : { duration: 0 }}
+              >
+                {t('WINNER', 'ПОБЕДИТЕЛЬ')}
+              </m.span>
               <span className="cw-result-kicker">{state.title.trim() || t('THE WHEEL CHOSE', 'РУЛЕТКА ВЫБРАЛА')}</span>
-              {resultHero ? (
-                <div className="cw-result-portrait">
-                  <img src={asset(resultHero.imagePath)} alt="" draggable={false} style={faceCropStyle(resultHero.imagePath, 1, 0.42)} />
-                </div>
-              ) : (
-                <div className="cw-result-emblem" aria-hidden="true">
-                  {monogram(result.text) || '★'}
-                </div>
-              )}
-              <h2 className="cw-result-text">{result.text}</h2>
+              <m.div
+                className="cw-result-medal"
+                initial={motion ? { opacity: 0, scale: 0.3, rotate: -40 } : false}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={motion ? { type: 'spring', stiffness: 170, damping: 14, delay: 0.05 } : { duration: 0 }}
+              >
+                <i className="cw-medal-ring" aria-hidden="true" />
+                {resultHero ? (
+                  <div className="cw-result-portrait">
+                    <img src={asset(resultHero.imagePath)} alt="" draggable={false} style={faceCropStyle(resultHero.imagePath, 1, 0.42)} />
+                  </div>
+                ) : (
+                  <div className="cw-result-emblem" aria-hidden="true">
+                    {monogram(result.text) || '★'}
+                  </div>
+                )}
+              </m.div>
+              <m.h2
+                className="cw-result-text"
+                data-text={result.text}
+                initial={motion ? { opacity: 0, scale: 1.7, y: -10, filter: 'blur(10px)' } : false}
+                animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                transition={motion ? { duration: 0.45, delay: 0.32, ease: [0.2, 1.4, 0.4, 1] } : { duration: 0 }}
+              >
+                {result.text}
+              </m.h2>
               <div className="cw-result-actions">
                 <MetallicButton className="play-button" onClick={spin}>
                   <RotateCw />
