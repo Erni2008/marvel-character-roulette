@@ -90,7 +90,7 @@ function readScreen(session: GameSession | null): Screen {
       result: 'summary',
     };
   const candidate = aliases[key] ?? key;
-  const valid = ['home', 'modes', 'draw', 'guess', 'settings', 'stats', 'summary', 'gallery'];
+  const valid = ['home', 'modes', 'draw', 'guess', 'settings', 'stats', 'summary', 'gallery', 'custom'];
   if (!valid.includes(candidate)) return 'home';
   if (['guess', 'summary'].includes(candidate) && !session?.character) return 'home';
   if (candidate === 'draw' && !session) return 'modes';
@@ -275,7 +275,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       navigate(settingsReturn);
       return;
     }
-    if (screen === 'stats' || screen === 'modes' || screen === 'summary') {
+    if (screen === 'stats' || screen === 'modes' || screen === 'summary' || screen === 'gallery' || screen === 'custom') {
       navigate('home');
       return;
     }

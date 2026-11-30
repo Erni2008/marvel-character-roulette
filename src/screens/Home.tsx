@@ -1,4 +1,4 @@
-import { BarChart3, Gamepad2, Images, Layers, Play, Settings, Volume2, VolumeX } from 'lucide-react';
+import { BarChart3, Disc3, Gamepad2, Images, Layers, Play, Settings, Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion as m } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -146,6 +146,10 @@ export default function Home() {
           <button onClick={() => navigate('modes')}>
             <Gamepad2 size={18} />
             <span>{t('MODES', 'РЕЖИМЫ')}</span>
+          </button>
+          <button className="nav-custom" onClick={() => navigate('custom')}>
+            <Disc3 size={18} />
+            <span>{t('CUSTOM WHEEL', 'СВОЯ РУЛЕТКА')}</span>
           </button>
           <button onClick={() => navigate('gallery')}>
             <Images size={18} />

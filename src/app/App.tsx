@@ -21,6 +21,7 @@ import Settings from '../screens/Settings';
 import Stats from '../screens/Stats';
 import Summary from '../screens/Summary';
 import Gallery from '../screens/Gallery';
+import CustomWheel from '../screens/CustomWheel';
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -341,6 +342,8 @@ function Experience() {
                   <Stats />
                 ) : screen === 'gallery' ? (
                   <Gallery />
+                ) : screen === 'custom' ? (
+                  <CustomWheel />
                 ) : (
                   <Summary />
                 )}

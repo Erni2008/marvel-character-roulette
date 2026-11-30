@@ -10,7 +10,7 @@ const WHEEL_END = 0.86;
  * ease-out (quintic) so the last pegs crawl past the pointer. Velocity is
  * continuous where the two phases meet.
  */
-function wheelSpin(t: number) {
+export function wheelSpin(t: number) {
   const a = 0.07,
     k = (5 * a) / (2 + 3 * a); // 2k/a = 5(1-k)/(1-a)
   if (t <= 0) return 0;
