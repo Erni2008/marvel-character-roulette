@@ -148,10 +148,15 @@
 .custom-screen.is-spinning .cw-wheel-wrap .roulette-wheel { filter: drop-shadow(0 0 40px rgba(243, 197, 107, 0.22)); }
 /* Custom wheel slices: the name sits on the photo, so it gets a solid dark outline. */
 .wheel-custom .seg-label-custom {
-  fill: #fff; font-family: var(--cond); font-weight: 800; letter-spacing: 0.06em;
-  paint-order: stroke; stroke: rgba(5, 2, 10, 0.85); stroke-width: 5px; stroke-linejoin: round;
+  fill: #fff; font-family: var(--display); font-style: italic; font-weight: 900; letter-spacing: 0.02em;
+  stroke: none; paint-order: normal;
 }
-.wheel-custom .seg-win .seg-label-custom { fill: #fff3cf; }
+/* Winner: a calm gold outline and glow, the rest of the wheel steps back. */
+.wheel-custom .seg-win { filter: brightness(1.12) drop-shadow(0 0 10px rgba(255, 210, 122, 0.65)); animation: cw-seg-win 1.1s ease-in-out infinite alternate; }
+.wheel-custom .seg-win .seg { stroke: #ffe3a0; stroke-width: 5; stroke-linejoin: round; }
+.wheel-custom .seg-win .seg-label-custom { fill: #fff6dc; }
+.wheel-custom.wheel-won .seg-group:not(.seg-win) { filter: brightness(0.5) saturate(0.7); }
+@keyframes cw-seg-win { to { filter: brightness(1.22) drop-shadow(0 0 22px rgba(255, 210, 122, 0.9)); } }
 .cw-spin { min-width: clamp(240px, 22vw, 320px); }
 .cw-spin:disabled { opacity: 0.45; filter: grayscale(0.4); cursor: default; }
 .cw-spin-icon { animation: cw-rot 0.8s linear infinite; }
@@ -218,7 +223,7 @@
   .cw-result { padding: 28px 18px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cw-spin-icon, .cw-result-rays, .cw-clear-all.is-armed { animation: none; }
+  .cw-spin-icon, .cw-result-rays, .cw-clear-all.is-armed, .wheel-custom .seg-win { animation: none; }
 }
 /* Five tabs on a phone: equal columns, labels may wrap, nothing is clipped. */
 @media (max-width: 700px) {

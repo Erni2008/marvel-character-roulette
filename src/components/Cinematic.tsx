@@ -339,6 +339,35 @@ export function RouletteWheel({
               <stop offset=".75" stopColor="#05020a" stopOpacity=".05" />
               <stop offset="1" stopColor="#05020a" stopOpacity="0" />
             </linearGradient>
+            {/* custom slices: jewel-tone radial fills, dark at the hub, lit at the rim */}
+            <radialGradient id={`${id}-crimson`} cx={C} cy={C} r={R_OUT} gradientUnits="userSpaceOnUse">
+              <stop offset={R_IN / R_OUT} stopColor="#2a030b" />
+              <stop offset=".62" stopColor="#7d0b1f" />
+              <stop offset=".9" stopColor="#a8142c" />
+              <stop offset="1" stopColor="#c11f37" />
+            </radialGradient>
+            <radialGradient id={`${id}-graphite`} cx={C} cy={C} r={R_OUT} gradientUnits="userSpaceOnUse">
+              <stop offset={R_IN / R_OUT} stopColor="#07060b" />
+              <stop offset=".62" stopColor="#17151e" />
+              <stop offset=".9" stopColor="#2a2633" />
+              <stop offset="1" stopColor="#3a3545" />
+            </radialGradient>
+            {/* darken a photo toward the slice edges so every portrait reads as framed */}
+            <linearGradient id={`${id}-cside`} x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor="#05020a" stopOpacity=".75" />
+              <stop offset=".22" stopColor="#05020a" stopOpacity="0" />
+              <stop offset=".78" stopColor="#05020a" stopOpacity="0" />
+              <stop offset="1" stopColor="#05020a" stopOpacity=".75" />
+            </linearGradient>
+            <linearGradient id={`${id}-divider`} x1="0" y1={C - R_OUT} x2="0" y2={C - R_IN} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#ffe9b0" />
+              <stop offset=".45" stopColor="#d9a441" />
+              <stop offset="1" stopColor="#6e4610" stopOpacity=".6" />
+            </linearGradient>
+            <filter id={`${id}-textshadow`} x="-20%" y="-60%" width="140%" height="220%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.2" floodColor="#000" floodOpacity=".95" />
+              <feDropShadow dx="0" dy="1.5" stdDeviation="1" floodColor="#000" floodOpacity=".8" />
+            </filter>
             <clipPath id={`${id}-wedge`} clipPathUnits="userSpaceOnUse">
               <path d={wedge} />
             </clipPath>
@@ -372,8 +401,8 @@ export function RouletteWheel({
                   roomC = r2 - r1,
                   mid = (r1 + r2) / 2,
                   chordMid = 2 * mid * Math.sin(((step / 2) * Math.PI) / 180),
-                  fitC = Math.max(11, Math.min(n <= 6 ? 40 : n <= 12 ? 32 : 24, chordMid * 0.62, roomC / Math.max(1, upper.length * 0.6))),
-                  squeezeC = upper.length * fitC * 0.6 > roomC,
+                  fitC = Math.max(11, Math.min(n <= 6 ? 40 : n <= 12 ? 32 : 24, chordMid * 0.62, roomC / Math.max(1, upper.length * 0.68))),
+                  squeezeC = upper.length * fitC * 0.68 > roomC,
                   lyC = C - mid,
                   // photo box: as wide as the slice near the rim, top of the art (the face) at the rim
                   boxW = chord * 1.06,
@@ -383,12 +412,10 @@ export function RouletteWheel({
                     key={i}
                     transform={`rotate(${a} ${C} ${C})`}
                     className={`seg-group seg-custom ${i === selectedIndex ? 'seg-win' : ''}`}
-                    style={{ '--glow': ident.glow } as CSSProperties}
                   >
-                    <path d={wedge} className="seg" fill={i % 2 ? '#8e0f22' : '#161a26'} data-wheel-index={i} data-selected={i === selectedIndex ? true : undefined} />
+                    <path d={wedge} className="seg" fill={`url(#${id}-${i % 2 ? 'crimson' : 'graphite'})`} data-wheel-index={i} data-selected={i === selectedIndex ? true : undefined} />
                     {photo && (
                       <g clipPath={`url(#${id}-wedge)`}>
-                        <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={ident.a} opacity=".5" />
                         <image
                           href={asset(c!.imagePath)}
                           x={C - boxW / 2}
@@ -397,6 +424,7 @@ export function RouletteWheel({
                           height={boxH}
                           preserveAspectRatio="xMidYMin slice"
                         />
+                        <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={`url(#${id}-cside)`} />
                         <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={`url(#${id}-cfade)`} />
                       </g>
                     )}
@@ -405,6 +433,7 @@ export function RouletteWheel({
                         x={C}
                         y={lyC}
                         className="seg-label seg-label-custom"
+                        filter={`url(#${id}-textshadow)`}
                         fontSize={fitC}
                         textAnchor="middle"
                         dominantBaseline="central"
@@ -469,9 +498,23 @@ export function RouletteWheel({
             {!dense && Array.from({ length: n }, (_, i) => {
               const [x1, y1] = polar(R_OUT, i * step),
                 [x2, y2] = polar(R_IN, i * step);
+              if (custom)
+                return (
+                  <g key={`l${i}`}>
+                    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#000" strokeOpacity=".55" strokeWidth="7" />
+                    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={`url(#${id}-divider)`} strokeWidth="2.6" />
+                  </g>
+                );
               return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className={dense ? 'seg-divider seg-divider-thin' : 'seg-divider'} />;
             })}
-            {!dense && <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />}
+            {!dense && !custom && <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />}
+            {!dense && custom && (
+              <g pointerEvents="none">
+                <circle cx={C} cy={C} r={R_OUT - 7} fill="none" stroke="#000" strokeOpacity=".45" strokeWidth="14" />
+                <circle cx={C} cy={C} r={R_OUT - 1.5} fill="none" stroke="#ffe3a0" strokeOpacity=".55" strokeWidth="2" />
+                <circle cx={C} cy={C} r={R_IN + 9} fill="none" stroke="#000" strokeOpacity=".55" strokeWidth="18" />
+              </g>
+            )}
             {!dense && Array.from({ length: n }, (_, i) => {
               const [x, y] = polar(R_OUT - 10, i * step);
               return <circle key={`s${i}`} cx={x} cy={y} r="6" className="seg-stud" />;
@@ -509,6 +552,25 @@ export function RouletteWheel({
         <circle cx={C} cy={C} r={R_IN} fill={`url(#${id}-hub)`} />
         <circle cx={C} cy={C} r={R_IN - 12} fill={`url(#${id}-core)`} />
         {!custom && <circle cx={C} cy={C} r={R_IN - 24} fill="none" stroke="#f3c56b" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 10" />}
+        {custom && (
+          <>
+            <defs>
+              <radialGradient id={`${id}-glass`} cx="50%" cy="38%" r="62%">
+                <stop stopColor="#4a0d18" />
+                <stop offset=".55" stopColor="#1a050b" />
+                <stop offset="1" stopColor="#050104" />
+              </radialGradient>
+              <linearGradient id={`${id}-glint`} x1="0" y1="0" x2="0" y2="1">
+                <stop stopColor="#fff" stopOpacity=".42" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <circle cx={C} cy={C} r={R_IN - 12} fill={`url(#${id}-glass)`} />
+            <circle cx={C} cy={C} r={R_IN - 12} fill="none" stroke="#000" strokeOpacity=".6" strokeWidth="4" />
+            <circle cx={C} cy={C} r={R_IN - 19} fill="none" stroke="#f3c56b" strokeOpacity=".4" strokeWidth="1.5" />
+            <ellipse cx={C} cy={C - (R_IN - 12) * 0.45} rx={(R_IN - 12) * 0.62} ry={(R_IN - 12) * 0.36} fill={`url(#${id}-glint)`} />
+          </>
+        )}
       </svg>
       <svg className="wheel-bulbs" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
