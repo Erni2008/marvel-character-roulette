@@ -698,5 +698,68 @@
     "nameRu": "Один",
     "imagePath": "/characters/hero-136.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-137",
+    "name": "Green Goblin",
+    "nameRu": "Зелёный Гоблин",
+    "imagePath": "/characters/hero-137.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-138",
+    "name": "Hero 138",
+    "nameRu": "Герой 138",
+    "imagePath": "/characters/hero-138.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-139",
+    "name": "Hero 139",
+    "nameRu": "Герой 139",
+    "imagePath": "/characters/hero-139.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-140",
+    "name": "Hero 140",
+    "nameRu": "Герой 140",
+    "imagePath": "/characters/hero-140.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-141",
+    "name": "Thor",
+    "nameRu": "Тор",
+    "imagePath": "/characters/hero-141.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-142",
+    "name": "Champion",
+    "nameRu": "Чемпион",
+    "imagePath": "/characters/hero-142.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-143",
+    "name": "Groot",
+    "nameRu": "Грут",
+    "imagePath": "/characters/hero-143.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-144",
+    "name": "Hero 144",
+    "nameRu": "Герой 144",
+    "imagePath": "/characters/hero-144.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-145",
+    "name": "Thanos",
+    "nameRu": "Танос",
+    "imagePath": "/characters/hero-145.webp",
+    "enabled": true
   }
 ]
