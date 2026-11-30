@@ -645,8 +645,8 @@
   },
   {
     "id": "champion-129",
-    "name": "Hero 129",
-    "nameRu": "Герой 129",
+    "name": "Gorr",
+    "nameRu": "Горр",
     "imagePath": "/characters/hero-129.webp",
     "enabled": true
   },
