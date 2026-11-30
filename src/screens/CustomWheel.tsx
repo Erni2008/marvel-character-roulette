@@ -19,6 +19,7 @@ import {
 } from '../domain/customWheel';
 import type { CustomEntry, CustomWheelState } from '../domain/customWheel';
 import { builtInCharacters, wheelIndexAtPointer, wheelStopAngle } from '../domain/game';
+import { faceCropStyle } from '../domain/faceFocus';
 import { asset, identity, monogram } from '../domain/identity';
 import { sfx } from '../fx/sound';
 import { preloadHeroes } from '../graphics/heroBitmaps';
@@ -354,7 +355,7 @@ export default function CustomWheel() {
                   >
                     <span className="cw-num">{i + 1}</span>
                     <span className="cw-thumb" aria-hidden="true">
-                      {hero ? <img src={asset(slot.imagePath)} alt="" draggable={false} /> : <i>{monogram(entry.text) || '•'}</i>}
+                      {hero ? <img src={asset(slot.imagePath)} alt="" draggable={false} style={faceCropStyle(slot.imagePath, 1, 0.62)} /> : <i>{monogram(entry.text) || '•'}</i>}
                     </span>
                     {editing === entry.id ? (
                       <input
@@ -473,7 +474,7 @@ export default function CustomWheel() {
               <span className="cw-result-kicker">{state.title.trim() || t('THE WHEEL CHOSE', 'РУЛЕТКА ВЫБРАЛА')}</span>
               {resultHero ? (
                 <div className="cw-result-portrait">
-                  <img src={asset(resultHero.imagePath)} alt="" draggable={false} />
+                  <img src={asset(resultHero.imagePath)} alt="" draggable={false} style={faceCropStyle(resultHero.imagePath, 1, 0.42)} />
                 </div>
               ) : (
                 <div className="cw-result-emblem" aria-hidden="true">

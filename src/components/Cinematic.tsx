@@ -4,6 +4,7 @@ import { motion as m } from 'motion/react';
 import type { MotionValue } from 'motion/react';
 import { characterName } from '../domain/game';
 import type { Character } from '../domain/game';
+import { placeOnFace } from '../domain/faceFocus';
 import { asset, identity, monogram } from '../domain/identity';
 import { useGame } from '../app/Store';
 import { sfx } from '../fx/sound';
@@ -404,9 +405,18 @@ export function RouletteWheel({
                   fitC = Math.max(11, Math.min(n <= 6 ? 40 : n <= 12 ? 32 : 24, chordMid * 0.62, roomC / Math.max(1, upper.length * 0.68))),
                   squeezeC = upper.length * fitC * 0.68 > roomC,
                   lyC = C - mid,
-                  // photo box: as wide as the slice near the rim, top of the art (the face) at the rim
-                  boxW = chord * 1.06,
-                  boxH = span + 10;
+                  // exact bounds of this slice (pointing up). A slice of 180° (two entries) is a half-disc that
+                  // reaches the centre line at its sides, so the box must go all the way down there.
+                  halfRad = Math.min(Math.PI / 2, ((step / 2) * Math.PI) / 180),
+                  boxW = 2 * R_OUT * Math.sin(halfRad) + 4,
+                  boxTop = C - R_OUT - 2,
+                  boxBottom = C - R_IN * Math.cos(halfRad) + 2,
+                  box = { x: C - boxW / 2, y: boxTop, width: boxW, height: boxBottom - boxTop },
+                  // the face sits on the slice axis in the outer part, sized to the slice width there
+                  // head-and-shoulders framing: the face takes about a third of the slice width there
+                  faceR = R_IN + span * (n <= 2 ? 0.58 : n <= 4 ? 0.66 : 0.72),
+                  faceW = Math.min(2 * faceR * Math.sin(halfRad) * 0.34, span * 0.17),
+                  place = photo ? placeOnFace(c!.imagePath, box, { x: C, y: C - faceR }, faceW) : null;
                 return (
                   <g
                     key={i}
@@ -418,14 +428,15 @@ export function RouletteWheel({
                       <g clipPath={`url(#${id}-wedge)`}>
                         <image
                           href={asset(c!.imagePath)}
-                          x={C - boxW / 2}
-                          y={C - R_OUT + 2}
-                          width={boxW}
-                          height={boxH}
-                          preserveAspectRatio="xMidYMin slice"
+                          x={place!.x}
+                          y={place!.y}
+                          width={place!.width}
+                          height={place!.height}
+                          preserveAspectRatio="none"
+                          transform={place!.flip ? `rotate(180 ${place!.x + place!.width / 2} ${place!.y + place!.height / 2})` : undefined}
                         />
-                        <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={`url(#${id}-cside)`} />
-                        <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={`url(#${id}-cfade)`} />
+                        <rect x={box.x} y={box.y} width={box.width} height={box.height} fill={`url(#${id}-cside)`} />
+                        <rect x={box.x} y={box.y} width={box.width} height={box.height} fill={`url(#${id}-cfade)`} />
                       </g>
                     )}
                     {!decorative && upper && (
