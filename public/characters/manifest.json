@@ -628,5 +628,75 @@
     "nameRu": "Гамора",
     "imagePath": "/characters/hero-126.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-127",
+    "name": "Silver Surfer",
+    "nameRu": "Серебряный Сёрфер",
+    "imagePath": "/characters/hero-127.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-128",
+    "name": "Drax",
+    "nameRu": "Дракс",
+    "imagePath": "/characters/hero-128.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-129",
+    "name": "Hero 129",
+    "nameRu": "Герой 129",
+    "imagePath": "/characters/hero-129.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-130",
+    "name": "Captain Marvel",
+    "nameRu": "Капитан Марвел",
+    "imagePath": "/characters/hero-130.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-131",
+    "name": "Gladiator",
+    "nameRu": "Гладиатор",
+    "imagePath": "/characters/hero-131.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-132",
+    "name": "Carnage",
+    "nameRu": "Карнаж",
+    "imagePath": "/characters/hero-132.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-133",
+    "name": "Angela",
+    "nameRu": "Анжела",
+    "imagePath": "/characters/hero-133.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-134",
+    "name": "Heimdall",
+    "nameRu": "Хеймдалль",
+    "imagePath": "/characters/hero-134.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-135",
+    "name": "Super-Skrull",
+    "nameRu": "Супер-Скрулл",
+    "imagePath": "/characters/hero-135.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-136",
+    "name": "Odin",
+    "nameRu": "Один",
+    "imagePath": "/characters/hero-136.webp",
+    "enabled": true
   }
 ]

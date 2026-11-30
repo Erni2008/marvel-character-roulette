@@ -30,7 +30,7 @@ it('keeps visible trajectories continuous and all poses finite throughout the ti
     }
 });
 it('ships named text-only characters and retains optional localized names in custom catalogs', () => {
-  expect(builtInCharacters.length).toBe(90);
+  expect(builtInCharacters.length).toBe(100);
   expect(
     builtInCharacters.every((c) => c.enabled && (!c.imagePath || /\.(png|webp)$/.test(c.imagePath)) && !/^CHAMPION/.test(c.name)),
   ).toBe(true);
