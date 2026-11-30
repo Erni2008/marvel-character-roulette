@@ -120,8 +120,12 @@
 }
 .cw-wheel-wrap { position: relative; width: min(calc(100svh - 300px), 660px, 100%); }
 .custom-screen.is-spinning .cw-wheel-wrap .roulette-wheel { filter: drop-shadow(0 0 40px rgba(243, 197, 107, 0.22)); }
-.cw-wheel-wrap .wheel-live .wheel-live-name { font-size: clamp(11px, 1.7vmin, 17px); }
-.cw-wheel-wrap .wheel-live:not(.has-art) .wheel-live-name { bottom: auto; top: 50%; translate: 0 -50%; white-space: normal; line-height: 1.1; font-size: clamp(13px, 2.2vmin, 22px); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; width: 84%; }
+/* Custom wheel slices: the name sits on the photo, so it gets a solid dark outline. */
+.wheel-custom .seg-label-custom {
+  fill: #fff; font-family: var(--cond); font-weight: 800; letter-spacing: 0.06em;
+  paint-order: stroke; stroke: rgba(5, 2, 10, 0.85); stroke-width: 5px; stroke-linejoin: round;
+}
+.wheel-custom .seg-win .seg-label-custom { fill: #fff3cf; }
 .cw-spin { min-width: clamp(240px, 22vw, 320px); }
 .cw-spin:disabled { opacity: 0.45; filter: grayscale(0.4); cursor: default; }
 .cw-spin-icon { animation: cw-rot 0.8s linear infinite; }

@@ -21,7 +21,7 @@ import type { CustomEntry, CustomWheelState } from '../domain/customWheel';
 import { builtInCharacters, wheelIndexAtPointer, wheelStopAngle } from '../domain/game';
 import { asset, identity, monogram } from '../domain/identity';
 import { sfx } from '../fx/sound';
-import { drawSliceTop, heroBitmapNow, preloadHeroes } from '../graphics/heroBitmaps';
+import { preloadHeroes } from '../graphics/heroBitmaps';
 import { wheelSpin } from '../hooks/useSelectionSequence';
 
 const SPIN_MS = 8200;
@@ -48,9 +48,6 @@ export default function CustomWheel() {
   const rotation = useMotionValue(0);
   const input = useRef<HTMLInputElement>(null);
   const wheelWrap = useRef<HTMLDivElement>(null);
-  const liveCanvas = useRef<HTMLCanvasElement>(null);
-  const liveName = useRef<HTMLSpanElement>(null);
-  const liveBox = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
 
   useEffect(() => saveCustomWheel(storage, state), [state]);
@@ -141,27 +138,8 @@ export default function CustomWheel() {
     patch({ entries: [] });
   };
 
-  // Hub readout: what is under the pointer right now. Direct DOM writes, no re-render per tick.
   const slotsRef = useRef(slots);
   slotsRef.current = slots;
-  const showLive = useCallback((i: number) => {
-    const c = slotsRef.current[i];
-    if (!c) return;
-    const cv = liveCanvas.current;
-    if (cv) {
-      const size = Math.round((cv.clientWidth || 240) * Math.min(2, window.devicePixelRatio || 1));
-      if (cv.width !== size) cv.width = cv.height = size;
-      const ctx = cv.getContext('2d');
-      if (ctx) {
-        ctx.clearRect(0, 0, size, size);
-        const bmp = c.imagePath ? heroBitmapNow(asset(c.imagePath)) : null;
-        if (bmp) drawSliceTop(ctx, bmp, size * 0.04, size * 0.06, size * 0.92, size * 2.4);
-      }
-    }
-    if (liveName.current) liveName.current.textContent = c.name;
-    liveBox.current?.style.setProperty('--live', identity(c).glow);
-    liveBox.current?.classList.toggle('has-art', !!c.imagePath);
-  }, []);
 
   // Ratchet: a peg click and a pointer flick each time a slot boundary passes the pointer.
   useEffect(() => {
@@ -180,7 +158,6 @@ export default function CustomWheel() {
       const i = wheelIndexAtPointer(v, n);
       if (i === last) return;
       last = i;
-      showLive(i);
       if (now - lastSound > (vel > 1 ? 55 : 28)) {
         lastSound = now;
         sfx.tick(Math.min(1, vel / 1.2));
@@ -191,10 +168,7 @@ export default function CustomWheel() {
         { duration: 140, easing: 'ease-out' },
       );
     });
-  }, [rotation, showLive]);
-  useEffect(() => {
-    if (slots.length) showLive(wheelIndexAtPointer(rotation.get(), slots.length));
-  }, [slots, rotation, showLive]);
+  }, [rotation]);
 
   const spin = useCallback(() => {
     if (state.entries.length < MIN_SPIN_ENTRIES || spinning) return;
@@ -384,13 +358,7 @@ export default function CustomWheel() {
         <div className="cw-stage">
           <div className="cw-spot" aria-hidden="true" />
           <div className="cw-wheel-wrap" ref={wheelWrap}>
-            <RouletteWheel rotation={rotation} entries={slots.length ? slots : undefined} count={16} restRotation={rest} selectedIndex={winnerIndex} decorative={!slots.length} />
-            <div className="wheel-live" ref={liveBox} aria-hidden="true">
-              <div className="wheel-live-portrait">
-                <canvas ref={liveCanvas} />
-              </div>
-              <span ref={liveName} className="wheel-live-name" />
-            </div>
+            <RouletteWheel variant="custom" rotation={rotation} entries={slots.length ? slots : undefined} count={16} restRotation={rest} selectedIndex={winnerIndex} decorative={!slots.length} />
           </div>
           <MetallicButton className="play-button cw-spin" onClick={spin} disabled={!canSpin}>
             <RotateCw className={spinning ? 'cw-spin-icon' : ''} />

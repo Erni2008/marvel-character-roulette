@@ -171,7 +171,10 @@ export function RouletteWheel({
   selectedIndex = -1,
   decorative = false,
   restRotation = 0,
+  variant = 'game',
 }: {
+  /** 'custom': photo fills each slice with the name on it, small empty hub (user-made wheels). */
+  variant?: 'game' | 'custom';
   restRotation?: number;
   rotation?: number | MotionValue<number>;
   count?: number;
@@ -193,9 +196,10 @@ export function RouletteWheel({
   }, [rotation]);
   const step = 360 / n;
   // Geometry (viewBox 1000): bezel 500→452, faces 452→158, hub inside 158.
+  const custom = variant === 'custom';
   const R_OUT = 452,
-    R_IN = 158,
-    dense = n > 24, // whole roster: every slot is a portrait sliver, names live in the hub readout
+    R_IN = custom ? 92 : 158,
+    dense = custom ? n > 40 : n > 24, // whole roster: every slot is a portrait sliver, names live in the hub readout
     R_SPLIT = dense ? R_IN + 18 : 318; // portrait window outside, name plate inside
   const wedge = arc(R_IN, R_OUT, -step / 2, step / 2),
     portraitWindow = arc(R_SPLIT, R_OUT - 6, -step / 2, step / 2),
@@ -295,7 +299,7 @@ export function RouletteWheel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dense, segments]);
   return (
-    <div className={`roulette-wheel ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
+    <div className={`roulette-wheel ${custom ? 'wheel-custom' : ''} ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
       <div className="wheel-shadow" />
       <svg className="wheel-frame" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
@@ -328,6 +332,16 @@ export function RouletteWheel({
               <stop offset=".55" stopColor="#000" stopOpacity=".1" />
               <stop offset="1" stopColor="#000" stopOpacity=".85" />
             </linearGradient>
+            {/* custom slices: dark toward the hub so the name reads over the photo */}
+            <linearGradient id={`${id}-cfade`} x1="0" y1={C - R_IN} x2="0" y2={C - R_OUT} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#05020a" stopOpacity=".92" />
+              <stop offset=".42" stopColor="#05020a" stopOpacity=".55" />
+              <stop offset=".75" stopColor="#05020a" stopOpacity=".05" />
+              <stop offset="1" stopColor="#05020a" stopOpacity="0" />
+            </linearGradient>
+            <clipPath id={`${id}-wedge`} clipPathUnits="userSpaceOnUse">
+              <path d={wedge} />
+            </clipPath>
             <radialGradient id={`${id}-depth`} cx="50%" cy="50%" r="50%">
               <stop offset=".3" stopColor="#000" stopOpacity=".5" />
               <stop offset=".5" stopColor="#000" stopOpacity="0" />
@@ -347,6 +361,62 @@ export function RouletteWheel({
                 screen = (((a + restRotation) % 360) + 360) % 360,
                 flip = screen > 180,
                 ly = C - (R_IN + R_SPLIT) / 2;
+              if (custom && !dense) {
+                const text = c?.name ?? '',
+                  upper = text.toUpperCase(),
+                  photo = !!c?.imagePath,
+                  span = R_OUT - R_IN,
+                  // name sits on the inner part over a photo, or runs the whole slice without one
+                  r1 = R_IN + 16,
+                  r2 = photo ? R_IN + span * 0.64 : R_OUT - 22,
+                  roomC = r2 - r1,
+                  mid = (r1 + r2) / 2,
+                  chordMid = 2 * mid * Math.sin(((step / 2) * Math.PI) / 180),
+                  fitC = Math.max(11, Math.min(n <= 6 ? 40 : n <= 12 ? 32 : 24, chordMid * 0.62, roomC / Math.max(1, upper.length * 0.6))),
+                  squeezeC = upper.length * fitC * 0.6 > roomC,
+                  lyC = C - mid,
+                  // photo box: as wide as the slice near the rim, top of the art (the face) at the rim
+                  boxW = chord * 1.06,
+                  boxH = span + 10;
+                return (
+                  <g
+                    key={i}
+                    transform={`rotate(${a} ${C} ${C})`}
+                    className={`seg-group seg-custom ${i === selectedIndex ? 'seg-win' : ''}`}
+                    style={{ '--glow': ident.glow } as CSSProperties}
+                  >
+                    <path d={wedge} className="seg" fill={i % 2 ? '#8e0f22' : '#161a26'} data-wheel-index={i} data-selected={i === selectedIndex ? true : undefined} />
+                    {photo && (
+                      <g clipPath={`url(#${id}-wedge)`}>
+                        <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={ident.a} opacity=".5" />
+                        <image
+                          href={asset(c!.imagePath)}
+                          x={C - boxW / 2}
+                          y={C - R_OUT + 2}
+                          width={boxW}
+                          height={boxH}
+                          preserveAspectRatio="xMidYMin slice"
+                        />
+                        <rect x={C - boxW / 2} y={C - R_OUT} width={boxW} height={boxH} fill={`url(#${id}-cfade)`} />
+                      </g>
+                    )}
+                    {!decorative && upper && (
+                      <text
+                        x={C}
+                        y={lyC}
+                        className="seg-label seg-label-custom"
+                        fontSize={fitC}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        transform={`rotate(${flip ? 90 : -90} ${C} ${lyC})`}
+                        {...(squeezeC ? { textLength: roomC, lengthAdjust: 'spacingAndGlyphs' } : {})}
+                      >
+                        {upper}
+                      </text>
+                    )}
+                  </g>
+                );
+              }
               return (
                 <g
                   key={i}
@@ -438,7 +508,7 @@ export function RouletteWheel({
         <circle cx={C} cy={C} r={R_IN + 4} fill="#050203" opacity=".6" />
         <circle cx={C} cy={C} r={R_IN} fill={`url(#${id}-hub)`} />
         <circle cx={C} cy={C} r={R_IN - 12} fill={`url(#${id}-core)`} />
-        <circle cx={C} cy={C} r={R_IN - 24} fill="none" stroke="#f3c56b" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 10" />
+        {!custom && <circle cx={C} cy={C} r={R_IN - 24} fill="none" stroke="#f3c56b" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 10" />}
       </svg>
       <svg className="wheel-bulbs" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
@@ -458,9 +528,11 @@ export function RouletteWheel({
           );
         })}
       </svg>
-      <div className="wheel-center">
-        <BrandEmblem />
-      </div>
+      {!custom && (
+        <div className="wheel-center">
+          <BrandEmblem />
+        </div>
+      )}
       <div className="wheel-gloss" />
       <div className="wheel-pointer" aria-hidden="true">
         <svg viewBox="0 0 80 120">
