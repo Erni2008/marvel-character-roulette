@@ -568,8 +568,8 @@
   },
   {
     "id": "champion-118",
-    "name": "Killmonger",
-    "nameRu": "Киллмонгер",
+    "name": "Corvus Glaive",
+    "nameRu": "Корвус Глейв",
     "imagePath": "/characters/hero-118.webp",
     "enabled": true
   },
@@ -582,22 +582,22 @@
   },
   {
     "id": "champion-120",
-    "name": "Grim Reaper",
-    "nameRu": "Мрачный Жнец",
+    "name": "Vox",
+    "nameRu": "Вокс",
     "imagePath": "/characters/hero-120.webp",
     "enabled": true
   },
   {
     "id": "champion-121",
-    "name": "Him",
-    "nameRu": "Он",
+    "name": "Adam Warlock",
+    "nameRu": "Адам Уорлок",
     "imagePath": "/characters/hero-121.webp",
     "enabled": true
   },
   {
     "id": "champion-122",
     "name": "Knull",
-    "nameRu": "Нулл",
+    "nameRu": "Налл",
     "imagePath": "/characters/hero-122.webp",
     "enabled": true
   },
@@ -617,8 +617,8 @@
   },
   {
     "id": "champion-125",
-    "name": "Thor (Jane Foster)",
-    "nameRu": "Тор (Джейн Фостер)",
+    "name": "Beta Ray Bill",
+    "nameRu": "Бета Рэй Билл",
     "imagePath": "/characters/hero-125.webp",
     "enabled": true
   },
