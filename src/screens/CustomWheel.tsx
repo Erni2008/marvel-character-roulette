@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X } from 'lucide-react';
 import { AnimatePresence, motion as m, useMotionValue } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ClipboardEvent, CSSProperties, FormEvent, KeyboardEvent } from 'react';
@@ -41,6 +41,10 @@ export default function CustomWheel() {
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
+  // Undo: every destructive change (delete, clear, shuffle, winner removal) is reversible.
+  const [history, setHistory] = useState<{ entries: CustomEntry[]; label: string }[]>([]);
+  const [toast, setToast] = useState<{ label: string; key: number } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [winnerIndex, setWinnerIndex] = useState(-1);
   const [result, setResult] = useState<CustomEntry | null>(null);
@@ -96,7 +100,32 @@ export default function CustomWheel() {
     addTexts(parseBulk(text));
     setDraft('');
   };
+  /** Remember the list before a change so it can be undone, and show the undo toast. */
+  const remember = (label: string, entries: CustomEntry[] = state.entries) => {
+    setHistory((h) => [...h.slice(-29), { entries, label }]);
+    setToast({ label, key: Date.now() });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 6000);
+  };
+  const historyRef = useRef(history);
+  historyRef.current = history;
+  const undo = useCallback(() => {
+    const last = historyRef.current[historyRef.current.length - 1];
+    if (!last) return;
+    setHistory((h) => h.slice(0, -1));
+    setState((s) => ({ ...s, entries: last.entries }));
+    setWinnerIndex(-1);
+    setResult(null);
+    setToast(null);
+  }, []);
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+  const quote = (text: string) => `«${text.length > 28 ? text.slice(0, 27) + '…' : text}»`;
   const remove = (id: string) => {
+    const gone = state.entries.find((e) => e.id === id);
+    if (!gone) return;
+    remember(t(`Removed ${quote(gone.text)}`, `Удалено: ${quote(gone.text)}`));
     resetWheelResult();
     patch({ entries: state.entries.filter((e) => e.id !== id) });
   };
@@ -107,6 +136,8 @@ export default function CustomWheel() {
   const commitEdit = () => {
     if (!editing) return;
     const text = cleanEntryText(editText);
+    const before = state.entries.find((e) => e.id === editing);
+    if (!text && before) remember(t(`Removed ${quote(before.text)}`, `Удалено: ${quote(before.text)}`));
     resetWheelResult();
     patch({ entries: text ? state.entries.map((e) => (e.id === editing ? { ...e, text } : e)) : state.entries.filter((e) => e.id !== editing) });
     setEditing(null);
@@ -124,6 +155,7 @@ export default function CustomWheel() {
       const j = fairIndex(i + 1);
       [r[i], r[j]] = [r[j], r[i]];
     }
+    remember(t('List shuffled', 'Список перемешан'));
     resetWheelResult();
     patch({ entries: r });
   };
@@ -134,6 +166,7 @@ export default function CustomWheel() {
       return;
     }
     setConfirmClear(false);
+    remember(t(`Removed all ${state.entries.length}`, `Удалены все пункты (${state.entries.length})`));
     resetWheelResult();
     patch({ entries: [] });
   };
@@ -175,6 +208,7 @@ export default function CustomWheel() {
     // "Remove the winner" takes the previous winner off before the next spin.
     let entries = state.entries;
     if (result && state.removeWinner) {
+      remember(t(`Winner ${quote(result.text)} left the wheel`, `Победитель ${quote(result.text)} убран`), entries);
       entries = entries.filter((e) => e.id !== result.id);
       setState((s) => ({ ...s, entries }));
       if (entries.length < MIN_SPIN_ENTRIES) {
@@ -209,13 +243,28 @@ export default function CustomWheel() {
       else finish();
     };
     frame.current = requestAnimationFrame(tick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.entries, state.removeWinner, spinning, result, rotation, motion]);
 
   const removeResult = () => {
     if (!result) return;
+    remember(t(`Removed ${quote(result.text)}`, `Удалено: ${quote(result.text)}`));
     patch({ entries: state.entries.filter((e) => e.id !== result.id) });
     resetWheelResult();
   };
+
+  // Ctrl/Cmd+Z undoes the last change (outside text fields, where it edits the text instead).
+  useEffect(() => {
+    const key = (e: globalThis.KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || e.shiftKey) return;
+      if ((e.target as HTMLElement).closest('input,textarea')) return;
+      if (spinning) return;
+      e.preventDefault();
+      undo();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [undo, spinning]);
 
   // Enter (outside text fields) spins, like the PLAY shortcut elsewhere in the app.
   useEffect(() => {
@@ -269,11 +318,20 @@ export default function CustomWheel() {
             </button>
           </form>
 
+          <p className="cw-hint">{t('Paste a list: one entry per line', 'Можно вставить список целиком: каждая строка — отдельный пункт')}</p>
+
           <div className="cw-meta">
             <span>
-              <b>{count}</b> / {MAX_ENTRIES}
+              {t('Entries', 'Пунктов')} <b>{count}</b> / {MAX_ENTRIES}
             </span>
-            <span className="cw-hint">{t('Paste a list: one entry per line', 'Список вставляется целиком: строка = пункт')}</span>
+            <button className={`cw-clear-all ${confirmClear ? 'is-armed' : ''}`} onClick={clearAll} disabled={spinning || !count}>
+              <ListX size={15} />
+              <span>
+                {confirmClear
+                  ? t(`Remove all ${count}?`, `Удалить все ${count}?`)
+                  : t(`Remove all (${count})`, `Удалить все (${count})`)}
+              </span>
+            </button>
           </div>
 
           <ol className="cw-list">
@@ -343,9 +401,9 @@ export default function CustomWheel() {
               <Shuffle size={16} />
               <span>{t('Shuffle', 'Перемешать')}</span>
             </button>
-            <button className={confirmClear ? 'is-danger' : ''} onClick={clearAll} disabled={spinning || !count}>
-              <Trash2 size={16} />
-              <span>{confirmClear ? t('Sure?', 'Точно?') : t('Clear', 'Очистить')}</span>
+            <button onClick={undo} disabled={spinning || !history.length} title={t('Undo (Ctrl/Cmd+Z)', 'Отменить (Ctrl/Cmd+Z)')}>
+              <Undo2 size={16} />
+              <span>{t('Undo', 'Отменить')}</span>
             </button>
             <label className="cw-toggle">
               <input type="checkbox" checked={state.removeWinner} onChange={(e) => patch({ removeWinner: e.target.checked })} disabled={spinning} />
@@ -353,6 +411,28 @@ export default function CustomWheel() {
               <span>{t('Remove winner after spin', 'Убирать победителя')}</span>
             </label>
           </div>
+          <AnimatePresence>
+            {toast && (
+              <m.div
+                key={toast.key}
+                className="cw-toast"
+                role="status"
+                initial={motion ? { opacity: 0, y: 12 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                exit={motion ? { opacity: 0, y: 8 } : undefined}
+                transition={{ duration: 0.22 }}
+              >
+                <span>{toast.label}</span>
+                <button onClick={undo}>
+                  <Undo2 size={15} />
+                  {t('Undo', 'Отменить')}
+                </button>
+                <button className="cw-toast-x" onClick={() => setToast(null)} aria-label={t('Dismiss', 'Закрыть')}>
+                  <X size={14} />
+                </button>
+              </m.div>
+            )}
+          </AnimatePresence>
         </aside>
 
         <div className="cw-stage">

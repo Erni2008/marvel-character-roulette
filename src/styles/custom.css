@@ -41,9 +41,20 @@
 .cw-add-btn:active:not(:disabled) { transform: scale(0.94); }
 .cw-add-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
 
-.cw-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.cw-meta b { color: #fff; font-size: 1.25em; }
-.cw-hint { text-transform: none; letter-spacing: 0.02em; font-weight: 600; text-align: right; opacity: 0.8; }
+.cw-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 2px; }
+.cw-meta b { color: #fff; font-size: 1.25em; margin-left: 2px; }
+.cw-hint { margin: -6px 2px 0; color: var(--pro-text-2); font: 600 calc(12px * var(--ui-text-scale)) / 1.35 var(--body); opacity: 0.85; }
+/* "Remove all" lives in the list header, away from the per-entry crosses, and says how many. */
+.cw-clear-all {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(225, 29, 60, 0.35); background: rgba(225, 29, 60, 0.08); color: #ff8c9c;
+  font: 800 calc(11px * var(--ui-text-scale)) var(--cond); letter-spacing: 0.1em; text-transform: uppercase;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.cw-clear-all:hover:not(:disabled) { background: rgba(225, 29, 60, 0.18); color: #ffb3bf; }
+.cw-clear-all.is-armed { background: var(--pro-red); border-color: var(--pro-red); color: #fff; animation: cw-armed 0.9s ease-in-out infinite; }
+.cw-clear-all:disabled { opacity: 0.3; cursor: default; }
+@keyframes cw-armed { 50% { box-shadow: 0 0 0 4px rgba(225, 29, 60, 0.25); } }
 
 /* list */
 .cw-list {
@@ -100,7 +111,6 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .cw-tools > button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.09); }
-.cw-tools > button.is-danger { border-color: var(--pro-red); background: rgba(225, 29, 60, 0.2); color: #ff8fa0; }
 .cw-tools > button:disabled { opacity: 0.35; cursor: default; }
 .cw-toggle { display: inline-flex; align-items: center; gap: 9px; margin-left: auto; cursor: pointer; user-select: none; font: 700 calc(12px * var(--ui-text-scale)) var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pro-text-2); }
 .cw-toggle input { position: absolute; opacity: 0; pointer-events: none; }
@@ -110,6 +120,22 @@
 .cw-toggle input:checked + i::after { translate: 16px 0; }
 .cw-toggle input:checked ~ span { color: #fff; }
 .cw-toggle input:focus-visible + i { box-shadow: 0 0 0 3px rgba(225, 29, 60, 0.4); }
+
+/* undo toast */
+.cw-toast {
+  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid var(--pro-line-2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font: 600 calc(13px * var(--ui-text-scale)) var(--body); color: #fff;
+}
+.cw-toast > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-toast > button:not(.cw-toast-x) {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 9px; border: 0; cursor: pointer;
+  background: #fff; color: #120a12; font: 800 calc(11.5px * var(--ui-text-scale)) var(--cond); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.cw-toast > button:not(.cw-toast-x):hover { background: #ffe3e8; }
+.cw-toast-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--pro-text-2); cursor: pointer; }
+.cw-toast-x:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 
 /* ---------------------------------------------------------------- wheel stage */
 .cw-stage { position: relative; display: grid; justify-items: center; gap: clamp(14px, 2.4vh, 24px); }
@@ -188,12 +214,11 @@
 }
 @media (max-width: 520px) {
   .cw-editor { padding: 14px; border-radius: 16px; }
-  .cw-hint { display: none; }
   .cw-toggle { margin-left: 0; }
   .cw-result { padding: 28px 18px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cw-spin-icon, .cw-result-rays { animation: none; }
+  .cw-spin-icon, .cw-result-rays, .cw-clear-all.is-armed { animation: none; }
 }
 /* Five tabs on a phone: equal columns, labels may wrap, nothing is clipped. */
 @media (max-width: 700px) {
