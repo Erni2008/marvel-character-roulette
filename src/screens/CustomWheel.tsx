@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X } from 'lucide-react';
 import { AnimatePresence, motion as m, useMotionValue } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ClipboardEvent, CSSProperties, FormEvent, KeyboardEvent } from 'react';
 import { useGame } from '../app/Store';
 import { Burst, MetallicButton, RouletteWheel } from '../components/Cinematic';
@@ -25,6 +25,16 @@ import { preloadHeroes } from '../graphics/heroBitmaps';
 import { wheelSpin } from '../hooks/useSelectionSequence';
 
 const SPIN_MS = 8200;
+// three.js loads only when this tab opens, so the rest of the app stays light.
+const Wheel3D = lazy(() => import('../components/Wheel3D'));
+function webglAvailable() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
 
 function fairIndex(n: number): number {
@@ -49,6 +59,7 @@ export default function CustomWheel() {
   const [winnerIndex, setWinnerIndex] = useState(-1);
   const [result, setResult] = useState<CustomEntry | null>(null);
   const [rest, setRest] = useState(0);
+  const [use3d, setUse3d] = useState(() => webglAvailable());
   const rotation = useMotionValue(0);
   const input = useRef<HTMLInputElement>(null);
   const wheelWrap = useRef<HTMLDivElement>(null);
@@ -437,8 +448,14 @@ export default function CustomWheel() {
 
         <div className="cw-stage">
           <div className="cw-spot" aria-hidden="true" />
-          <div className="cw-wheel-wrap" ref={wheelWrap}>
-            <RouletteWheel variant="custom" rotation={rotation} entries={slots.length ? slots : undefined} count={16} restRotation={rest} selectedIndex={winnerIndex} decorative={!slots.length} />
+          <div className={`cw-wheel-wrap ${use3d ? 'is-3d' : ''}`} ref={wheelWrap}>
+            {use3d ? (
+              <Suspense fallback={<div className="wheel-3d" />}>
+                <Wheel3D entries={slots} rotation={rotation} winnerIndex={winnerIndex} spinning={spinning} motion={motion} restRotation={rest} onFail={() => setUse3d(false)} />
+              </Suspense>
+            ) : (
+              <RouletteWheel variant="custom" rotation={rotation} entries={slots.length ? slots : undefined} count={16} restRotation={rest} selectedIndex={winnerIndex} decorative={!slots.length} />
+            )}
           </div>
           <MetallicButton className="play-button cw-spin" onClick={spin} disabled={!canSpin}>
             <RotateCw className={spinning ? 'cw-spin-icon' : ''} />

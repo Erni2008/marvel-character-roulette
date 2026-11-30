@@ -157,6 +157,14 @@
 .wheel-custom .seg-win .seg-label-custom { fill: #fff6dc; }
 .wheel-custom.wheel-won .seg-group:not(.seg-win) { filter: brightness(0.5) saturate(0.7); }
 @keyframes cw-seg-win { to { filter: brightness(1.22) drop-shadow(0 0 22px rgba(255, 210, 122, 0.9)); } }
+/* 3D wheel: the WebGL canvas is square and a little larger than the flat wheel (room for the tilt and the pointer). */
+.wheel-3d { position: relative; width: 100%; aspect-ratio: 1; }
+.wheel-3d canvas { display: block; width: 100%; height: 100%; }
+.cw-wheel-wrap.is-3d { width: min(calc(100svh - 250px), 720px, 100%); margin: -2% 0 -3%; }
+.cw-wheel-wrap.is-3d::after {
+  content: ''; position: absolute; left: 14%; right: 14%; bottom: 1%; height: 9%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); filter: blur(8px);
+}
 .cw-spin { min-width: clamp(240px, 22vw, 320px); }
 .cw-spin:disabled { opacity: 0.45; filter: grayscale(0.4); cursor: default; }
 .cw-spin-icon { animation: cw-rot 0.8s linear infinite; }
