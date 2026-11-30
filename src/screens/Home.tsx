@@ -1,6 +1,6 @@
 import { BarChart3, Gamepad2, Images, Layers, Play, Settings, Volume2, VolumeX } from 'lucide-react';
-import { motion as m } from 'motion/react';
-import { useEffect, useMemo, useRef } from 'react';
+import { AnimatePresence, motion as m } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useGame } from '../app/Store';
 import { MetallicButton } from '../components/Cinematic';
@@ -10,13 +10,43 @@ export default function Home() {
   const { t, navigate, openSettings, motion, characters, settings, update } = useGame();
   const inDeck = characters.filter((c) => c.enabled).length,
     muted = settings.master === 0;
-  // A lineup of real heroes from the deck stands behind the title.
-  const lineup = useMemo(() => {
-    const withArt = characters.filter((c) => c.imagePath);
-    const picks = [...withArt].sort(() => Math.random() - 0.5).slice(0, 7);
+  // A lineup of real heroes from the deck stands behind the title; centre first, then outward.
+  const [lineup, setLineup] = useState(() => {
+    const picks = [...characters.filter((c) => c.imagePath)].sort(() => Math.random() - 0.5).slice(0, 7);
     return [picks[5], picks[3], picks[1], picks[0], picks[2], picks[4], picks[6]].filter(Boolean);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [characters.length]);
+  });
+  // Every few seconds one hero steps back and another from the deck takes the spot.
+  useEffect(() => {
+    if (!motion) return;
+    let lastSlot = -1;
+    let cancelled = false;
+    const timer = window.setInterval(() => {
+      setLineup((current) => {
+        const shown = new Set(current.map((c) => c.id));
+        const pool = characters.filter((c) => c.imagePath && !shown.has(c.id));
+        if (!pool.length || current.length < 3) return current;
+        let slot = Math.floor(Math.random() * current.length);
+        if (slot === lastSlot) slot = (slot + 2) % current.length;
+        lastSlot = slot;
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        // Decode the art first so the new hero never pops in half-loaded.
+        const img = new Image();
+        img.src = asset(next.imagePath);
+        img
+          .decode()
+          .catch(() => undefined)
+          .then(() => {
+            if (cancelled) return;
+            setLineup((latest) => (latest.some((c) => c.id === next.id) ? latest : latest.map((c, i) => (i === slot ? next : c))));
+          });
+        return current;
+      });
+    }, 5200);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [motion, characters]);
   // Heroes lean toward the pointer in depth (mouse/trackpad only; touch keeps the idle motion).
   const screenRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -41,25 +71,40 @@ export default function Home() {
   return (
     <section ref={screenRef} className={`home-screen title-screen${motion ? ' is-alive' : ''}`} aria-labelledby="home-title">
       <div className="ts-letterbox" aria-hidden="true" />
+      <div className="ts-stage" aria-hidden="true" />
       <div className="ts-lineup" aria-hidden="true">
         {lineup.map((c, i) => {
-          const src = asset(c.imagePath);
+          const side = i - 3 < 0 ? 'l' : i - 3 > 0 ? 'r' : 'c';
           return (
             <m.div
-              key={c.id}
-              className={`tl-hero tl-${i - 3 < 0 ? 'l' : i - 3 > 0 ? 'r' : 'c'}`}
-              style={{ '--d': Math.abs(i - 3), '--i': i, '--src': `url("${src}")` } as CSSProperties}
+              key={i}
+              className={`tl-hero tl-${side}`}
+              style={{ '--d': Math.abs(i - 3), '--i': i } as CSSProperties}
               initial={motion ? { opacity: 0, y: 60 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.1 + Math.abs(i - 3) * 0.12, ease }}
             >
-              <div className="tl-body">
-                <img src={src} alt="" draggable={false} className="tl-img" />
-                <i className="tl-shine" />
-              </div>
+              <AnimatePresence initial={false} mode="wait">
+                <m.div
+                  key={c.id}
+                  className="tl-swap"
+                  initial={{ opacity: 0, y: 50, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 1.4, ease } }}
+                  exit={{ opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.7, ease: [0.4, 0, 1, 1] } }}
+                >
+                  <div className="tl-body" style={{ '--src': `url("${asset(c.imagePath)}")` } as CSSProperties}>
+                    <img src={asset(c.imagePath)} alt="" draggable={false} className="tl-img" />
+                    <i className="tl-shine" />
+                  </div>
+                </m.div>
+              </AnimatePresence>
             </m.div>
           );
         })}
+      </div>
+      <div className="ts-fog" aria-hidden="true">
+        <i />
+        <i />
       </div>
       <div className="ts-logo">
         <img className="ts-rays" src={asset('art/rays.webp')} alt="" aria-hidden="true" />
@@ -69,6 +114,7 @@ export default function Home() {
           <span>{t('THE STREAM GAME', 'ИГРА ДЛЯ СТРИМА')}</span>
           <i />
         </m.div>
+        <i className="ts-title-glow" aria-hidden="true" />
         <h1 id="home-title" className="metallic-title">
           <m.span className="title-line l1" {...rise(0.2)} data-text={t('CHARACTER', 'РУЛЕТКА')}>
             {t('CHARACTER', 'РУЛЕТКА')}
