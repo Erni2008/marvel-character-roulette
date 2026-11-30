@@ -344,11 +344,14 @@ export default function CustomWheel() {
 
           <ol className="cw-list">
             <AnimatePresence initial={false}>
+              {/* every slice is the same size, so the chance is 1/n — repeated entries add up */}
               {state.entries.map((entry, i) => {
                 const slot = slots[i],
                   ident = identity(slot),
                   hero = !!slot?.imagePath,
-                  win = result?.id === entry.id;
+                  win = result?.id === entry.id,
+                  same = state.entries.filter((e) => e.text.trim().toLowerCase() === entry.text.trim().toLowerCase()).length,
+                  chance = count ? (same / count) * 100 : 0;
                 return (
                   <m.li
                     key={entry.id}
@@ -383,6 +386,9 @@ export default function CustomWheel() {
                             <Sparkles size={11} />
                           </em>
                         )}
+                        <b className="cw-chance" style={{ '--p': `${chance}%` } as CSSProperties} title={t('Chance to win', 'Шанс выпасть')}>
+                          {chance >= 10 ? Math.round(chance) : chance.toFixed(1).replace(/\.0$/, '')}%
+                        </b>
                       </button>
                     )}
                     {editing === entry.id ? (
