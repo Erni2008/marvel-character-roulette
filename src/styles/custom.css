@@ -418,3 +418,50 @@
   content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: var(--p);
   background: var(--c); box-shadow: 0 0 6px var(--c); transition: width 0.3s var(--ease-out);
 }
+
+/* ---------- spin show: rim bulbs, speed streaks, pointer sparks (flat 2D, driven by --spd) */
+.cw-wheel-wrap { --spd: 0; }
+.cw-bulbs { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.cw-bulbs i {
+  position: absolute; left: 50%; top: 50%; width: 2.1%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(-47.6cqw);
+  background: radial-gradient(circle at 40% 35%, #fff6dc, #b8862e 55%, #4a3210);
+  opacity: 0.45; transition: opacity 0.12s, box-shadow 0.12s, background 0.12s;
+}
+.cw-wheel-wrap { container-type: inline-size; }
+.cw-bulbs i.on {
+  opacity: 1; background: radial-gradient(circle at 40% 35%, #fff, #ffe3a0 45%, #f3a83b);
+  box-shadow: 0 0 6px 2px rgba(255, 210, 120, 0.9), 0 0 calc(10px + 14px * var(--spd)) rgba(255, 170, 60, 0.7);
+}
+/* idle: a slow breathing chase */
+.custom-screen:not(.is-spinning) .cw-bulbs:not(.is-win) i { animation: cw-bulb-idle 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -0.075s); }
+@keyframes cw-bulb-idle { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.95; box-shadow: 0 0 8px rgba(255, 210, 120, 0.7); } }
+/* winner: every bulb blinks in the winner's colour */
+.cw-bulbs.is-win i {
+  opacity: 1; background: radial-gradient(circle at 40% 35%, #fff, var(--win) 60%);
+  box-shadow: 0 0 10px 2px var(--win); animation: cw-bulb-win 0.32s steps(1) infinite; animation-delay: calc(mod(var(--k), 2) * 0.16s);
+}
+@keyframes cw-bulb-win { 50% { opacity: 0.35; box-shadow: none; } }
+
+/* motion streaks: a soft spinning sheen whose strength follows the speed */
+.cw-streaks {
+  position: absolute; inset: 4.5%; border-radius: 50%; pointer-events: none; z-index: 1;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0deg 9deg, rgba(255, 240, 210, 0.22) 12deg, rgba(255, 255, 255, 0) 15deg 24deg),
+    radial-gradient(circle, transparent 22%, rgba(255, 220, 160, 0.18) 70%, transparent 74%);
+  -webkit-mask: radial-gradient(circle, transparent 20%, #000 34%, #000 92%, transparent 100%);
+  mask: radial-gradient(circle, transparent 20%, #000 34%, #000 92%, transparent 100%);
+  opacity: calc(var(--spd) * 0.9); mix-blend-mode: screen;
+  filter: blur(calc(1px + var(--spd) * 3px));
+  animation: cw-streak-turn 0.5s linear infinite;
+}
+@keyframes cw-streak-turn { to { rotate: 360deg; } }
+.custom-screen.is-spinning .cw-wheel-wrap .roulette-wheel {
+  filter: drop-shadow(0 0 calc(18px + 40px * var(--spd)) rgba(255, 190, 90, calc(0.15 + 0.35 * var(--spd))));
+}
+.custom-screen.is-spinning .cw-halo { opacity: calc(0.6 + 0.4 * var(--spd)); }
+
+.cw-spark {
+  position: absolute; left: 50%; top: 2%; z-index: 4; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
+  background: #fff3c4; box-shadow: 0 0 8px 2px #ffb13b, 0 0 16px #ff6a2a;
+}
