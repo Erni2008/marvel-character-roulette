@@ -6,7 +6,7 @@
 const table: Record<string, { scale: number; origin: number }> = {
   'hero-137.webp': { scale: 1.6, origin: 75 }, // Annihilus: wide wings
   'hero-140.webp': { scale: 1.2, origin: 100 }, // Serpent: hammer + cloak
-  'hero-150.webp': { scale: 1.35, origin: 12 }, // Warhead
+  'hero-150.webp': { scale: 1.6, origin: 14 }, // Warhead
   'hero-151.webp': { scale: 1.18, origin: 10 }, // Gentle
 };
 
