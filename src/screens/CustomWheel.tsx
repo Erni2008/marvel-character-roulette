@@ -404,7 +404,7 @@ export default function CustomWheel() {
                   >
                     <span className="cw-num">{i + 1}</span>
                     <span className="cw-thumb" aria-hidden="true">
-                      {hero ? <img src={asset(slot.imagePath)} alt="" draggable={false} style={faceCropStyle(slot.imagePath, 1, 0.62)} /> : <i>{monogram(entry.text) || '•'}</i>}
+                      {hero ? <img loading="lazy" decoding="async" src={asset(slot.imagePath)} alt="" draggable={false} style={faceCropStyle(slot.imagePath, 1, 0.62)} /> : <i>{monogram(entry.text) || '•'}</i>}
                     </span>
                     {editing === entry.id ? (
                       <input
@@ -561,7 +561,7 @@ export default function CustomWheel() {
                 <i className="cw-medal-ring" aria-hidden="true" />
                 {resultHero ? (
                   <div className="cw-result-portrait">
-                    <img src={asset(resultHero.imagePath)} alt="" draggable={false} style={faceCropStyle(resultHero.imagePath, 1, 0.42)} />
+                    <img decoding="async" src={asset(resultHero.imagePath)} alt="" draggable={false} style={faceCropStyle(resultHero.imagePath, 1, 0.42)} />
                   </div>
                 ) : (
                   <div className="cw-result-emblem" aria-hidden="true">

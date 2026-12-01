@@ -5,7 +5,7 @@ import { useGame } from '../app/Store';
 import { CinematicPanel, MetallicButton } from '../components/Cinematic';
 import type { Settings as SettingsType } from '../domain/settings';
 export default function Settings() {
-  const { settings: s, update, t, back, setModal, importSettings, setToast, restorePool, removedCount } = useGame(),
+  const { settings: s, update, t, back, setModal, importSettings, setToast } = useGame(),
     input = useRef<HTMLInputElement>(null);
   const range = (
     label: string,
@@ -82,12 +82,6 @@ export default function Settings() {
       <div className="settings-columns">
         <CinematicPanel>
           <h2 className="metallic-title">{t('GAMEPLAY', 'ИГРА')}</h2>
-          <div className="settings-field">
-            <span>{t('HERO DECK', 'КОЛОДА ГЕРОЕВ')}</span>
-            <MetallicButton tone="blue" onClick={restorePool} disabled={!removedCount}>
-              {removedCount ? t(`RETURN ${removedCount} REMOVED HEROES`, `ВЕРНУТЬ УБРАННЫХ (${removedCount})`) : t('ALL HEROES ARE IN THE DECK', 'ВСЕ ГЕРОИ В КОЛОДЕ')}
-            </MetallicButton>
-          </div>
           <label className="settings-field">
             <span>{t('DEFAULT SELECTION', 'СПОСОБ ВЫБОРА')}</span>
             <select

@@ -93,7 +93,7 @@ export default function Home() {
                   exit={{ opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.7, ease: [0.4, 0, 1, 1] } }}
                 >
                   <div className="tl-body" style={{ '--src': `url("${asset(c.imagePath)}")` } as CSSProperties}>
-                    <img src={asset(c.imagePath)} alt="" draggable={false} className="tl-img" />
+                    <img decoding="async" src={asset(c.imagePath)} alt="" draggable={false} className="tl-img" />
                     <i className="tl-shine" />
                   </div>
                 </m.div>

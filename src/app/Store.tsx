@@ -101,7 +101,12 @@ function readScreen(session: GameSession | null): Screen {
     return 'draw';
   return candidate as Screen;
 }
-const REMOVED_KEY = 'character-roulette.removed.v1';
+// Removing heroes from the deck was dropped: forget the old list so everyone removed earlier comes back.
+try {
+  localStorage.removeItem('character-roulette.removed.v1');
+} catch {
+  /* optional */
+}
 export type Modal = 'install' | 'help' | 'leave' | 'reset' | 'camera' | null;
 interface Store {
   settings: Settings;
@@ -111,9 +116,6 @@ interface Store {
   statistics: Statistics;
   characters: Character[];
   catalogReady: boolean;
-  removedCount: number;
-  removeCurrent: (remaining?: number) => void;
-  restorePool: () => void;
   finish: (remaining?: number) => void;
   screen: Screen;
   navigate: (s: Screen) => void;
@@ -147,15 +149,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [settingsReturn, setSettingsReturn] = useState<Screen>('home'),
     [modal, setModal] = useState<Modal>(null),
     [toast, setToast] = useState<string | null>(loaded.error),
-    [active, setActive] = useState(!document.hidden),
-    [removed, setRemoved] = useState<string[]>(() => {
-      try {
-        const v = JSON.parse(localStorage.getItem(REMOVED_KEY) || '[]');
-        return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
-      } catch {
-        return [];
-      }
-    });
+    [active, setActive] = useState(!document.hidden)
   const sessionRef = useRef(session),
     statsRef = useRef(statistics),
     settingsRef = useRef(settings);
@@ -292,19 +286,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [commit, navigate, update],
   );
-  const pool = useMemo(() => {
-    const live = characters.map((c) => (removed.includes(c.id) ? { ...c, enabled: false } : c));
-    return live.some((c) => c.enabled) ? live : characters;
-  }, [characters, removed]);
-  const saveRemoved = useCallback((next: string[]) => {
-    setRemoved(next);
-    try {
-      localStorage.setItem(REMOVED_KEY, JSON.stringify(next));
-    } catch {
-      /* optional */
-    }
-  }, []);
-  const restorePool = useCallback(() => saveRemoved([]), [saveRemoved]);
+  const pool = characters;
   const prepare = useCallback(() => {
     const s = sessionRef.current;
     if (!s) throw Error('Start a session first.');
@@ -369,19 +351,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [commit, navigate, settle],
   );
-  /** Take the current hero out of the pool and go straight to the next one. */
-  const removeCurrent = useCallback(
-    (remaining = 0) => {
-      const s = sessionRef.current;
-      if (!s?.character) return;
-      const id = s.character.id,
-        left = pool.filter((c) => c.enabled && c.id !== id).length;
-      saveRemoved(left ? [...new Set([...removed, id])] : []);
-      if (!left) setToast(t('All heroes were used — the deck is full again.', 'Все герои использованы — колода снова полная.'));
-      advance('skipped', remaining);
-    },
-    [pool, removed, saveRemoved, advance, t],
-  );
   const saveElapsed = useCallback(
     (elapsed: number, key?: string) => {
       const s = sessionRef.current;
@@ -407,9 +376,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       statistics,
       characters: pool,
       catalogReady,
-      removedCount: removed.filter((id) => characters.some((c) => c.id === id)).length,
-      removeCurrent,
-      restorePool,
       finish,
       screen,
       navigate,
@@ -438,10 +404,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       session,
       statistics,
       pool,
-      removed,
       catalogReady,
-      removeCurrent,
-      restorePool,
       finish,
       screen,
       navigate,

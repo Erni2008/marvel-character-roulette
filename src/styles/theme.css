@@ -2,10 +2,10 @@
    CHARACTER ROULETTE — broadcast theme
    Crimson + gold, deep stage black. GPU-friendly: transforms/opacity only.
    ========================================================================== */
-@font-face { font-family: Exo; src: url('/fonts/Exo2.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: Exo; src: url('/fonts/Exo2-Italic.ttf') format('truetype'); font-weight: 100 900; font-style: italic; font-display: swap; }
-@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Manrope; src: url('/fonts/Manrope.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Exo; src: url('/fonts/Exo2.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: Exo; src: url('/fonts/Exo2-Italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
 
 :root {
   --ink: #05040a;

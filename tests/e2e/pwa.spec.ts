@@ -25,7 +25,7 @@ test('standalone manifest, versioned art/fonts/screen precache and offline gamep
     'Selection-',
     'city.webp',
     'vault.webp',
-    'Exo2-Italic.ttf',
+    'Exo2-Italic.woff2',
     'characters/manifest.json',
   ])
     expect(urls.some((url) => url.includes(asset))).toBe(true);

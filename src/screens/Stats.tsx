@@ -4,7 +4,7 @@ import { useGame } from '../app/Store';
 import { MetallicButton } from '../components/Cinematic';
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 export default function Stats() {
-  const { t, statistics: s, navigate, setModal, motion, characters, removedCount } = useGame(),
+  const { t, statistics: s, navigate, setModal, motion, characters } = useGame(),
     accuracy = s.rounds ? Math.round((s.correct / s.rounds) * 100) : 0,
     best = s.bestRemaining > 0 ? fmt(Math.max(0, 3600 - s.bestRemaining)) : '—';
   const tiles = [
@@ -13,7 +13,7 @@ export default function Stats() {
     [Flame, t('BEST STREAK', 'ЛУЧШАЯ СЕРИЯ'), s.bestStreak],
     [Timer, t('FASTEST GUESS', 'БЫСТРЕЕ ВСЕГО'), best],
     [SkipForward, t('SKIPPED', 'ПРОПУСКИ'), s.skipped + s.passed],
-    [Layers, t('IN DECK', 'В КОЛОДЕ'), `${characters.length - removedCount}`],
+    [Layers, t('IN DECK', 'В КОЛОДЕ'), `${characters.length}`],
   ] as const;
   return (
     <section className="utility-screen stats-screen">

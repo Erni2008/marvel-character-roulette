@@ -13,6 +13,7 @@ const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
 };
 http
   .createServer(async (req, res) => {
