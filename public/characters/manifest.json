@@ -761,5 +761,75 @@
     "nameRu": "Танос",
     "imagePath": "/characters/hero-145.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-146",
+    "name": "Darkseid",
+    "nameRu": "Дарксайд",
+    "imagePath": "/characters/hero-146.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-147",
+    "name": "Dazzler",
+    "nameRu": "Даззлер",
+    "imagePath": "/characters/hero-147.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-148",
+    "name": "Storm",
+    "nameRu": "Шторм",
+    "imagePath": "/characters/hero-148.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-149",
+    "name": "Pixie",
+    "nameRu": "Пикси",
+    "imagePath": "/characters/hero-149.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-150",
+    "name": "Hero 150",
+    "nameRu": "Герой 150",
+    "imagePath": "/characters/hero-150.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-151",
+    "name": "Bishop",
+    "nameRu": "Бишоп",
+    "imagePath": "/characters/hero-151.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-152",
+    "name": "Hero 152",
+    "nameRu": "Герой 152",
+    "imagePath": "/characters/hero-152.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-153",
+    "name": "Iceman",
+    "nameRu": "Человек-лёд",
+    "imagePath": "/characters/hero-153.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-154",
+    "name": "Toad",
+    "nameRu": "Жаба",
+    "imagePath": "/characters/hero-154.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-155",
+    "name": "Cyclops",
+    "nameRu": "Циклоп",
+    "imagePath": "/characters/hero-155.webp",
+    "enabled": true
   }
 ]
