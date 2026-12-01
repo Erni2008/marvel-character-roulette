@@ -715,15 +715,15 @@
   },
   {
     "id": "champion-139",
-    "name": "Hero 139",
-    "nameRu": "Герой 139",
+    "name": "Karina",
+    "nameRu": "Карина",
     "imagePath": "/characters/hero-139.webp",
     "enabled": true
   },
   {
     "id": "champion-140",
-    "name": "Hero 140",
-    "nameRu": "Герой 140",
+    "name": "Serpent",
+    "nameRu": "Змей",
     "imagePath": "/characters/hero-140.webp",
     "enabled": true
   },
@@ -736,8 +736,8 @@
   },
   {
     "id": "champion-142",
-    "name": "Champion",
-    "nameRu": "Чемпион",
+    "name": "Champion of the Universe",
+    "nameRu": "Чемпион Вселенной",
     "imagePath": "/characters/hero-142.webp",
     "enabled": true
   },
@@ -750,29 +750,29 @@
   },
   {
     "id": "champion-144",
-    "name": "Hero 144",
-    "nameRu": "Герой 144",
+    "name": "Maestro",
+    "nameRu": "Маэстро",
     "imagePath": "/characters/hero-144.webp",
     "enabled": true
   },
   {
     "id": "champion-145",
-    "name": "Thanos",
-    "nameRu": "Танос",
+    "name": "Thanos (Deathless)",
+    "nameRu": "Танос Нетленный",
     "imagePath": "/characters/hero-145.webp",
     "enabled": true
   },
   {
     "id": "champion-146",
-    "name": "Darkseid",
-    "nameRu": "Дарксайд",
+    "name": "Terrax",
+    "nameRu": "Терракс",
     "imagePath": "/characters/hero-146.webp",
     "enabled": true
   },
   {
     "id": "champion-147",
     "name": "Dazzler",
-    "nameRu": "Даззлер",
+    "nameRu": "Ослепительная (Даззлер)",
     "imagePath": "/characters/hero-147.webp",
     "enabled": true
   },
@@ -792,22 +792,22 @@
   },
   {
     "id": "champion-150",
-    "name": "Hero 150",
-    "nameRu": "Герой 150",
+    "name": "Negasonic Teenage Warhead",
+    "nameRu": "Боеголовка",
     "imagePath": "/characters/hero-150.webp",
     "enabled": true
   },
   {
     "id": "champion-151",
-    "name": "Bishop",
-    "nameRu": "Бишоп",
+    "name": "Gentle",
+    "nameRu": "Джентл",
     "imagePath": "/characters/hero-151.webp",
     "enabled": true
   },
   {
     "id": "champion-152",
-    "name": "Hero 152",
-    "nameRu": "Герой 152",
+    "name": "Professor X",
+    "nameRu": "Профессор Икс",
     "imagePath": "/characters/hero-152.webp",
     "enabled": true
   },
