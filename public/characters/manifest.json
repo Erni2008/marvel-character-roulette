@@ -57,8 +57,8 @@
   },
   {
     "id": "champion-044",
-    "name": "Madelyne Pryor",
-    "nameRu": "Мадлен Прайор",
+    "name": "Hela",
+    "nameRu": "Хела",
     "imagePath": "/characters/hela.webp",
     "enabled": true
   },
@@ -511,13 +511,6 @@
     "enabled": true
   },
   {
-    "id": "champion-110",
-    "name": "Hela",
-    "nameRu": "Хела",
-    "imagePath": "/characters/hela.webp",
-    "enabled": true
-  },
-  {
     "id": "champion-111",
     "name": "King Groot",
     "nameRu": "Король Грут",
@@ -701,15 +694,15 @@
   },
   {
     "id": "champion-137",
-    "name": "Green Goblin",
-    "nameRu": "Зелёный Гоблин",
+    "name": "Annihilus",
+    "nameRu": "Аннигилус",
     "imagePath": "/characters/hero-137.webp",
     "enabled": true
   },
   {
     "id": "champion-138",
-    "name": "Hero 138",
-    "nameRu": "Герой 138",
+    "name": "Isophyne",
+    "nameRu": "Изофина",
     "imagePath": "/characters/hero-138.webp",
     "enabled": true
   },

@@ -1,3 +1,4 @@
+import { artScale } from '../domain/artScale';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { motion as m } from 'motion/react';
@@ -80,6 +81,11 @@ export function BrandEmblem({ className = '', silver = false }: { className?: st
 }
 
 
+function artStyle(imagePath: string): CSSProperties | undefined {
+  const a = artScale(imagePath);
+  return a ? { transform: `scale(${(1.06 * a.scale).toFixed(3)})`, transformOrigin: `50% ${a.origin}%` } : undefined;
+}
+
 export function CharacterCard({
   character,
   front = false,
@@ -120,7 +126,7 @@ export function CharacterCard({
       <div className="rc-window">
         <div className="rc-tint" />
         {art ? (
-          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding="sync" loading="eager" onError={() => setBroken(true)} draggable={false} />
+          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding="sync" loading="eager" onError={() => setBroken(true)} draggable={false} style={artStyle(character.imagePath)} />
         ) : (
           <div className="cc-mono neutral-silhouette" aria-hidden="true">
             <span className="cc-mono-fill">{monogram(character.name)}</span>
