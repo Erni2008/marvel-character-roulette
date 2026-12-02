@@ -824,5 +824,75 @@
     "nameRu": "Циклоп",
     "imagePath": "/characters/hero-155.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-156",
+    "name": "Hero 156",
+    "nameRu": "Герой 156",
+    "imagePath": "/characters/hero-156.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-157",
+    "name": "Emma Frost",
+    "nameRu": "Эмма Фрост",
+    "imagePath": "/characters/hero-157.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-158",
+    "name": "Domino",
+    "nameRu": "Домино",
+    "imagePath": "/characters/hero-158.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-159",
+    "name": "Colossus",
+    "nameRu": "Колосс",
+    "imagePath": "/characters/hero-159.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-160",
+    "name": "Bishop",
+    "nameRu": "Бишоп",
+    "imagePath": "/characters/hero-160.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-161",
+    "name": "Hero 161",
+    "nameRu": "Герой 161",
+    "imagePath": "/characters/hero-161.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-162",
+    "name": "Kitty Pryde",
+    "nameRu": "Китти Прайд",
+    "imagePath": "/characters/hero-162.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-163",
+    "name": "Hero 163",
+    "nameRu": "Герой 163",
+    "imagePath": "/characters/hero-163.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-164",
+    "name": "Apocalypse",
+    "nameRu": "Апокалипсис",
+    "imagePath": "/characters/hero-164.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-165",
+    "name": "Sauron",
+    "nameRu": "Саурон",
+    "imagePath": "/characters/hero-165.webp",
+    "enabled": true
   }
 ]
