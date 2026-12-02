@@ -894,5 +894,75 @@
     "nameRu": "Саурон",
     "imagePath": "/characters/hero-165.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-166",
+    "name": "Hero 166",
+    "nameRu": "Герой 166",
+    "imagePath": "/characters/hero-166.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-167",
+    "name": "Namor",
+    "nameRu": "Нэмор",
+    "imagePath": "/characters/hero-167.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-168",
+    "name": "Northstar",
+    "nameRu": "Нортстар",
+    "imagePath": "/characters/hero-168.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-169",
+    "name": "Gambit",
+    "nameRu": "Гамбит",
+    "imagePath": "/characters/hero-169.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-170",
+    "name": "Hero 170",
+    "nameRu": "Герой 170",
+    "imagePath": "/characters/hero-170.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-171",
+    "name": "Magneto",
+    "nameRu": "Магнето",
+    "imagePath": "/characters/hero-171.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-172",
+    "name": "Sabretooth",
+    "nameRu": "Саблезубый",
+    "imagePath": "/characters/hero-172.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-173",
+    "name": "Havok",
+    "nameRu": "Хавок",
+    "imagePath": "/characters/hero-173.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-174",
+    "name": "Hero 174",
+    "nameRu": "Герой 174",
+    "imagePath": "/characters/hero-174.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-175",
+    "name": "X-23",
+    "nameRu": "Икс-23",
+    "imagePath": "/characters/hero-175.webp",
+    "enabled": true
   }
 ]
