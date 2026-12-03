@@ -964,5 +964,75 @@
     "nameRu": "Икс-23",
     "imagePath": "/characters/hero-175.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-176",
+    "name": "Deadpool",
+    "nameRu": "Дэдпул",
+    "imagePath": "/characters/hero-176.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-177",
+    "name": "Mister Sinister",
+    "nameRu": "Мистер Зловещий",
+    "imagePath": "/characters/hero-177.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-178",
+    "name": "Hero 178",
+    "nameRu": "Герой 178",
+    "imagePath": "/characters/hero-178.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-179",
+    "name": "Jean Grey",
+    "nameRu": "Джин Грей",
+    "imagePath": "/characters/hero-179.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-180",
+    "name": "Onslaught",
+    "nameRu": "Натиск",
+    "imagePath": "/characters/hero-180.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-181",
+    "name": "Dust",
+    "nameRu": "Пыль",
+    "imagePath": "/characters/hero-181.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-182",
+    "name": "Hero 182",
+    "nameRu": "Герой 182",
+    "imagePath": "/characters/hero-182.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-183",
+    "name": "Hero 183",
+    "nameRu": "Герой 183",
+    "imagePath": "/characters/hero-183.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-184",
+    "name": "Blade",
+    "nameRu": "Блэйд",
+    "imagePath": "/characters/hero-184.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-185",
+    "name": "Black Panther",
+    "nameRu": "Чёрная пантера",
+    "imagePath": "/characters/hero-185.webp",
+    "enabled": true
   }
 ]
