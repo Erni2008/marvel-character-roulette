@@ -1237,5 +1237,75 @@
     "nameRu": "Ник Фьюри",
     "imagePath": "/characters/hero-215.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-216",
+    "name": "Hero 216",
+    "nameRu": "Герой 216",
+    "imagePath": "/characters/hero-216.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-217",
+    "name": "Baron Zemo",
+    "nameRu": "Барон Земо",
+    "imagePath": "/characters/hero-217.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-218",
+    "name": "Hero 218",
+    "nameRu": "Герой 218",
+    "imagePath": "/characters/hero-218.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-219",
+    "name": "Hero 219",
+    "nameRu": "Герой 219",
+    "imagePath": "/characters/hero-219.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-220",
+    "name": "Silk",
+    "nameRu": "Шёлк",
+    "imagePath": "/characters/hero-220.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-221",
+    "name": "Blue Marvel",
+    "nameRu": "Синий Марвел",
+    "imagePath": "/characters/hero-221.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-222",
+    "name": "The Thing",
+    "nameRu": "Существо",
+    "imagePath": "/characters/hero-222.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-223",
+    "name": "She-Hulk",
+    "nameRu": "Женщина-Халк",
+    "imagePath": "/characters/hero-223.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-224",
+    "name": "Sentry",
+    "nameRu": "Часовой",
+    "imagePath": "/characters/hero-224.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-225",
+    "name": "Spider-Man",
+    "nameRu": "Человек-паук",
+    "imagePath": "/characters/hero-225.webp",
+    "enabled": true
   }
 ]
