@@ -4,7 +4,9 @@ import { cardShufflePose, DECK_SIZE } from '../domain/shuffle';
 import { selectionProgress, wheelStopAngle } from '../domain/game';
 import type { Character, SelectionMethod } from '../domain/game';
 /** Share of the roulette timeline spent spinning; the rest is the reveal. */
-const WHEEL_END = 0.86;
+const WHEEL_END = 0.9;
+/** How many heroes ride on the game wheel: few enough that every face reads at a glance. */
+const WHEEL_SLOTS = 16;
 /**
  * Professional wheel motion: a short motor spin-up, then a long friction-like
  * ease-out (quintic) so the last pegs crawl past the pointer. Velocity is
@@ -27,6 +29,19 @@ interface Options {
   continueToGuess: () => void;
   motion: boolean;
   restored: boolean;
+}
+/**
+ * Game wheel motion: snappy spin-up, then a cubic ease-out that stops exactly at the end
+ * (no long crawl where the wheel looks stopped but the round is still waiting).
+ */
+export function gameSpin(t: number) {
+  const a = 0.06,
+    k = (3 * a) / (2 + a); // velocity-continuous junction
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (t < a) return k * (t / a) ** 2;
+  const u = (t - a) / (1 - a);
+  return k + (1 - k) * (1 - (1 - u) ** 3);
 }
 export function useSelectionSequence({
   method,
@@ -80,21 +95,23 @@ export function useSelectionSequence({
       }
       return r;
     };
-    const list = shuffled([winner, ...entries.filter((c) => c.id !== winner.id)]);
+    const others = shuffled(entries.filter((c) => c.id !== winner.id && c.enabled !== false));
+    // The winner is already drawn fairly from the whole deck; the wheel shows it among a random handful.
+    const list = shuffled([winner, ...(method === 'roulette' ? others.slice(0, WHEEL_SLOTS - 1) : others)]);
     setWheelEntries(list);
     const index = list.findIndex((c) => c.id === winner.id),
-      target = wheelStopAngle(index, list.length, method === 'roulette' && motion ? 14 : 7);
+      target = wheelStopAngle(index, list.length, method === 'roulette' && motion ? 6 : 4);
     setWheelRest(target);
     let start = performance.now(),
       elapsed = 0,
       currentStage = -1,
       currentFront = restored;
-    const duration = motion ? (method === 'card' ? 3300 : 11500) : 800;
+    const duration = motion ? (method === 'card' ? 3300 : 6200) : 800;
     function pose(p: number) {
       progress.set(p);
       if (method === 'roulette') {
         const wheelP = Math.min(1, p / WHEEL_END);
-        rotation.set(target * (motion ? wheelSpin(wheelP) : selectionProgress(wheelP)));
+        rotation.set(target * (motion ? gameSpin(wheelP) : selectionProgress(wheelP)));
       } else {
         rotation.set(target * selectionProgress(Math.min(1, p / 0.82)));
       }
@@ -121,7 +138,7 @@ export function useSelectionSequence({
           card.layer.set(v.layer);
         }
       }
-      wheelOpacity.set(method === 'roulette' && p > WHEEL_END + 0.02 ? 1 - ((p - WHEEL_END - 0.02) / (0.98 - WHEEL_END)) * 0.55 : 1);
+      wheelOpacity.set(1);
       const step =
         method === 'card'
           ? p < 0.12
@@ -133,9 +150,9 @@ export function useSelectionSequence({
                 : 3
           : p < 0.07
             ? 0
-            : p < WHEEL_END - 0.12
+            : p < WHEEL_END - 0.04
               ? 1
-              : p < WHEEL_END + 0.02
+              : p < WHEEL_END
                 ? 2
                 : 3;
       if (step !== currentStage) {

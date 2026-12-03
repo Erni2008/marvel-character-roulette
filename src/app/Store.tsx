@@ -122,6 +122,8 @@ interface Store {
   back: () => void;
   openSettings: () => void;
   start: (m: SelectionMethod) => void;
+  /** Change card/wheel right on the draw screen: the draw restarts with the new method. */
+  switchMethod: (m: SelectionMethod) => void;
   prepare: () => Character;
   reveal: () => void;
   enterGuess: () => void;
@@ -286,6 +288,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [commit, navigate, update],
   );
+  const switchMethod = useCallback(
+    (method: SelectionMethod) => {
+      const s = sessionRef.current;
+      if (!s || s.method === method) return;
+      update({ method });
+      commit({ ...s, method, character: null, phase: 'selecting' });
+    },
+    [commit, update],
+  );
   const pool = characters;
   const prepare = useCallback(() => {
     const s = sessionRef.current;
@@ -382,6 +393,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       back,
       openSettings,
       start,
+      switchMethod,
       prepare,
       reveal,
       enterGuess,
@@ -411,6 +423,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       back,
       openSettings,
       start,
+      switchMethod,
       prepare,
       reveal,
       enterGuess,

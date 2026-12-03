@@ -330,7 +330,7 @@ function Experience() {
                   <SelectMode />
                 ) : screen === 'draw' ? (
                   catalogReady ? (
-                    <Selection />
+                    <Selection key={session?.method} />
                   ) : (
                     <Loading />
                   )

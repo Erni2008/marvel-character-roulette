@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { motion as m } from 'motion/react';
 import { characterName, wheelIndexAtPointer } from '../domain/game';
 import { asset, identity } from '../domain/identity';
@@ -10,7 +10,7 @@ import { sfx } from '../fx/sound';
 import { drawSliceTop, heroBitmapNow } from '../graphics/heroBitmaps';
 import type { CSSProperties } from 'react';
 export default function Selection() {
-  const { session, characters, prepare, reveal, enterGuess, motion, t, settings } = useGame(),
+  const { session, characters, prepare, reveal, enterGuess, motion, t, settings, switchMethod } = useGame(),
     snapshot = useRef(session!).current,
     entries = useRef(characters.filter((c) => c.enabled)).current;
   const seq = useSelectionSequence({
@@ -64,6 +64,8 @@ export default function Selection() {
       ),
     [seq.progress],
   );
+  // slices show names in the player's language
+  const wheelLabels = useMemo(() => seq.wheelEntries.map((c) => ({ ...c, name: characterName(c, settings.language) })), [seq.wheelEntries, settings.language]);
   // Ratchet: tick + pointer flick each time a segment boundary passes the pointer.
   useEffect(() => {
     if (!isWheel) return;
@@ -80,7 +82,7 @@ export default function Selection() {
       lastT = now;
       const i = wheelIndexAtPointer(v, seq.wheelEntries.length);
       if (i === last) {
-        if (!stopped && vel < 0.002 && now - lastSound > 300 && seq.progress.get() > 0.8) {
+        if (!stopped && vel < 0.002 && now - lastSound > 300 && seq.progress.get() > 0.7) {
           stopped = true;
           sfx.thunk();
         }
@@ -142,7 +144,14 @@ export default function Selection() {
           {t('ROUND', 'РАУНД')} {snapshot.round}
         </span>
         <i />
-        <span>{t(isWheel ? 'ROULETTE' : 'CARD DRAW', isWheel ? 'РУЛЕТКА' : 'КАРТА')}</span>
+        <span className="method-switch" role="group" aria-label={t('Draw type', 'Способ выбора')}>
+          <button className={!isWheel ? 'on' : ''} aria-pressed={!isWheel} onClick={() => switchMethod('card')}>
+            {t('CARD', 'КАРТА')}
+          </button>
+          <button className={isWheel ? 'on' : ''} aria-pressed={isWheel} onClick={() => switchMethod('roulette')}>
+            {t('ROULETTE', 'РУЛЕТКА')}
+          </button>
+        </span>
       </header>
       <div className="draw-scene">
         <div className="stage-spot" aria-hidden="true" />
@@ -159,7 +168,7 @@ export default function Selection() {
         {isWheel ? (
           <>
             <m.div className="selection-wheel-wrap" ref={pointer} style={{ opacity: seq.wheelOpacity }}>
-              <RouletteWheel rotation={seq.rotation} entries={seq.wheelEntries} restRotation={seq.wheelRest} selectedIndex={seq.selectedIndex} />
+              <RouletteWheel variant="custom" rotation={seq.rotation} entries={wheelLabels} restRotation={seq.wheelRest} selectedIndex={seq.selectedIndex} />
               <div className="wheel-live" ref={liveBox} aria-hidden="true">
                 <div className="wheel-live-portrait">
                   <canvas ref={liveCanvas} />

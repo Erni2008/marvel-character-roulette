@@ -26,7 +26,6 @@ import { preloadHeroes } from '../graphics/heroBitmaps';
 import { wheelSpin } from '../hooks/useSelectionSequence';
 
 const SPIN_MS = 8200;
-const BULBS = 32;
 const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
 
 function fairIndex(n: number): number {
@@ -54,7 +53,6 @@ export default function CustomWheel() {
   const rotation = useMotionValue(0);
   const input = useRef<HTMLInputElement>(null);
   const wheelWrap = useRef<HTMLDivElement>(null);
-  const reduce = !motion;
   const frame = useRef(0);
 
   useEffect(() => saveCustomWheel(storage, state), [state]);
@@ -184,9 +182,6 @@ export default function CustomWheel() {
       lastV = rotation.get(),
       lastT = performance.now(),
       spd = 0,
-      lastStep = 0,
-      lastSpark = 0,
-      lights: HTMLElement[] | null = null,
       pointerEl: HTMLElement | null = null;
     return rotation.on('change', (v) => {
       const n = slotsRef.current.length;
@@ -200,13 +195,6 @@ export default function CustomWheel() {
         // 0..1 spin speed drives the speed streaks and the glow
         spd += (Math.min(1, vel / 1.4) - spd) * 0.25;
         wrap.style.setProperty('--spd', spd.toFixed(3));
-        // rim lights chase the wheel: a lit dot every 4th bulb, stepping with the rotation
-        lights ??= Array.from(wrap.querySelectorAll<HTMLElement>('.cw-bulbs i'));
-        const step = Math.floor(v / (360 / BULBS) / 1.5);
-        if (step !== lastStep && lights.length) {
-          lastStep = step;
-          lights.forEach((b, k) => b.classList.toggle('on', (((k + step) % 4) + 4) % 4 === 0));
-        }
       }
       const i = wheelIndexAtPointer(v, n);
       if (i === last) return;
@@ -220,27 +208,8 @@ export default function CustomWheel() {
         [{ rotate: '0deg' }, { rotate: `${-6 - Math.min(12, vel * 10)}deg`, offset: 0.3 }, { rotate: '0deg' }],
         { duration: 140, easing: 'ease-out' },
       );
-      // sparks fly off the pointer while the wheel is fast
-      const wrap2 = wheelWrap.current;
-      if (wrap2 && vel > 0.35 && now - lastSpark > 45 && !reduce) {
-        lastSpark = now;
-        for (let k = 0; k < 2; k++) {
-          const sp = document.createElement('i');
-          sp.className = 'cw-spark';
-          const ang = (-60 + Math.random() * 120) * (Math.PI / 180),
-            dist = 30 + Math.random() * 50 * Math.min(1.5, vel);
-          sp.animate(
-            [
-              { transform: 'translate(-50%, 0) scale(1)', opacity: 1 },
-              { transform: `translate(calc(-50% + ${Math.sin(ang) * dist}px), ${-Math.cos(ang) * dist * 0.6 + 20}px) scale(0.2)`, opacity: 0 },
-            ],
-            { duration: 420 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.4,1)' },
-          ).onfinish = () => sp.remove();
-          wrap2.appendChild(sp);
-        }
-      }
     });
-  }, [rotation, reduce]);
+  }, [rotation]);
 
   const spin = useCallback(() => {
     if (state.entries.length < MIN_SPIN_ENTRIES || spinning) return;
@@ -490,20 +459,11 @@ export default function CustomWheel() {
 
         <div className="cw-stage">
           <div className="cw-spot" aria-hidden="true" />
-          <div className="cw-beams" aria-hidden="true">
-            <i />
-            <i />
-          </div>
           <div className="cw-wheel-wrap" ref={wheelWrap} style={{ '--win': glow } as CSSProperties}>
-            <div className="cw-halo" aria-hidden="true" />
+            <div className="cw-glow" aria-hidden="true" />
             <div className="cw-floor" aria-hidden="true" />
             <RouletteWheel variant="custom" rotation={rotation} entries={slots.length ? slots : undefined} count={16} restRotation={rest} selectedIndex={winnerIndex} decorative={!slots.length} />
-            <div className="cw-streaks" aria-hidden="true" />
-            <div className={`cw-bulbs ${result ? 'is-win' : ''}`} aria-hidden="true">
-              {Array.from({ length: BULBS }, (_, k) => (
-                <i key={k} className={k % 4 === 0 ? 'on' : ''} style={{ '--a': `${(360 / BULBS) * k}deg`, '--k': k } as CSSProperties} />
-              ))}
-            </div>
+            <div className={`cw-win-ring ${result ? 'on' : ''}`} aria-hidden="true" />
           </div>
           <MetallicButton className="play-button cw-spin" onClick={spin} disabled={!canSpin}>
             <RotateCw className={spinning ? 'cw-spin-icon' : ''} />

@@ -145,7 +145,6 @@
   transition: background 0.6s;
 }
 .cw-wheel-wrap { position: relative; width: min(calc(100svh - 300px), 660px, 100%); }
-.custom-screen.is-spinning .cw-wheel-wrap .roulette-wheel { filter: drop-shadow(0 0 40px rgba(243, 197, 107, 0.22)); }
 /* Custom wheel slices: the name sits on the photo, so it gets a solid dark outline. */
 .wheel-custom .seg-label-custom {
   fill: #fff; font-family: var(--display); font-style: italic; font-weight: 900; letter-spacing: 0.02em;
@@ -299,36 +298,6 @@
 
 /* ---------- stage around the wheel */
 .custom-screen .cw-spot { background: radial-gradient(45% 48% at 50% 44%, rgba(255, 46, 85, 0.24), transparent 72%); }
-.cw-beams { position: absolute; inset: -12% -10% 6%; z-index: -1; pointer-events: none; overflow: hidden; }
-.cw-beams i {
-  position: absolute; top: -10%; width: 12%; height: 120%;
-  background: linear-gradient(180deg, rgba(255, 46, 85, 0.13), transparent 70%);
-  -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
-  mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
-  filter: blur(10px); transform-origin: 50% 0;
-}
-.cw-beams i:first-child { left: 18%; rotate: 16deg; }
-.cw-beams i:last-child { right: 18%; rotate: -16deg; }
-.custom-screen.is-spinning .cw-beams i { animation: cw-beam 1.2s ease-in-out infinite alternate; }
-@keyframes cw-beam { to { opacity: 0.4; } }
-
-/* neon halo ring behind the wheel: idles slowly, races while spinning */
-.cw-halo {
-  position: absolute; inset: -5%; z-index: -1; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(from 0deg, var(--neon), transparent 18%, var(--neon-2) 32%, transparent 50%, var(--neon) 66%, transparent 82%, var(--neon-2));
-  -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 91%, #000 96%, transparent 100%);
-  mask: radial-gradient(closest-side, transparent 88%, #000 91%, #000 96%, transparent 100%);
-  filter: blur(4px); opacity: 0.85;
-  animation: cw-halo 14s linear infinite;
-}
-.custom-screen.is-spinning .cw-halo { animation-duration: 1.6s; opacity: 1; }
-@keyframes cw-halo { to { rotate: 360deg; } }
-.cw-floor {
-  position: absolute; left: 6%; right: 6%; bottom: -9%; height: 16%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 46, 85, 0.45), rgba(255, 46, 85, 0.08) 60%, transparent);
-  filter: blur(6px);
-}
-
 /* the spin button calls for attention while idle */
 .custom-screen .cw-spin:not(:disabled) { animation: cw-cta 2.2s ease-in-out infinite; }
 @keyframes cw-cta {
@@ -419,49 +388,27 @@
   background: var(--c); box-shadow: 0 0 6px var(--c); transition: width 0.3s var(--ease-out);
 }
 
-/* ---------- spin show: rim bulbs, speed streaks, pointer sparks (flat 2D, driven by --spd) */
+
+/* ---------- wheel staging: one warm-gold light, no competing neon */
 .cw-wheel-wrap { --spd: 0; }
-.cw-bulbs { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.cw-bulbs i {
-  position: absolute; left: 50%; top: 50%; width: 2.1%; aspect-ratio: 1; border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(var(--a)) translateY(-47.6cqw);
-  background: radial-gradient(circle at 40% 35%, #fff6dc, #b8862e 55%, #4a3210);
-  opacity: 0.45; transition: opacity 0.12s, box-shadow 0.12s, background 0.12s;
+.custom-screen .cw-spot { background: radial-gradient(46% 48% at 50% 46%, rgba(255, 196, 120, 0.10), transparent 72%); }
+/* soft gold rim light; it brightens with spin speed */
+.cw-glow {
+  position: absolute; inset: -3%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 86%, rgba(243, 190, 100, calc(0.16 + 0.22 * var(--spd))) 93%, transparent 100%);
+  filter: blur(calc(8px + 6px * var(--spd)));
 }
-.cw-wheel-wrap { container-type: inline-size; }
-.cw-bulbs i.on {
-  opacity: 1; background: radial-gradient(circle at 40% 35%, #fff, #ffe3a0 45%, #f3a83b);
-  box-shadow: 0 0 6px 2px rgba(255, 210, 120, 0.9), 0 0 calc(10px + 14px * var(--spd)) rgba(255, 170, 60, 0.7);
+/* grounded contact shadow instead of a red floor glow */
+.cw-floor {
+  position: absolute; left: 14%; right: 14%; bottom: -6%; height: 10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent); filter: blur(8px);
 }
-/* idle: a slow breathing chase */
-.custom-screen:not(.is-spinning) .cw-bulbs:not(.is-win) i { animation: cw-bulb-idle 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -0.075s); }
-@keyframes cw-bulb-idle { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.95; box-shadow: 0 0 8px rgba(255, 210, 120, 0.7); } }
-/* winner: every bulb blinks in the winner's colour */
-.cw-bulbs.is-win i {
-  opacity: 1; background: radial-gradient(circle at 40% 35%, #fff, var(--win) 60%);
-  box-shadow: 0 0 10px 2px var(--win); animation: cw-bulb-win 0.32s steps(1) infinite; animation-delay: calc(mod(var(--k), 2) * 0.16s);
+/* winner: a single gold ring breathes once the wheel stops */
+.cw-win-ring {
+  position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none; z-index: 2; opacity: 0;
+  box-shadow: 0 0 0 2px rgba(255, 214, 140, 0.9), 0 0 28px 4px rgba(243, 190, 100, 0.55);
+  transition: opacity 0.3s;
 }
-@keyframes cw-bulb-win { 50% { opacity: 0.35; box-shadow: none; } }
-
-/* motion streaks: a soft spinning sheen whose strength follows the speed */
-.cw-streaks {
-  position: absolute; inset: 4.5%; border-radius: 50%; pointer-events: none; z-index: 1;
-  background:
-    repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0deg 9deg, rgba(255, 240, 210, 0.22) 12deg, rgba(255, 255, 255, 0) 15deg 24deg),
-    radial-gradient(circle, transparent 22%, rgba(255, 220, 160, 0.18) 70%, transparent 74%);
-  -webkit-mask: radial-gradient(circle, transparent 20%, #000 34%, #000 92%, transparent 100%);
-  mask: radial-gradient(circle, transparent 20%, #000 34%, #000 92%, transparent 100%);
-  opacity: calc(var(--spd) * 0.9); mix-blend-mode: screen;
-  filter: blur(calc(1px + var(--spd) * 3px));
-  animation: cw-streak-turn 0.5s linear infinite;
-}
-@keyframes cw-streak-turn { to { rotate: 360deg; } }
-.custom-screen.is-spinning .cw-wheel-wrap .roulette-wheel {
-  filter: drop-shadow(0 0 calc(18px + 40px * var(--spd)) rgba(255, 190, 90, calc(0.15 + 0.35 * var(--spd))));
-}
-.custom-screen.is-spinning .cw-halo { opacity: calc(0.6 + 0.4 * var(--spd)); }
-
-.cw-spark {
-  position: absolute; left: 50%; top: 2%; z-index: 4; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
-  background: #fff3c4; box-shadow: 0 0 8px 2px #ffb13b, 0 0 16px #ff6a2a;
-}
+.cw-win-ring.on { animation: cw-win-ring 1.6s ease-in-out infinite; }
+@keyframes cw-win-ring { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes cw-halo { to { rotate: 360deg; } }
