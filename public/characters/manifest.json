@@ -1104,5 +1104,75 @@
     "nameRu": "Шан-Чи",
     "imagePath": "/characters/hero-195.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-196",
+    "name": "Korg",
+    "nameRu": "Корг",
+    "imagePath": "/characters/hero-196.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-197",
+    "name": "Silver Sable",
+    "nameRu": "Серебряный Соболь",
+    "imagePath": "/characters/hero-197.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-198",
+    "name": "Hero 198",
+    "nameRu": "Герой 198",
+    "imagePath": "/characters/hero-198.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-199",
+    "name": "Hero 199",
+    "nameRu": "Герой 199",
+    "imagePath": "/characters/hero-199.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-200",
+    "name": "Hero 200",
+    "nameRu": "Герой 200",
+    "imagePath": "/characters/hero-200.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-201",
+    "name": "Hero 201",
+    "nameRu": "Герой 201",
+    "imagePath": "/characters/hero-201.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-202",
+    "name": "Misty Knight",
+    "nameRu": "Мисти Найт",
+    "imagePath": "/characters/hero-202.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-203",
+    "name": "Killmonger",
+    "nameRu": "Киллмонгер",
+    "imagePath": "/characters/hero-203.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-204",
+    "name": "Hero 204",
+    "nameRu": "Герой 204",
+    "imagePath": "/characters/hero-204.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-205",
+    "name": "Mr. Knight",
+    "nameRu": "Мистер Найт",
+    "imagePath": "/characters/hero-205.webp",
+    "enabled": true
   }
 ]
