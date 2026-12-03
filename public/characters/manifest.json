@@ -1034,5 +1034,75 @@
     "nameRu": "Чёрная пантера (Гражданская война)",
     "imagePath": "/characters/hero-185.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-186",
+    "name": "Hero 186",
+    "nameRu": "Герой 186",
+    "imagePath": "/characters/hero-186.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-187",
+    "name": "Gwenpool",
+    "nameRu": "Гвенпул",
+    "imagePath": "/characters/hero-187.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-188",
+    "name": "Hero 188",
+    "nameRu": "Герой 188",
+    "imagePath": "/characters/hero-188.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-189",
+    "name": "Hero 189",
+    "nameRu": "Герой 189",
+    "imagePath": "/characters/hero-189.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-190",
+    "name": "Hero 190",
+    "nameRu": "Герой 190",
+    "imagePath": "/characters/hero-190.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-191",
+    "name": "Hawkeye",
+    "nameRu": "Соколиный глаз",
+    "imagePath": "/characters/hero-191.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-192",
+    "name": "Black Widow",
+    "nameRu": "Чёрная вдова",
+    "imagePath": "/characters/hero-192.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-193",
+    "name": "Hero 193",
+    "nameRu": "Герой 193",
+    "imagePath": "/characters/hero-193.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-194",
+    "name": "Hero 194",
+    "nameRu": "Герой 194",
+    "imagePath": "/characters/hero-194.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-195",
+    "name": "Shang-Chi",
+    "nameRu": "Шан-Чи",
+    "imagePath": "/characters/hero-195.webp",
+    "enabled": true
   }
 ]
