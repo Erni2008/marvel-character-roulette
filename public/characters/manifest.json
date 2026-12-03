@@ -1174,5 +1174,68 @@
     "nameRu": "Мистер Найт",
     "imagePath": "/characters/hero-205.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-207",
+    "name": "Kingpin",
+    "nameRu": "Кингпин",
+    "imagePath": "/characters/hero-207.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-208",
+    "name": "Hero 208",
+    "nameRu": "Герой 208",
+    "imagePath": "/characters/hero-208.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-209",
+    "name": "Valkyrie",
+    "nameRu": "Валькирия",
+    "imagePath": "/characters/hero-209.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-210",
+    "name": "Hero 210",
+    "nameRu": "Герой 210",
+    "imagePath": "/characters/hero-210.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-211",
+    "name": "Hero 211",
+    "nameRu": "Герой 211",
+    "imagePath": "/characters/hero-211.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-212",
+    "name": "Kraven the Hunter",
+    "nameRu": "Крейвен-охотник",
+    "imagePath": "/characters/hero-212.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-213",
+    "name": "Hero 213",
+    "nameRu": "Герой 213",
+    "imagePath": "/characters/hero-213.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-214",
+    "name": "Okoye",
+    "nameRu": "Окойе",
+    "imagePath": "/characters/hero-214.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-215",
+    "name": "Nick Fury",
+    "nameRu": "Ник Фьюри",
+    "imagePath": "/characters/hero-215.webp",
+    "enabled": true
   }
 ]
