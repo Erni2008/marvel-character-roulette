@@ -827,8 +827,8 @@
   },
   {
     "id": "champion-156",
-    "name": "Hero 156",
-    "nameRu": "Герой 156",
+    "name": "Sunspot",
+    "nameRu": "Санспот",
     "imagePath": "/characters/hero-156.webp",
     "enabled": true
   },
@@ -862,8 +862,8 @@
   },
   {
     "id": "champion-161",
-    "name": "Hero 161",
-    "nameRu": "Герой 161",
+    "name": "Danielle Moonstar",
+    "nameRu": "Дани Мунстар",
     "imagePath": "/characters/hero-161.webp",
     "enabled": true
   },
@@ -876,8 +876,8 @@
   },
   {
     "id": "champion-163",
-    "name": "Hero 163",
-    "nameRu": "Герой 163",
+    "name": "Storm (Pyramid X)",
+    "nameRu": "Шторм (Пирамида Икс)",
     "imagePath": "/characters/hero-163.webp",
     "enabled": true
   },
@@ -897,8 +897,8 @@
   },
   {
     "id": "champion-166",
-    "name": "Hero 166",
-    "nameRu": "Герой 166",
+    "name": "Omega Red",
+    "nameRu": "Красный Омега",
     "imagePath": "/characters/hero-166.webp",
     "enabled": true
   },
@@ -925,8 +925,8 @@
   },
   {
     "id": "champion-170",
-    "name": "Hero 170",
-    "nameRu": "Герой 170",
+    "name": "Nightcrawler",
+    "nameRu": "Ночной Змей",
     "imagePath": "/characters/hero-170.webp",
     "enabled": true
   },
@@ -953,15 +953,15 @@
   },
   {
     "id": "champion-174",
-    "name": "Hero 174",
-    "nameRu": "Герой 174",
+    "name": "Cassandra Nova",
+    "nameRu": "Кассандра Нова",
     "imagePath": "/characters/hero-174.webp",
     "enabled": true
   },
   {
     "id": "champion-175",
     "name": "X-23",
-    "nameRu": "Икс-23",
+    "nameRu": "Росомаха (Икс-23)",
     "imagePath": "/characters/hero-175.webp",
     "enabled": true
   },
@@ -981,8 +981,8 @@
   },
   {
     "id": "champion-178",
-    "name": "Hero 178",
-    "nameRu": "Герой 178",
+    "name": "Captain Britain",
+    "nameRu": "Капитан Британия",
     "imagePath": "/characters/hero-178.webp",
     "enabled": true
   },
@@ -1009,15 +1009,15 @@
   },
   {
     "id": "champion-182",
-    "name": "Hero 182",
-    "nameRu": "Герой 182",
+    "name": "Moondragon",
+    "nameRu": "Лунный Дракон",
     "imagePath": "/characters/hero-182.webp",
     "enabled": true
   },
   {
     "id": "champion-183",
-    "name": "Hero 183",
-    "nameRu": "Герой 183",
+    "name": "Mantis",
+    "nameRu": "Мантис",
     "imagePath": "/characters/hero-183.webp",
     "enabled": true
   },
@@ -1030,8 +1030,8 @@
   },
   {
     "id": "champion-185",
-    "name": "Black Panther",
-    "nameRu": "Чёрная пантера",
+    "name": "Black Panther (Civil War)",
+    "nameRu": "Чёрная пантера (Гражданская война)",
     "imagePath": "/characters/hero-185.webp",
     "enabled": true
   }
