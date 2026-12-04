@@ -1377,5 +1377,75 @@
     "nameRu": "Люк Кейдж",
     "imagePath": "/characters/hero-235.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-236",
+    "name": "Hero 236",
+    "nameRu": "Герой 236",
+    "imagePath": "/characters/hero-236.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-237",
+    "name": "Morbius",
+    "nameRu": "Морбиус",
+    "imagePath": "/characters/hero-237.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-238",
+    "name": "Hero 238",
+    "nameRu": "Герой 238",
+    "imagePath": "/characters/hero-238.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-239",
+    "name": "Hero 239",
+    "nameRu": "Герой 239",
+    "imagePath": "/characters/hero-239.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-240",
+    "name": "Hero 240",
+    "nameRu": "Герой 240",
+    "imagePath": "/characters/hero-240.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-241",
+    "name": "Lady Loki",
+    "nameRu": "Леди Локи",
+    "imagePath": "/characters/hero-241.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-242",
+    "name": "Spider-Gwen",
+    "nameRu": "Гвен-паук",
+    "imagePath": "/characters/hero-242.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-243",
+    "name": "Rhino",
+    "nameRu": "Носорог",
+    "imagePath": "/characters/hero-243.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-244",
+    "name": "Hero 244",
+    "nameRu": "Герой 244",
+    "imagePath": "/characters/hero-244.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-245",
+    "name": "Hero 245",
+    "nameRu": "Герой 245",
+    "imagePath": "/characters/hero-245.webp",
+    "enabled": true
   }
 ]
