@@ -1240,3 +1240,6 @@ html[lang='en'] .rb-value::before { content: 'ROUND '; }
 
 .home-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .home-actions .install-app { background: rgba(10, 10, 16, 0.55); backdrop-filter: blur(6px); }
+
+/* performance: off-screen gallery cards skip layout/paint until scrolled near */
+.gallery-item { content-visibility: auto; contain-intrinsic-size: auto 220px auto 330px; }

@@ -30,14 +30,14 @@ self.addEventListener('fetch', (event) => {
     return;
   event.respondWith(
     (async () => {
-      const cache = await caches.open('roulette-character-png-v1'),
+      const cache = await caches.open('roulette-character-art-v2'),
         cached = await cache.match(event.request);
       if (cached) return cached;
       const response = await fetch(event.request);
       if (response.ok) {
         await cache.put(event.request, response.clone());
         const keys = await cache.keys();
-        for (const key of keys.slice(0, Math.max(0, keys.length - 40))) await cache.delete(key);
+        for (const key of keys.slice(0, Math.max(0, keys.length - 600))) await cache.delete(key);
       }
       return response;
     })(),

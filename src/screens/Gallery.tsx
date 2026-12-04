@@ -1,5 +1,4 @@
-import { ArrowLeft, EyeOff } from 'lucide-react';
-import { hintsFor } from '../domain/hints';
+import { ArrowLeft } from 'lucide-react';
 import { motion as m } from 'motion/react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -34,11 +33,11 @@ export default function Gallery() {
             onClick={() => setOpen(c)}
             initial={motion ? { opacity: 0, y: 40, rotateY: -30 } : false}
             animate={{ opacity: 1, y: 0, rotateY: 0 }}
-            transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 150, damping: 18 }}
+            transition={{ delay: 0.05 + Math.min(i, 12) * 0.04, type: 'spring', stiffness: 150, damping: 18 }}
             whileHover={motion ? { y: -10, scale: 1.03 } : undefined}
             aria-label={characterName(c, settings.language)}
           >
-            <CharacterCard front character={c} />
+            <CharacterCard front lazy character={c} />
           </m.button>
         ))}
       </div>
@@ -47,22 +46,6 @@ export default function Gallery() {
           <m.div className="gallery-zoom-card" initial={motion ? { scale: 0.6, rotateY: -90 } : false} animate={{ scale: 1, rotateY: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 16 }}>
             <CharacterCard front character={open} />
           </m.div>
-          <div className="last-hints gallery-hints">
-            {hintsFor(open.id).map((h, i) => (
-              <m.div
-                key={h}
-                className="lh-tab"
-                initial={motion ? { opacity: 0, x: 140, skewX: -12 } : false}
-                animate={{ opacity: 1, x: 0, skewX: 0 }}
-                transition={{ delay: 0.35 + i * 0.2, type: 'spring', stiffness: 240, damping: 20 }}
-              >
-                <EyeOff size={16} />
-                <span>
-                  <b>{t("DON'T SAY", 'НЕ ГОВОРИ')}</b> {h}!
-                </span>
-              </m.div>
-            ))}
-          </div>
         </m.div>,
         document.body,
       )}

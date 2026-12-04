@@ -395,8 +395,10 @@
 /* soft gold rim light; it brightens with spin speed */
 .cw-glow {
   position: absolute; inset: -3%; z-index: -1; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, transparent 86%, rgba(243, 190, 100, calc(0.16 + 0.22 * var(--spd))) 93%, transparent 100%);
-  filter: blur(calc(8px + 6px * var(--spd)));
+  background: radial-gradient(closest-side, transparent 86%, rgba(243, 190, 100, 0.38) 93%, transparent 100%);
+  filter: blur(10px);
+  /* only opacity follows the spin speed: composited, no per-frame repaint of a blurred layer */
+  opacity: calc(0.42 + 0.58 * var(--spd)); will-change: opacity;
 }
 /* grounded contact shadow instead of a red floor glow */
 .cw-floor {

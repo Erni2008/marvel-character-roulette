@@ -74,7 +74,7 @@ export function useSelectionSequence({
     [frontVisible, setFrontVisible] = useState(restored),
     [stage, setStage] = useState(0),
     [selectedIndex, setSelectedIndex] = useState(-1),
-    [wheelEntries, setWheelEntries] = useState(entries),
+    [wheelEntries, setWheelEntries] = useState(() => entries.slice(0, WHEEL_SLOTS)), // never mount the whole roster on the wheel
     [wheelRest, setWheelRest] = useState(0);
   const frame = useRef(0),
     hold = useRef<ReturnType<typeof setTimeout> | null>(null),

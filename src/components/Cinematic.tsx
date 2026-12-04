@@ -91,12 +91,15 @@ export function CharacterCard({
   front = false,
   className = '',
   showName = true,
+  lazy = false,
 }: {
   character?: Character | null;
   front?: boolean;
   tone?: Tone;
   className?: string;
   showName?: boolean;
+  /** long grids: load and decode the art only when the card nears the screen */
+  lazy?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   const { settings } = useGame();
@@ -126,7 +129,7 @@ export function CharacterCard({
       <div className="rc-window">
         <div className="rc-tint" />
         {art ? (
-          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding="sync" loading="eager" onError={() => setBroken(true)} draggable={false} style={artStyle(character.imagePath)} />
+          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding={lazy ? "async" : "sync"} loading={lazy ? "lazy" : "eager"} onError={() => setBroken(true)} draggable={false} style={artStyle(character.imagePath)} />
         ) : (
           <div className="cc-mono neutral-silhouette" aria-hidden="true">
             <span className="cc-mono-fill">{monogram(character.name)}</span>
