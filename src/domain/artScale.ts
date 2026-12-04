@@ -8,6 +8,9 @@ const table: Record<string, { scale: number; origin: number }> = {
   'hero-140.webp': { scale: 1.2, origin: 100 }, // Serpent: hammer + cloak
   'hero-150.webp': { scale: 1.9, origin: 15 }, // Warhead
   'hero-151.webp': { scale: 1.18, origin: 10 }, // Gentle
+  'hero-166.webp': { scale: 1.2, origin: 100 }, // Omega Red: wide pose
+  'hero-185.webp': { scale: 1.3, origin: 4 }, // Black Panther (Civil War): grows downward so the cut legs leave the frame
+  'hero-186.webp': { scale: 1.22, origin: 85 }, // Ronin: wide pose
 };
 
 export function artScale(imagePath: string) {

@@ -1037,8 +1037,8 @@
   },
   {
     "id": "champion-186",
-    "name": "Hero 186",
-    "nameRu": "Герой 186",
+    "name": "Ronin",
+    "nameRu": "Ронин",
     "imagePath": "/characters/hero-186.webp",
     "enabled": true
   },
@@ -1051,22 +1051,22 @@
   },
   {
     "id": "champion-188",
-    "name": "Hero 188",
-    "nameRu": "Герой 188",
+    "name": "Hit-Monkey",
+    "nameRu": "Хит-Манки",
     "imagePath": "/characters/hero-188.webp",
     "enabled": true
   },
   {
     "id": "champion-189",
-    "name": "Hero 189",
-    "nameRu": "Герой 189",
+    "name": "Elsa Bloodstone",
+    "nameRu": "Эльза Блэдстоун",
     "imagePath": "/characters/hero-189.webp",
     "enabled": true
   },
   {
     "id": "champion-190",
-    "name": "Hero 190",
-    "nameRu": "Герой 190",
+    "name": "Frankenstein",
+    "nameRu": "Франкенштейн",
     "imagePath": "/characters/hero-190.webp",
     "enabled": true
   },
@@ -1079,22 +1079,22 @@
   },
   {
     "id": "champion-192",
-    "name": "Black Widow",
-    "nameRu": "Чёрная вдова",
+    "name": "Black Widow (Deadly Origin)",
+    "nameRu": "Чёрная вдова (Смертельно опасна)",
     "imagePath": "/characters/hero-192.webp",
     "enabled": true
   },
   {
     "id": "champion-193",
-    "name": "Hero 193",
-    "nameRu": "Герой 193",
+    "name": "Mole Man",
+    "nameRu": "Крот",
     "imagePath": "/characters/hero-193.webp",
     "enabled": true
   },
   {
     "id": "champion-194",
-    "name": "Hero 194",
-    "nameRu": "Герой 194",
+    "name": "Bong",
+    "nameRu": "Бонг",
     "imagePath": "/characters/hero-194.webp",
     "enabled": true
   },
@@ -1121,29 +1121,29 @@
   },
   {
     "id": "champion-198",
-    "name": "Hero 198",
-    "nameRu": "Герой 198",
+    "name": "Massacre",
+    "nameRu": "Массакр",
     "imagePath": "/characters/hero-198.webp",
     "enabled": true
   },
   {
     "id": "champion-199",
-    "name": "Hero 199",
-    "nameRu": "Герой 199",
+    "name": "Black Cat",
+    "nameRu": "Чёрная кошка",
     "imagePath": "/characters/hero-199.webp",
     "enabled": true
   },
   {
     "id": "champion-200",
-    "name": "Hero 200",
-    "nameRu": "Герой 200",
+    "name": "Patriot",
+    "nameRu": "Патриот",
     "imagePath": "/characters/hero-200.webp",
     "enabled": true
   },
   {
     "id": "champion-201",
-    "name": "Hero 201",
-    "nameRu": "Герой 201",
+    "name": "Solvarch",
+    "nameRu": "Солварх",
     "imagePath": "/characters/hero-201.webp",
     "enabled": true
   },
@@ -1163,8 +1163,8 @@
   },
   {
     "id": "champion-204",
-    "name": "Hero 204",
-    "nameRu": "Герой 204",
+    "name": "Chill-It",
+    "nameRu": "Чил-ит",
     "imagePath": "/characters/hero-204.webp",
     "enabled": true
   },
@@ -1184,8 +1184,8 @@
   },
   {
     "id": "champion-208",
-    "name": "Hero 208",
-    "nameRu": "Герой 208",
+    "name": "Black Brute",
+    "nameRu": "Чёрный громила",
     "imagePath": "/characters/hero-208.webp",
     "enabled": true
   },
@@ -1198,15 +1198,15 @@
   },
   {
     "id": "champion-210",
-    "name": "Hero 210",
-    "nameRu": "Герой 210",
+    "name": "Crossbones",
+    "nameRu": "Кроссбоунс (Череп и кости)",
     "imagePath": "/characters/hero-210.webp",
     "enabled": true
   },
   {
     "id": "champion-211",
-    "name": "Hero 211",
-    "nameRu": "Герой 211",
+    "name": "Attuma",
+    "nameRu": "Аттума",
     "imagePath": "/characters/hero-211.webp",
     "enabled": true
   },
@@ -1219,8 +1219,8 @@
   },
   {
     "id": "champion-213",
-    "name": "Hero 213",
-    "nameRu": "Герой 213",
+    "name": "M'Baku",
+    "nameRu": "Мбаку",
     "imagePath": "/characters/hero-213.webp",
     "enabled": true
   },
@@ -1240,8 +1240,8 @@
   },
   {
     "id": "champion-216",
-    "name": "Hero 216",
-    "nameRu": "Герой 216",
+    "name": "Jabari",
+    "nameRu": "Джабари",
     "imagePath": "/characters/hero-216.webp",
     "enabled": true
   },
@@ -1254,15 +1254,15 @@
   },
   {
     "id": "champion-218",
-    "name": "Hero 218",
-    "nameRu": "Герой 218",
+    "name": "Yelena Belova",
+    "nameRu": "Елена Белова",
     "imagePath": "/characters/hero-218.webp",
     "enabled": true
   },
   {
     "id": "champion-219",
-    "name": "Hero 219",
-    "nameRu": "Герой 219",
+    "name": "Mister Fantastic",
+    "nameRu": "Мистер Фантастик",
     "imagePath": "/characters/hero-219.webp",
     "enabled": true
   },
@@ -1276,7 +1276,7 @@
   {
     "id": "champion-221",
     "name": "Blue Marvel",
-    "nameRu": "Синий Марвел",
+    "nameRu": "Синее чудо",
     "imagePath": "/characters/hero-221.webp",
     "enabled": true
   },
@@ -1310,22 +1310,22 @@
   },
   {
     "id": "champion-226",
-    "name": "Hero 226",
-    "nameRu": "Герой 226",
+    "name": "Leader",
+    "nameRu": "Лидер",
     "imagePath": "/characters/hero-226.webp",
     "enabled": true
   },
   {
     "id": "champion-227",
-    "name": "Hero 227",
-    "nameRu": "Герой 227",
+    "name": "She-Hulk (Deathless)",
+    "nameRu": "Женщина-Халк Нетленная",
     "imagePath": "/characters/hero-227.webp",
     "enabled": true
   },
   {
     "id": "champion-228",
     "name": "Spider-Punk",
-    "nameRu": "Спайдер-Панк",
+    "nameRu": "Паук-Панк",
     "imagePath": "/characters/hero-228.webp",
     "enabled": true
   },
@@ -1345,8 +1345,8 @@
   },
   {
     "id": "champion-231",
-    "name": "Hero 231",
-    "nameRu": "Герой 231",
+    "name": "Count Nefaria",
+    "nameRu": "Нефария",
     "imagePath": "/characters/hero-231.webp",
     "enabled": true
   },
@@ -1380,8 +1380,8 @@
   },
   {
     "id": "champion-236",
-    "name": "Hero 236",
-    "nameRu": "Герой 236",
+    "name": "The Spot",
+    "nameRu": "Пятно",
     "imagePath": "/characters/hero-236.webp",
     "enabled": true
   },
@@ -1394,29 +1394,29 @@
   },
   {
     "id": "champion-238",
-    "name": "Hero 238",
-    "nameRu": "Герой 238",
+    "name": "Quicksilver",
+    "nameRu": "Ртуть",
     "imagePath": "/characters/hero-238.webp",
     "enabled": true
   },
   {
     "id": "champion-239",
-    "name": "Hero 239",
-    "nameRu": "Герой 239",
+    "name": "Mister Negative",
+    "nameRu": "Мистер Негатив",
     "imagePath": "/characters/hero-239.webp",
     "enabled": true
   },
   {
     "id": "champion-240",
-    "name": "Hero 240",
-    "nameRu": "Герой 240",
+    "name": "Overseer",
+    "nameRu": "Надзиратель",
     "imagePath": "/characters/hero-240.webp",
     "enabled": true
   },
   {
     "id": "champion-241",
-    "name": "Lady Loki",
-    "nameRu": "Леди Локи",
+    "name": "Wave",
+    "nameRu": "Волна",
     "imagePath": "/characters/hero-241.webp",
     "enabled": true
   },
@@ -1436,15 +1436,15 @@
   },
   {
     "id": "champion-244",
-    "name": "Hero 244",
-    "nameRu": "Герой 244",
+    "name": "Titania",
+    "nameRu": "Титания",
     "imagePath": "/characters/hero-244.webp",
     "enabled": true
   },
   {
     "id": "champion-245",
-    "name": "Hero 245",
-    "nameRu": "Герой 245",
+    "name": "High Evolutionary",
+    "nameRu": "Эволюционер",
     "imagePath": "/characters/hero-245.webp",
     "enabled": true
   },
@@ -1457,8 +1457,8 @@
   },
   {
     "id": "champion-247",
-    "name": "Magus",
-    "nameRu": "Магус",
+    "name": "Void",
+    "nameRu": "Войд",
     "imagePath": "/characters/hero-247.webp",
     "enabled": true
   },
@@ -1513,15 +1513,15 @@
   },
   {
     "id": "champion-255",
-    "name": "Hero 255",
-    "nameRu": "Герой 255",
+    "name": "Spider-Ham",
+    "nameRu": "Свин-паук",
     "imagePath": "/characters/hero-255.webp",
     "enabled": true
   },
   {
     "id": "champion-256",
-    "name": "Spectrum",
-    "nameRu": "Спектр",
+    "name": "Photon",
+    "nameRu": "Фотон",
     "imagePath": "/characters/hero-256.webp",
     "enabled": true
   },
