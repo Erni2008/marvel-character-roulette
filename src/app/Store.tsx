@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 import {
   advanceRound,
-  chooseCharacter, PREVIEW_FIRST_ID,
+  chooseCharacter,
   createSession,
   emptyStatistics,
   parseCharacters,
@@ -302,8 +302,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = sessionRef.current;
     if (!s) throw Error('Start a session first.');
     if (s.character) return s.character;
-    const forced = !s.records.length && PREVIEW_FIRST_ID ? characters.find((c) => c.id === PREVIEW_FIRST_ID) : undefined;
-    const character = forced ?? chooseCharacter(pool, s.records.at(-1)?.character.id);
+    const character = chooseCharacter(pool, s.records.at(-1)?.character.id);
     if (character.imagePath) new Image().src = import.meta.env.BASE_URL + character.imagePath.replace(/^\//, '');
     commit({ ...s, character, phase: 'selecting' });
     return character;
