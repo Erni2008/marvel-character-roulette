@@ -1510,5 +1510,26 @@
     "nameRu": "Песочный человек",
     "imagePath": "/characters/hero-254.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-255",
+    "name": "Hero 255",
+    "nameRu": "Герой 255",
+    "imagePath": "/characters/hero-255.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-256",
+    "name": "Spectrum",
+    "nameRu": "Спектр",
+    "imagePath": "/characters/hero-256.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-257",
+    "name": "Spider-Woman",
+    "nameRu": "Женщина-паук",
+    "imagePath": "/characters/hero-257.webp",
+    "enabled": true
   }
 ]
