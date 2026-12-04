@@ -1,4 +1,22 @@
-# Character Roulette — reference rebuild
+# Рулетка героев / Character Roulette
+
+## ▶ Играть и установить (ПК, iPad, телефон)
+
+**https://erni2008.github.io/marvel-character-roulette/**
+
+Это всегда самая свежая версия со всеми героями. Ничего скачивать и собирать не нужно.
+
+- **Windows / Mac:** откройте ссылку в **Chrome или Edge** → кнопка «Установить на устройство» (или значок установки в адресной строке) → игра появится в меню «Пуск» / в Launchpad.
+- **iPad / iPhone:** откройте ссылку в **Safari** → «Поделиться» → «На экран „Домой“» → «Добавить».
+- **Android:** откройте в Chrome → «Установить».
+
+> ⚠️ Не скачивайте ZIP и не собирайте проект из папок `windows/`, `lib/` и т. п. — старая версия первого дня (Flutter) перенесена в `legacy/flutter-first-version/` и **не содержит героев**.
+>
+> Если на ПК всё равно открывается старая версия: закройте все вкладки игры, откройте ссылку заново и нажмите **Ctrl+Shift+R** (принудительное обновление). Если игра была установлена как приложение со старого адреса — удалите её и установите заново по ссылке выше.
+
+---
+
+## For developers
 
 An installable, offline React game with two genuinely different selection sequences: **Card Draw** (3D shuffle/flip) and **Roulette** (deterministic segmented wheel). Both lead to the same shared guessing screen. The guesser looks away; participants and OBS see the character and its name.
 
