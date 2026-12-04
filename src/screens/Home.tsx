@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useGame } from '../app/Store';
 import { MetallicButton } from '../components/Cinematic';
+import { InstallApp } from '../components/InstallApp';
 import { asset } from '../domain/identity';
 const ease = [0.16, 1, 0.3, 1] as const;
 export default function Home() {
@@ -134,6 +135,7 @@ export default function Home() {
           <Play className="solid-icon" />
           <span>{t('PLAY', 'ИГРАТЬ')}</span>
         </MetallicButton>
+        <InstallApp />
       </m.div>
       <m.footer className="ts-hud" {...rise(0.75, 20)}>
         <div className="ts-chip">

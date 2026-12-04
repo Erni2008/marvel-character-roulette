@@ -1214,3 +1214,29 @@ html[lang='en'] .rb-value::before { content: 'ROUND '; }
 }
 .method-switch button:hover:not(.on) { color: #fff; background: rgba(255, 255, 255, 0.08); }
 .method-switch button.on { color: #fff; background: linear-gradient(180deg, #ff3b55, #c8102e); box-shadow: 0 0 14px rgba(255, 46, 85, 0.45); cursor: default; }
+
+/* install-to-home-screen button + instructions sheet */
+.install-app {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255, 70, 95, 0.55); background: linear-gradient(180deg, rgba(255, 59, 85, 0.22), rgba(200, 16, 46, 0.12));
+  color: #fff; font: 800 calc(12px * var(--ui-text-scale)) var(--cond); letter-spacing: 0.14em;
+  box-shadow: 0 0 14px rgba(255, 46, 85, 0.25); transition: box-shadow 0.2s, background 0.2s;
+}
+.install-app:hover { box-shadow: 0 0 22px rgba(255, 46, 85, 0.5); background: linear-gradient(180deg, rgba(255, 59, 85, 0.35), rgba(200, 16, 46, 0.2)); }
+.install-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(3, 4, 8, 0.72); backdrop-filter: blur(6px); }
+.install-sheet {
+  position: relative; width: min(440px, 100%); padding: 28px 26px 22px; border-radius: 20px; text-align: center; color: #fff;
+  background: linear-gradient(180deg, #171a26, #0b0c12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.install-x { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.06); color: #fff; cursor: pointer; }
+.install-icon { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.install-sheet h2 { margin: 14px 0 6px; font: 900 22px var(--display); font-style: italic; text-transform: uppercase; }
+.install-lead { margin: 0 0 18px; color: rgba(240, 236, 245, 0.7); font: 600 14px var(--body); }
+.install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.install-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); font: 600 15px var(--body); }
+.install-steps b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(180deg, #ff3b55, #c8102e); font: 900 14px var(--display); }
+.install-glyph { vertical-align: -3px; color: #4ea1ff; }
+.install-note { margin: 14px 0 0; color: rgba(240, 236, 245, 0.45); font: 600 12px var(--body); }
+
+.home-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.home-actions .install-app { background: rgba(10, 10, 16, 0.55); backdrop-filter: blur(6px); }
