@@ -83,7 +83,9 @@ export function BrandEmblem({ className = '', silver = false }: { className?: st
 
 function artStyle(imagePath: string): CSSProperties | undefined {
   const a = artScale(imagePath);
-  return a ? { transform: `scale(${(1.06 * a.scale).toFixed(3)})`, transformOrigin: `50% ${a.origin}%` } : undefined;
+  return a
+    ? { transform: `${a.y ? `translateY(${a.y}%) ` : ''}scale(${(1.06 * a.scale).toFixed(3)})`, transformOrigin: `50% ${a.origin}%` }
+    : undefined;
 }
 
 export function CharacterCard({

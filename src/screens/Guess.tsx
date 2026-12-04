@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { ArrowRight, Check, ChevronsRight, Flag, Pause, Play, Settings2, X } from 'lucide-react';
+import { ArrowRight, Check, Flag, Pause, Play, Settings2, X } from 'lucide-react';
 import { motion as m } from 'motion/react';
 import { useGame } from '../app/Store';
 import { characterName, roundKey } from '../domain/game';
@@ -158,9 +158,9 @@ export default function Guess() {
           </button>
         </div>
         <div className="guess-controls">
-          <MetallicButton tone="silver" shape="tile" onClick={skip} disabled={isSettled} aria-label={t('Skip character', 'Пропустить персонажа')}>
-            <ChevronsRight />
-            <span>{t('SKIP', 'ПРОПУСК')}</span>
+          <MetallicButton tone="red" shape="tile" className="remove-control wrong-control" onClick={skip} disabled={isSettled} aria-label={t('Not guessed', 'Не угадал')}>
+            <X />
+            <span>{t('NOT GUESSED', 'НЕ УГАДАЛ')}</span>
           </MetallicButton>
           <MetallicButton tone="green" shape="tile" className="correct-control" onClick={correct} disabled={isSettled} aria-label={t('Correct answer', 'Верный ответ')}>
             <Check />

@@ -343,3 +343,15 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; background: #
 .app-shell:has(.drawing-wheel) .bg-beam, .app-shell:has(.drawing-wheel) .bg-embers i { animation-play-state: paused !important; }
 .bg-grain { mix-blend-mode: normal !important; opacity: 0.035 !important; }
 .bg-floor { filter: none !important; }
+
+/* NOT GUESSED: the red twin of CORRECT */
+.wrong-control { filter: drop-shadow(0 10px 22px rgba(225, 29, 60, 0.28)); }
+.wrong-control .metallic-button-content { font-weight: 900; letter-spacing: 0.08em; }
+/* FINISH & RESULTS: a clear gold pill instead of a faint outline */
+.finish-session {
+  color: #ffe2a6 !important; border: 1px solid rgba(243, 197, 107, 0.7) !important;
+  background: linear-gradient(180deg, rgba(243, 197, 107, 0.2), rgba(180, 120, 30, 0.12)) !important;
+  box-shadow: 0 0 16px rgba(243, 197, 107, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.finish-session:hover { color: #1a1000 !important; background: linear-gradient(180deg, #ffd88a, #e0a83e) !important; box-shadow: 0 0 22px rgba(243, 197, 107, 0.45); }

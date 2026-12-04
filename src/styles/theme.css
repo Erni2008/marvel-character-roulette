@@ -1243,3 +1243,11 @@ html[lang='en'] .rb-value::before { content: 'ROUND '; }
 
 /* performance: off-screen gallery cards skip layout/paint until scrolled near */
 .gallery-item { content-visibility: auto; contain-intrinsic-size: auto 220px auto 330px; }
+
+/* reveal: keep the card, the name and the CONTINUE button all on screen */
+.drawing-wheel.stage-3 .illuminated-progress, .selection-ready .illuminated-progress { display: none; }
+.selection-ready .drawing-status h1, .stage-3 .drawing-status h1 { white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; font-size: clamp(24px, min(4.6vw, 6svh), 56px); }
+.drawing-wheel.stage-3 .wheel-reveal-card, .drawing-wheel.selection-ready .wheel-reveal-card { width: min(calc((100svh - 300px) * var(--card-k)), 480px, 86vw) !important; }
+
+/* two bottom buttons (NOT GUESSED / NEXT) share the row under CORRECT */
+.hud-panel .guess-controls { grid-template-columns: repeat(2, 1fr) !important; }
