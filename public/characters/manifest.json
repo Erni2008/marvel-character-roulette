@@ -1307,5 +1307,75 @@
     "nameRu": "Человек-паук",
     "imagePath": "/characters/hero-225.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-226",
+    "name": "Hero 226",
+    "nameRu": "Герой 226",
+    "imagePath": "/characters/hero-226.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-227",
+    "name": "Hero 227",
+    "nameRu": "Герой 227",
+    "imagePath": "/characters/hero-227.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-228",
+    "name": "Spider-Punk",
+    "nameRu": "Спайдер-Панк",
+    "imagePath": "/characters/hero-228.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-229",
+    "name": "Hulk",
+    "nameRu": "Халк",
+    "imagePath": "/characters/hero-229.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-230",
+    "name": "Abomination",
+    "nameRu": "Мерзость",
+    "imagePath": "/characters/hero-230.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-231",
+    "name": "Hero 231",
+    "nameRu": "Герой 231",
+    "imagePath": "/characters/hero-231.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-232",
+    "name": "Lizard",
+    "nameRu": "Ящер",
+    "imagePath": "/characters/hero-232.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-233",
+    "name": "Red Hulk",
+    "nameRu": "Красный Халк",
+    "imagePath": "/characters/hero-233.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-234",
+    "name": "Invisible Woman",
+    "nameRu": "Невидимая леди",
+    "imagePath": "/characters/hero-234.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-235",
+    "name": "Luke Cage",
+    "nameRu": "Люк Кейдж",
+    "imagePath": "/characters/hero-235.webp",
+    "enabled": true
   }
 ]
