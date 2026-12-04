@@ -1531,5 +1531,12 @@
     "nameRu": "Женщина-паук",
     "imagePath": "/characters/hero-257.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-258",
+    "name": "Tigra",
+    "nameRu": "Тигра",
+    "imagePath": "/characters/hero-258.webp",
+    "enabled": true
   }
 ]
