@@ -1447,5 +1447,68 @@
     "nameRu": "Герой 245",
     "imagePath": "/characters/hero-245.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-246",
+    "name": "Scorpion",
+    "nameRu": "Скорпион",
+    "imagePath": "/characters/hero-246.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-247",
+    "name": "Magus",
+    "nameRu": "Магус",
+    "imagePath": "/characters/hero-247.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-248",
+    "name": "Cassie Lang",
+    "nameRu": "Кэсси Лэнг",
+    "imagePath": "/characters/hero-248.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-249",
+    "name": "Anti-Venom",
+    "nameRu": "Анти-Веном",
+    "imagePath": "/characters/hero-249.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-250",
+    "name": "M.O.D.O.K.",
+    "nameRu": "М.О.Д.О.К.",
+    "imagePath": "/characters/hero-250.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-251",
+    "name": "Human Torch",
+    "nameRu": "Человек-факел",
+    "imagePath": "/characters/hero-251.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-252",
+    "name": "Joe Fixit",
+    "nameRu": "Джо Фиксит",
+    "imagePath": "/characters/hero-252.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-253",
+    "name": "Red Guardian",
+    "nameRu": "Красный Страж",
+    "imagePath": "/characters/hero-253.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-254",
+    "name": "Sandman",
+    "nameRu": "Песочный человек",
+    "imagePath": "/characters/hero-254.webp",
+    "enabled": true
   }
 ]
