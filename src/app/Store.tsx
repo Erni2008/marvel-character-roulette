@@ -34,15 +34,17 @@ const SESSION_KEY = 'roulette.session.v3',
   STATS_KEY = 'roulette.stats.v3';
 function recoverSession(): GameSession | null {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    // localStorage survives closing/reopening the app (and updates); older builds kept it per tab
+    const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as GameSession;
     if (
       typeof s.sessionId !== 'string' ||
       !Number.isInteger(s.round) ||
       s.round < 1 ||
-      ![15, 30, 45, 60, 90, 120].includes(s.duration) ||
-      ![0, 5, 10, 15, 20].includes(s.rounds) ||
+      // any sane length/round count: the options in settings change over time, saved games must survive that
+      !Number.isFinite(s.duration) || s.duration <= 0 || s.duration > 86400 ||
+      !Number.isInteger(s.rounds) || s.rounds < 0 || s.rounds > 1000 ||
       !Number.isFinite(s.remaining) ||
       !Array.isArray(s.records) ||
       !Number.isFinite(s.elapsed) ||
@@ -89,6 +91,8 @@ function readScreen(session: GameSession | null): Screen {
       challenge: 'guess',
       result: 'summary',
     };
+  // Reopened app (no hash): go straight back into a round that is still running.
+  if (!key && session && session.phase !== 'finished') return ['selecting', 'revealed'].includes(session.phase) ? 'draw' : 'guess';
   const candidate = aliases[key] ?? key;
   const valid = ['home', 'modes', 'draw', 'guess', 'settings', 'stats', 'summary', 'gallery', 'custom'];
   if (!valid.includes(candidate)) return 'home';
@@ -168,12 +172,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     sessionRef.current = next;
     setSession(next);
     try {
-      if (next) sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
-      else sessionStorage.removeItem(SESSION_KEY);
+      if (next) localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      else localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
     } catch {
       /* Storage is optional. */
     }
   }, []);
+  // Tell the updater which screen is showing (it waits while something is in progress).
+  useEffect(() => {
+    document.documentElement.dataset.screen = screen;
+    window.dispatchEvent(new Event('roulette:screen'));
+  }, [screen]);
   const navigate = useCallback((next: Screen) => {
     setScreen(next);
     history.pushState(null, '', `#/${next}`);

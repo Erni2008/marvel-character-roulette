@@ -61,10 +61,19 @@ export function usePWA() {
     };
   }, [registration]);
   // Auto-apply new versions when not mid-round (the stream should always run the latest build).
+  // A new version waits until nothing is in progress (draw, guess, results, custom wheel), then applies
+  // itself; the session, stats, settings and custom wheel all live in localStorage, so nothing resets.
   useEffect(() => {
     if (!needRefresh) return;
-    const busy = /#\/(draw|guess)/.test(location.hash);
-    if (!busy) void updateServiceWorker(true);
+    const tryApply = () => {
+      const busy = ['draw', 'guess', 'summary', 'custom'].includes(document.documentElement.dataset.screen ?? '');
+      if (!busy) void updateServiceWorker(true);
+    };
+    tryApply();
+    window.addEventListener('roulette:screen', tryApply);
+    return () => {
+      window.removeEventListener('roulette:screen', tryApply);
+    };
   }, [needRefresh, updateServiceWorker]);
   async function update() {
     window.dispatchEvent(new Event('roulette:pause'));
