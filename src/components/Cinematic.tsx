@@ -5,7 +5,7 @@ import { motion as m } from 'motion/react';
 import type { MotionValue } from 'motion/react';
 import { characterName } from '../domain/game';
 import type { Character } from '../domain/game';
-import { placeOnFace } from '../domain/faceFocus';
+import { placeOnFace, isMcocImage } from '../domain/faceFocus';
 import { asset, identity, monogram } from '../domain/identity';
 import { useGame } from '../app/Store';
 import { sfx } from '../fx/sound';
@@ -427,7 +427,13 @@ export function RouletteWheel({
                   // head-and-shoulders framing: the face takes about a third of the slice width there
                   faceR = R_IN + span * (n <= 2 ? 0.58 : n <= 4 ? 0.66 : 0.72),
                   faceW = Math.min(2 * faceR * Math.sin(halfRad) * 0.34, span * 0.17),
-                  place = photo ? placeOnFace(c!.imagePath, box, { x: C, y: C - faceR }, faceW) : null;
+                  // MCoC portraits are square cut-outs on transparency: fit the whole bust in the slice, no cover-zoom
+                  mcocSize = Math.min(span * 0.78, 2 * faceR * Math.sin(halfRad) * 0.92),
+                  place = !photo
+                    ? null
+                    : isMcocImage(c!.imagePath)
+                      ? { x: C - mcocSize / 2, y: C - faceR - mcocSize * 0.42, width: mcocSize, height: mcocSize, flip: false }
+                      : placeOnFace(c!.imagePath, box, { x: C, y: C - faceR }, faceW);
                 return (
                   <g
                     key={i}

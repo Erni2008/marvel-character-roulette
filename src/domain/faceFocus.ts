@@ -20,7 +20,14 @@ const table = focus as unknown as Record<string, [number, number, number, number
 /** Heroes added later without measurements: assume an upright figure, head near the top. */
 const FALLBACK = { x: 0.5, y: 0.1, size: 0.2, aspect: 1.4 };
 
+/** MCoC portraits (bundled or remote) are square, centred head-and-shoulders shots. */
+const MCOC_PORTRAIT: FaceFocus = { w: 256, h: 256, x: 0.5, y: 0.4, size: 0.36, flip: false };
+export function isMcocImage(imagePath: string): boolean {
+  return imagePath.startsWith('mcoc/') || imagePath.includes('/mcoc/') || imagePath.includes('mcochub.insaneskull.com');
+}
+
 export function faceFocus(imagePath: string): FaceFocus | null {
+  if (isMcocImage(imagePath)) return MCOC_PORTRAIT;
   const file = imagePath.split('/').pop() ?? '';
   const row = table[file];
   return row ? { w: row[0], h: row[1], x: row[2], y: row[3], size: row[4], flip: row[5] === 1 } : null;

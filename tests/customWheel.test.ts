@@ -44,7 +44,9 @@ describe('custom wheel name matching', () => {
   });
 
   it('turns an entry into a wheel slot with art only when matched', () => {
-    expect(entryToCharacter({ id: 'a', text: 'Хела' }, index)).toMatchObject({ name: 'Хела', imagePath: 'characters/hela.webp' });
+    // an MCoC champion name now shows the MCoC portrait; removing the image makes it plain text
+    expect(entryToCharacter({ id: 'a', text: 'Хела' }, index)).toMatchObject({ name: 'Хела', imagePath: 'mcoc/champions/hela.png' });
+    expect(entryToCharacter({ id: 'a', text: 'Хела', champion: null }, index)).toMatchObject({ name: 'Хела', imagePath: '' });
     expect(entryToCharacter({ id: 'b', text: 'Суши' }, index)).toMatchObject({ name: 'Суши', imagePath: '' });
   });
 });

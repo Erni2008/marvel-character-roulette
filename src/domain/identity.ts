@@ -147,5 +147,7 @@ export function monogram(name: string) {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 export function asset(path: string) {
+  // remote / in-memory images (MCoC portraits) pass through untouched
+  if (/^(https?:|blob:|data:)/.test(path)) return path;
   return import.meta.env.BASE_URL + path.replace(/^\//, '');
 }

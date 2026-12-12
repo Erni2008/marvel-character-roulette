@@ -1,0 +1,3074 @@
+{
+ "source": "https://mcochub.insaneskull.com",
+ "credit": "MCOCHUB",
+ "importedAt": "2026-12-12T01:18:39.531Z",
+ "count": 341,
+ "champions": [
+  {
+   "id": "abom",
+   "name": "Abomination",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/abom",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/abomination.png",
+   "local": "mcoc/champions/abom.png"
+  },
+  {
+   "id": "abomination-immortal",
+   "name": "Abomination (Immortal)",
+   "class": "science",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/abomination-immortal",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/abomination_immortal.png",
+   "local": "mcoc/champions/abomination-immortal.png"
+  },
+  {
+   "id": "absorbingman",
+   "name": "Absorbing Man",
+   "class": "mystic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/absorbingman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/absorbingman.png",
+   "local": "mcoc/champions/absorbingman.webp"
+  },
+  {
+   "id": "adam",
+   "name": "Adam Warlock",
+   "class": "cosmic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/adam",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/adamwarlock.png",
+   "local": "mcoc/champions/adam.png"
+  },
+  {
+   "id": "aegon",
+   "name": "Ægon",
+   "class": "skill",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/aegon",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/aegon.png",
+   "local": "mcoc/champions/aegon.png"
+  },
+  {
+   "id": "agathaharkness",
+   "name": "Agatha Harkness",
+   "class": "mystic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/agathaharkness",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/agathaharkness.png",
+   "local": "mcoc/champions/agathaharkness.webp"
+  },
+  {
+   "id": "agentvenom",
+   "name": "Agent Venom",
+   "class": "skill",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/agentvenom",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/agentvenom.png",
+   "local": "mcoc/champions/agentvenom.png"
+  },
+  {
+   "id": "air-walker",
+   "name": "Air-Walker",
+   "class": "cosmic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/air-walker",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/airwalker.png",
+   "local": "mcoc/champions/air-walker.png"
+  },
+  {
+   "id": "americachavez",
+   "name": "America Chavez",
+   "class": "mystic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/americachavez",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/americachavez.png",
+   "local": "mcoc/champions/americachavez.png"
+  },
+  {
+   "id": "angela",
+   "name": "Angela",
+   "class": "cosmic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/angela",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/angela.png",
+   "local": "mcoc/champions/angela.png"
+  },
+  {
+   "id": "annihilus",
+   "name": "Annihilus",
+   "class": "cosmic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/annihilus",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/annihilus.png",
+   "local": "mcoc/champions/annihilus.png"
+  },
+  {
+   "id": "antman",
+   "name": "Ant-Man",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/antman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/antman.png",
+   "local": "mcoc/champions/antman.png"
+  },
+  {
+   "id": "antman-future",
+   "name": "Ant-Man (Future)",
+   "class": "tech",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/antman-future",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/antman_future.png",
+   "local": "mcoc/champions/antman-future.webp"
+  },
+  {
+   "id": "antivenom",
+   "name": "Anti-Venom",
+   "class": "science",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/antivenom",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/antivenom.png",
+   "local": "mcoc/champions/antivenom.png"
+  },
+  {
+   "id": "apocalypse",
+   "name": "Apocalypse",
+   "class": "mutant",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/apocalypse",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/apocalypse.png",
+   "local": "mcoc/champions/apocalypse.png"
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade",
+   "class": "tech",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/arcade",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/arcade.png",
+   "local": "mcoc/champions/arcade.webp"
+  },
+  {
+   "id": "archangel",
+   "name": "Archangel",
+   "class": "mutant",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/archangel",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/archangel.png",
+   "local": "mcoc/champions/archangel.png"
+  },
+  {
+   "id": "arnimzola",
+   "name": "Arnim Zola",
+   "class": "tech",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/arnimzola",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/arnimzola.png",
+   "local": "mcoc/champions/arnimzola.webp"
+  },
+  {
+   "id": "attuma",
+   "name": "Attuma",
+   "class": "skill",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/attuma",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/attuma.png",
+   "local": "mcoc/champions/attuma.webp"
+  },
+  {
+   "id": "baronzemo",
+   "name": "Baron Zemo",
+   "class": "skill",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/baronzemo",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/baronzemo.png",
+   "local": "mcoc/champions/baronzemo.webp"
+  },
+  {
+   "id": "bastion",
+   "name": "Bastion",
+   "class": "tech",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/bastion",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/bastion.png",
+   "local": "mcoc/champions/bastion.webp"
+  },
+  {
+   "id": "beast",
+   "name": "Beast",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/beast",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/beast.png",
+   "local": "mcoc/champions/beast.webp"
+  },
+  {
+   "id": "betaraybill",
+   "name": "Beta Ray Bill",
+   "class": "cosmic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/betaraybill",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/betaraybill.png",
+   "local": "mcoc/champions/betaraybill.webp"
+  },
+  {
+   "id": "bishop",
+   "name": "Bishop",
+   "class": "mutant",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/bishop",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/bishop.png",
+   "local": "mcoc/champions/bishop.png"
+  },
+  {
+   "id": "blackbolt",
+   "name": "Black Bolt",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blackbolt",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackbolt.png",
+   "local": "mcoc/champions/blackbolt.png"
+  },
+  {
+   "id": "black-cat",
+   "name": "Black Cat",
+   "class": "skill",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/black-cat",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackcat.png",
+   "local": "mcoc/champions/black-cat.webp"
+  },
+  {
+   "id": "blackpanther",
+   "name": "Black Panther",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blackpanther",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackpanther.png",
+   "local": "mcoc/champions/blackpanther.webp"
+  },
+  {
+   "id": "blackpanther-cw",
+   "name": "Black Panther (Civil War)",
+   "class": "skill",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blackpanther-cw",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackpanther_cw.png",
+   "local": "mcoc/champions/blackpanther-cw.png"
+  },
+  {
+   "id": "blacktarantula",
+   "name": "Black Tarantula",
+   "class": "skill",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blacktarantula",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blacktarantula.png",
+   "local": "mcoc/champions/blacktarantula.webp"
+  },
+  {
+   "id": "black-widow",
+   "name": "Black Widow",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/black-widow",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackwidow.png",
+   "local": "mcoc/champions/black-widow.png"
+  },
+  {
+   "id": "blackwidow-timely",
+   "name": "Black Widow (Claire Voyant)",
+   "class": "mystic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blackwidow-timely",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackwidow_timely.png",
+   "local": "mcoc/champions/blackwidow-timely.png"
+  },
+  {
+   "id": "black-widow-deadly-origin",
+   "name": "Black Widow (Deadly Origin)",
+   "class": "skill",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/black-widow-deadly-origin",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackwidow_movie.png",
+   "local": "mcoc/champions/black-widow-deadly-origin.png"
+  },
+  {
+   "id": "blade",
+   "name": "Blade",
+   "class": "skill",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blade",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blade.png",
+   "local": "mcoc/champions/blade.png"
+  },
+  {
+   "id": "blade-stellar",
+   "name": "Blade (Stellar Forged)",
+   "class": "mystic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/blade-stellar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blade_stellar.png",
+   "local": "mcoc/champions/blade-stellar.webp"
+  },
+  {
+   "id": "bluemarvel",
+   "name": "Blue Marvel",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/bluemarvel",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/bluemarvel.png",
+   "local": "mcoc/champions/bluemarvel.webp"
+  },
+  {
+   "id": "bullseye",
+   "name": "Bullseye",
+   "class": "skill",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/bullseye",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/bullseye.png",
+   "local": "mcoc/champions/bullseye.webp"
+  },
+  {
+   "id": "cable",
+   "name": "Cable",
+   "class": "mutant",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cable",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cable.png",
+   "local": "mcoc/champions/cable.webp"
+  },
+  {
+   "id": "ca",
+   "name": "Captain America",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ca",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainamerica.png",
+   "local": "mcoc/champions/ca.png"
+  },
+  {
+   "id": "captainamerica-movie",
+   "name": "Captain America (Infinity War)",
+   "class": "science",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/captainamerica-movie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainamerica_movie.png",
+   "local": "mcoc/champions/captainamerica-movie.webp"
+  },
+  {
+   "id": "captainamerica-samwilson",
+   "name": "Captain America (Sam Wilson)",
+   "class": "tech",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/captainamerica-samwilson",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainamerica_samwilson.png",
+   "local": "mcoc/champions/captainamerica-samwilson.webp"
+  },
+  {
+   "id": "captain-america-wwii",
+   "name": "Captain America (WWII)",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/captain-america-wwii",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainamerica_ww2.png",
+   "local": "mcoc/champions/captain-america-wwii.png"
+  },
+  {
+   "id": "captainbritain",
+   "name": "Captain Britain",
+   "class": "mutant",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/captainbritain",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainbritain.png",
+   "local": "mcoc/champions/captainbritain.png"
+  },
+  {
+   "id": "captainmarvel-movie",
+   "name": "Captain Marvel",
+   "class": "cosmic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/captainmarvel-movie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainmarvel_movie.png",
+   "local": "mcoc/champions/captainmarvel-movie.png"
+  },
+  {
+   "id": "captain-marvel-classic",
+   "name": "Captain Marvel (Classic)",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/captain-marvel-classic",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/captainmarvel.png",
+   "local": "mcoc/champions/captain-marvel-classic.png"
+  },
+  {
+   "id": "carina-white",
+   "name": "Carina Tivan",
+   "class": "cosmic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/carina-white",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/carina_white.png",
+   "local": "mcoc/champions/carina-white.webp"
+  },
+  {
+   "id": "carnage",
+   "name": "Carnage",
+   "class": "cosmic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/carnage",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/carnage.png",
+   "local": "mcoc/champions/carnage.png"
+  },
+  {
+   "id": "cassandranova",
+   "name": "Cassandra Nova",
+   "class": "mutant",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cassandranova",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cassandranova.png",
+   "local": "mcoc/champions/cassandranova.png"
+  },
+  {
+   "id": "cassielang",
+   "name": "Cassie Lang",
+   "class": "science",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cassielang",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cassielang.png",
+   "local": "mcoc/champions/cassielang.webp"
+  },
+  {
+   "id": "cheeilth",
+   "name": "Chee'ilth",
+   "class": "skill",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cheeilth",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cheeilth.png",
+   "local": "mcoc/champions/cheeilth.webp"
+  },
+  {
+   "id": "civilwarrior",
+   "name": "Civil Warrior",
+   "class": "tech",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/civilwarrior",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/civilwarrior.png",
+   "local": "mcoc/champions/civilwarrior.png"
+  },
+  {
+   "id": "colossus",
+   "name": "Colossus",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/colossus",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/colossus.png",
+   "local": "mcoc/champions/colossus.png"
+  },
+  {
+   "id": "colossus-aoa",
+   "name": "Colossus (Age of Apocalypse)",
+   "class": "mutant",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/colossus-aoa",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/colossus_aoa.png",
+   "local": "mcoc/champions/colossus-aoa.webp"
+  },
+  {
+   "id": "corvusglaive",
+   "name": "Corvus Glaive",
+   "class": "cosmic",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/corvusglaive",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/corvusglaive.png",
+   "local": "mcoc/champions/corvusglaive.png"
+  },
+  {
+   "id": "ghostrider-cosmic",
+   "name": "Cosmic Ghost Rider",
+   "class": "cosmic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ghostrider-cosmic",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ghostrider_cosmic.png",
+   "local": "mcoc/champions/ghostrider-cosmic.png"
+  },
+  {
+   "id": "countnefaria",
+   "name": "Count Nefaria",
+   "class": "science",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/countnefaria",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/countnefaria.png",
+   "local": "mcoc/champions/countnefaria.webp"
+  },
+  {
+   "id": "crossbones",
+   "name": "Crossbones",
+   "class": "skill",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/crossbones",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/crossbones.png",
+   "local": "mcoc/champions/crossbones.png"
+  },
+  {
+   "id": "cullobsidian",
+   "name": "Cull Obsidian",
+   "class": "cosmic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cullobsidian",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cullobsidian.png",
+   "local": "mcoc/champions/cullobsidian.png"
+  },
+  {
+   "id": "cyclops-1",
+   "name": "Cyclops (Blue Team)",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cyclops-1",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cyclops_90s.png",
+   "local": "mcoc/champions/cyclops-1.webp"
+  },
+  {
+   "id": "cyclops",
+   "name": "Cyclops (New Xavier School)",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/cyclops",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/cyclops.png",
+   "local": "mcoc/champions/cyclops.png"
+  },
+  {
+   "id": "danimoonstar",
+   "name": "Dani Moonstar",
+   "class": "mutant",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/danimoonstar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/danimoonstar.png",
+   "local": "mcoc/champions/danimoonstar.png"
+  },
+  {
+   "id": "daredevil-classic",
+   "name": "Daredevil (Classic)",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/daredevil-classic",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/daredevil.png",
+   "local": "mcoc/champions/daredevil-classic.png"
+  },
+  {
+   "id": "daredevil-netflix",
+   "name": "Daredevil (Hell's Kitchen)",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/daredevil-netflix",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/daredevil_netflix.png",
+   "local": "mcoc/champions/daredevil-netflix.png"
+  },
+  {
+   "id": "dark-phoenix",
+   "name": "Dark Phoenix",
+   "class": "cosmic",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/dark-phoenix",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/phoenix_dark.png",
+   "local": "mcoc/champions/dark-phoenix.webp"
+  },
+  {
+   "id": "darkhawk",
+   "name": "Darkhawk",
+   "class": "tech",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/darkhawk",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/darkhawk.png",
+   "local": "mcoc/champions/darkhawk.png"
+  },
+  {
+   "id": "dazzler",
+   "name": "Dazzler",
+   "class": "mutant",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/dazzler",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/dazzler.png",
+   "local": "mcoc/champions/dazzler.webp"
+  },
+  {
+   "id": "deadpool",
+   "name": "Deadpool",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/deadpool",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/deadpool.png",
+   "local": "mcoc/champions/deadpool.webp"
+  },
+  {
+   "id": "deadpool-x-force",
+   "name": "Deadpool (X-Force)",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/deadpool-x-force",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/deadpool_xforce.png",
+   "local": "mcoc/champions/deadpool-x-force.png"
+  },
+  {
+   "id": "diablo",
+   "name": "Diablo",
+   "class": "mystic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/diablo",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/diablo.png",
+   "local": "mcoc/champions/diablo.png"
+  },
+  {
+   "id": "doctorbong",
+   "name": "Doctor Bong",
+   "class": "skill",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/doctorbong",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/doctorbong.png",
+   "local": "mcoc/champions/doctorbong.webp"
+  },
+  {
+   "id": "doctordoom",
+   "name": "Doctor Doom",
+   "class": "mystic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/doctordoom",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/doctordoom.png",
+   "local": "mcoc/champions/doctordoom.png"
+  },
+  {
+   "id": "doctordoom-doomsday",
+   "name": "Doctor Doom (Doomsday)",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/doctordoom-doomsday",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Doctor_Doom_Doomsday_featured.webp",
+   "local": "mcoc/champions/doctordoom-doomsday.webp"
+  },
+  {
+   "id": "doctordoom-stellar",
+   "name": "Doctor Doom (Stellar Forged)",
+   "class": "cosmic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/doctordoom-stellar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Doctor_Doom_Stellar-Forged_featured.webp",
+   "local": "mcoc/champions/doctordoom-stellar.webp"
+  },
+  {
+   "id": "doctor-octopus",
+   "name": "Doctor Octopus",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/doctor-octopus",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/doc_ock.png",
+   "local": "mcoc/champions/doctor-octopus.png"
+  },
+  {
+   "id": "drstrange",
+   "name": "Doctor Strange",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/drstrange",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/drstrange.png",
+   "local": "mcoc/champions/drstrange.webp"
+  },
+  {
+   "id": "brothervoodoo",
+   "name": "Doctor Voodoo",
+   "class": "mystic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/brothervoodoo",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/brothervoodoo.png",
+   "local": "mcoc/champions/brothervoodoo.png"
+  },
+  {
+   "id": "domino",
+   "name": "Domino",
+   "class": "mutant",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/domino",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/domino.png",
+   "local": "mcoc/champions/domino.png"
+  },
+  {
+   "id": "dormammu",
+   "name": "Dormammu",
+   "class": "mystic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/dormammu",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/dormammu.png",
+   "local": "mcoc/champions/dormammu.png"
+  },
+  {
+   "id": "dracula",
+   "name": "Dracula",
+   "class": "mystic",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/dracula",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/dracula.png",
+   "local": "mcoc/champions/dracula.webp"
+  },
+  {
+   "id": "dragonman",
+   "name": "Dragon Man",
+   "class": "mystic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/dragonman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/dragonman.png",
+   "local": "mcoc/champions/dragonman.png"
+  },
+  {
+   "id": "drax",
+   "name": "Drax",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/drax",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/drax.png",
+   "local": "mcoc/champions/drax.png"
+  },
+  {
+   "id": "dust",
+   "name": "Dust",
+   "class": "mutant",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/dust",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/dust.png",
+   "local": "mcoc/champions/dust.webp"
+  },
+  {
+   "id": "ebonymaw",
+   "name": "Ebony Maw",
+   "class": "mystic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ebonymaw",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ebonymaw.png",
+   "local": "mcoc/champions/ebonymaw.png"
+  },
+  {
+   "id": "electro",
+   "name": "Electro",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/electro",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/electro.png",
+   "local": "mcoc/champions/electro.png"
+  },
+  {
+   "id": "elektra",
+   "name": "Elektra",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/elektra",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/elektra.png",
+   "local": "mcoc/champions/elektra.png"
+  },
+  {
+   "id": "elsabloodstone",
+   "name": "Elsa Bloodstone",
+   "class": "skill",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/elsabloodstone",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/elsabloodstone.png",
+   "local": "mcoc/champions/elsabloodstone.png"
+  },
+  {
+   "id": "emmafrost",
+   "name": "Emma Frost",
+   "class": "mutant",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/emmafrost",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/emmafrost.png",
+   "local": "mcoc/champions/emmafrost.png"
+  },
+  {
+   "id": "enchantress",
+   "name": "Enchantress",
+   "class": "mystic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/enchantress",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/enchantress.png",
+   "local": "mcoc/champions/enchantress.webp"
+  },
+  {
+   "id": "falcon",
+   "name": "Falcon",
+   "class": "skill",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/falcon",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/falcon.png",
+   "local": "mcoc/champions/falcon.png"
+  },
+  {
+   "id": "falcon-joaquintorres",
+   "name": "Falcon (Joaquin Torres)",
+   "class": "science",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/falcon-joaquintorres",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/falcon_joaquintorres.png",
+   "local": "mcoc/champions/falcon-joaquintorres.webp"
+  },
+  {
+   "id": "frankencastle",
+   "name": "Franken-Castle",
+   "class": "skill",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/frankencastle",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/frankencastle.png",
+   "local": "mcoc/champions/frankencastle.webp"
+  },
+  {
+   "id": "galan",
+   "name": "Galan",
+   "class": "cosmic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/galan",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/galan.png",
+   "local": "mcoc/champions/galan.webp"
+  },
+  {
+   "id": "gambit",
+   "name": "Gambit",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gambit",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gambit.png",
+   "local": "mcoc/champions/gambit.png"
+  },
+  {
+   "id": "gamora",
+   "name": "Gamora",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gamora",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gamora.png",
+   "local": "mcoc/champions/gamora.png"
+  },
+  {
+   "id": "gentle",
+   "name": "Gentle",
+   "class": "mutant",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gentle",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gentle.png",
+   "local": "mcoc/champions/gentle.png"
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "class": "tech",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ghost",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ghost.png",
+   "local": "mcoc/champions/ghost.png"
+  },
+  {
+   "id": "ghostrider",
+   "name": "Ghost Rider",
+   "class": "mystic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ghostrider",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ghostrider.png",
+   "local": "mcoc/champions/ghostrider.webp"
+  },
+  {
+   "id": "ghostrider-reyes",
+   "name": "Ghost Rider (Robbie Reyes)",
+   "class": "mystic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ghostrider-reyes",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ghostrider_reyes.png",
+   "local": "mcoc/champions/ghostrider-reyes.webp"
+  },
+  {
+   "id": "gladiator",
+   "name": "Gladiator",
+   "class": "cosmic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gladiator",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gladiator.png",
+   "local": "mcoc/champions/gladiator.webp"
+  },
+  {
+   "id": "goldpool",
+   "name": "Goldpool",
+   "class": "mutant",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/goldpool",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/deadpool_gold.png",
+   "local": "mcoc/champions/goldpool.webp"
+  },
+  {
+   "id": "gorr",
+   "name": "Gorr",
+   "class": "cosmic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gorr",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gorr.png",
+   "local": "mcoc/champions/gorr.webp"
+  },
+  {
+   "id": "green-goblin",
+   "name": "Green Goblin",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/green-goblin",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/green_goblin.png",
+   "local": "mcoc/champions/green-goblin.png"
+  },
+  {
+   "id": "green-goblin-stellar",
+   "name": "Green Goblin (Stellar Forged)",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/green-goblin-stellar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/green_goblin_stellar.png",
+   "local": "mcoc/champions/green-goblin-stellar.webp"
+  },
+  {
+   "id": "groot",
+   "name": "Groot",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/groot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/groot.png",
+   "local": "mcoc/champions/groot.png"
+  },
+  {
+   "id": "guardian",
+   "name": "Guardian",
+   "class": "tech",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/guardian",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/guardian.png",
+   "local": "mcoc/champions/guardian.png"
+  },
+  {
+   "id": "guillotine",
+   "name": "Guillotine",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/guillotine",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/guillotine.png",
+   "local": "mcoc/champions/guillotine.png"
+  },
+  {
+   "id": "guillotine-nameless",
+   "name": "Guillotine (Deathless)",
+   "class": "mystic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/guillotine-nameless",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/guillotine_nameless.png",
+   "local": "mcoc/champions/guillotine-nameless.webp"
+  },
+  {
+   "id": "guillotine-2099",
+   "name": "Guillotine 2099",
+   "class": "tech",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/guillotine-2099",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/guillotine_2099.png",
+   "local": "mcoc/champions/guillotine-2099.png"
+  },
+  {
+   "id": "gwenom",
+   "name": "Gwenom",
+   "class": "cosmic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gwenom",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gwenom.png",
+   "local": "mcoc/champions/gwenom.webp"
+  },
+  {
+   "id": "gwenpool",
+   "name": "Gwenpool",
+   "class": "skill",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/gwenpool",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/gwenpool.png",
+   "local": "mcoc/champions/gwenpool.png"
+  },
+  {
+   "id": "havok",
+   "name": "Havok",
+   "class": "mutant",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/havok",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/havok.png",
+   "local": "mcoc/champions/havok.png"
+  },
+  {
+   "id": "hawkeye",
+   "name": "Hawkeye",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hawkeye",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hawkeye.png",
+   "local": "mcoc/champions/hawkeye.png"
+  },
+  {
+   "id": "heimdall",
+   "name": "Heimdall",
+   "class": "cosmic",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/heimdall",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/heimdall.png",
+   "local": "mcoc/champions/heimdall.png"
+  },
+  {
+   "id": "hela",
+   "name": "Hela",
+   "class": "cosmic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hela",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hela.png",
+   "local": "mcoc/champions/hela.png"
+  },
+  {
+   "id": "hercules",
+   "name": "Hercules",
+   "class": "cosmic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hercules",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hercules.png",
+   "local": "mcoc/champions/hercules.png"
+  },
+  {
+   "id": "highevolutionary",
+   "name": "High Evolutionary",
+   "class": "science",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/highevolutionary",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/highevolutionary.png",
+   "local": "mcoc/champions/highevolutionary.png"
+  },
+  {
+   "id": "hitmonkey",
+   "name": "Hit-Monkey",
+   "class": "skill",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hitmonkey",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hitmonkey.png",
+   "local": "mcoc/champions/hitmonkey.png"
+  },
+  {
+   "id": "hobgoblin-philurich",
+   "name": "Hobgoblin (Phil Urich)",
+   "class": "tech",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hobgoblin-philurich",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hobgoblin_philurich.png",
+   "local": "mcoc/champions/hobgoblin-philurich.webp"
+  },
+  {
+   "id": "howardmech",
+   "name": "Howard The Duck",
+   "class": "tech",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/howardmech",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/howardmech.png",
+   "local": "mcoc/champions/howardmech.png"
+  },
+  {
+   "id": "hulk",
+   "name": "Hulk",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hulk",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hulk.png",
+   "local": "mcoc/champions/hulk.png"
+  },
+  {
+   "id": "hulk-immortal",
+   "name": "Hulk (Immortal)",
+   "class": "science",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hulk-immortal",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hulk_immortal.png",
+   "local": "mcoc/champions/hulk-immortal.png"
+  },
+  {
+   "id": "hulk-ragnarok",
+   "name": "Hulk (Ragnarok)",
+   "class": "science",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hulk-ragnarok",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hulk_ragnarok.png",
+   "local": "mcoc/champions/hulk-ragnarok.png"
+  },
+  {
+   "id": "hulkbuster-movie",
+   "name": "Hulkbuster",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hulkbuster-movie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hulkbuster_movie.png",
+   "local": "mcoc/champions/hulkbuster-movie.png"
+  },
+  {
+   "id": "hulkling",
+   "name": "Hulkling",
+   "class": "cosmic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hulkling",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hulkling.png",
+   "local": "mcoc/champions/hulkling.webp"
+  },
+  {
+   "id": "human-torch",
+   "name": "Human Torch",
+   "class": "science",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/human-torch",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/humantorch.png",
+   "local": "mcoc/champions/human-torch.png"
+  },
+  {
+   "id": "humantorch-victorious",
+   "name": "Human Torch (Victorious)",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/humantorch-victorious",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Human_Torch_Victorious_featured.webp",
+   "local": "mcoc/champions/humantorch-victorious.webp"
+  },
+  {
+   "id": "hyperion",
+   "name": "Hyperion",
+   "class": "cosmic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hyperion",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hyperion.png",
+   "local": "mcoc/champions/hyperion.png"
+  },
+  {
+   "id": "iceman",
+   "name": "Iceman",
+   "class": "mutant",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/iceman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/iceman.png",
+   "local": "mcoc/champions/iceman.png"
+  },
+  {
+   "id": "ikaris",
+   "name": "Ikaris",
+   "class": "cosmic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ikaris",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ikaris.png",
+   "local": "mcoc/champions/ikaris.png"
+  },
+  {
+   "id": "imperiosa",
+   "name": "Imperiosa",
+   "class": "cosmic",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/imperiosa",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/imperiosa.png",
+   "local": "mcoc/champions/imperiosa.webp"
+  },
+  {
+   "id": "invisible-woman",
+   "name": "Invisible Woman",
+   "class": "science",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/invisible-woman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/invisiblewoman.png",
+   "local": "mcoc/champions/invisible-woman.png"
+  },
+  {
+   "id": "invisiblewoman-victorious",
+   "name": "Invisible Woman (Victorious)",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/invisiblewoman-victorious",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Invisible_Woman_Victorious_featured.webp",
+   "local": "mcoc/champions/invisiblewoman-victorious.webp"
+  },
+  {
+   "id": "ironfist-1",
+   "name": "Iron Fist",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironfist-1",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironfist.png",
+   "local": "mcoc/champions/ironfist-1.png"
+  },
+  {
+   "id": "ironfist",
+   "name": "Iron Fist (Immortal)",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironfist",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironfist_white.png",
+   "local": "mcoc/champions/ironfist.png"
+  },
+  {
+   "id": "ironman",
+   "name": "Iron Man",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironman.png",
+   "local": "mcoc/champions/ironman.webp"
+  },
+  {
+   "id": "ironman-infamous",
+   "name": "Iron Man (Infamous)",
+   "class": "tech",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironman-infamous",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironman_infamous.png",
+   "local": "mcoc/champions/ironman-infamous.webp"
+  },
+  {
+   "id": "ironman-movie",
+   "name": "Iron Man (Infinity War)",
+   "class": "tech",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironman-movie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironman_movie.png",
+   "local": "mcoc/champions/ironman-movie.webp"
+  },
+  {
+   "id": "iron-patriot",
+   "name": "Iron Patriot",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/iron-patriot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironpatriot.png",
+   "local": "mcoc/champions/iron-patriot.png"
+  },
+  {
+   "id": "ironheart",
+   "name": "Ironheart",
+   "class": "tech",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironheart",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironheart.png",
+   "local": "mcoc/champions/ironheart.webp"
+  },
+  {
+   "id": "isophyne",
+   "name": "Isophyne",
+   "class": "mystic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/isophyne",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/isophyne.png",
+   "local": "mcoc/champions/isophyne.webp"
+  },
+  {
+   "id": "jabari-panther",
+   "name": "Jabari Panther",
+   "class": "skill",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/jabari-panther",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/blackpanther_realm.png",
+   "local": "mcoc/champions/jabari-panther.png"
+  },
+  {
+   "id": "jackolantern",
+   "name": "Jack O’Lantern",
+   "class": "tech",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/jackolantern",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/jackolantern.png",
+   "local": "mcoc/champions/jackolantern.webp"
+  },
+  {
+   "id": "jeangrey-current",
+   "name": "Jean Grey",
+   "class": "mutant",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/jeangrey-current",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/jeangrey_current.png",
+   "local": "mcoc/champions/jeangrey-current.webp"
+  },
+  {
+   "id": "jessica",
+   "name": "Jessica Jones",
+   "class": "science",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/jessica",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/jessicajones_current.png",
+   "local": "mcoc/champions/jessica.webp"
+  },
+  {
+   "id": "joefixit",
+   "name": "Joe Fixit",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/joefixit",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/joefixit.png",
+   "local": "mcoc/champions/joefixit.png"
+  },
+  {
+   "id": "jubilee",
+   "name": "Jubilee",
+   "class": "mutant",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/jubilee",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/jubilee.png",
+   "local": "mcoc/champions/jubilee.png"
+  },
+  {
+   "id": "juggernaut",
+   "name": "Juggernaut",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/juggernaut",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/juggernaut.png",
+   "local": "mcoc/champions/juggernaut.png"
+  },
+  {
+   "id": "kang-the-conqueror",
+   "name": "Kang the Conqueror",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/kang-the-conqueror",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/kang.png",
+   "local": "mcoc/champions/kang-the-conqueror.png"
+  },
+  {
+   "id": "karnak",
+   "name": "Karnak",
+   "class": "skill",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/karnak",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/karnak.png",
+   "local": "mcoc/champions/karnak.png"
+  },
+  {
+   "id": "karolinadean",
+   "name": "Karolina Dean",
+   "class": "cosmic",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/karolinadean",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/karolinadean.png",
+   "local": "mcoc/champions/karolinadean.png"
+  },
+  {
+   "id": "katebishop",
+   "name": "Kate Bishop",
+   "class": "skill",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/katebishop",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/katebishop.png",
+   "local": "mcoc/champions/katebishop.webp"
+  },
+  {
+   "id": "killmonger",
+   "name": "Killmonger",
+   "class": "skill",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/killmonger",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/killmonger.png",
+   "local": "mcoc/champions/killmonger.png"
+  },
+  {
+   "id": "kindred",
+   "name": "Kindred",
+   "class": "mystic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/kindred",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/kindred.png",
+   "local": "mcoc/champions/kindred.png"
+  },
+  {
+   "id": "king-groot",
+   "name": "King Groot",
+   "class": "cosmic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/king-groot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/groot_king.png",
+   "local": "mcoc/champions/king-groot.png"
+  },
+  {
+   "id": "groot-king-deathless",
+   "name": "King Groot (Deathless)",
+   "class": "cosmic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/groot-king-deathless",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/groot_king_deathless.png",
+   "local": "mcoc/champions/groot-king-deathless.webp"
+  },
+  {
+   "id": "kingpin",
+   "name": "Kingpin",
+   "class": "skill",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/kingpin",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/kingpin.png",
+   "local": "mcoc/champions/kingpin.png"
+  },
+  {
+   "id": "kittypryde",
+   "name": "Kitty Pryde",
+   "class": "mutant",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/kittypryde",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/kittypryde.png",
+   "local": "mcoc/champions/kittypryde.png"
+  },
+  {
+   "id": "knull",
+   "name": "Knull",
+   "class": "cosmic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/knull",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/knull.png",
+   "local": "mcoc/champions/knull.png"
+  },
+  {
+   "id": "korg",
+   "name": "Korg",
+   "class": "skill",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/korg",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/korg.png",
+   "local": "mcoc/champions/korg.png"
+  },
+  {
+   "id": "kraven",
+   "name": "Kraven",
+   "class": "skill",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/kraven",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/kraven.png",
+   "local": "mcoc/champions/kraven.webp"
+  },
+  {
+   "id": "kushala",
+   "name": "Kushala",
+   "class": "mystic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/kushala",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/kushala.png",
+   "local": "mcoc/champions/kushala.webp"
+  },
+  {
+   "id": "ladydeathstrike",
+   "name": "Lady Deathstrike",
+   "class": "tech",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ladydeathstrike",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ladydeathstrike.png",
+   "local": "mcoc/champions/ladydeathstrike.png"
+  },
+  {
+   "id": "lizard",
+   "name": "Lizard",
+   "class": "science",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/lizard",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/lizard.png",
+   "local": "mcoc/champions/lizard.png"
+  },
+  {
+   "id": "loki",
+   "name": "Loki",
+   "class": "mystic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/loki",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/loki.png",
+   "local": "mcoc/champions/loki.png"
+  },
+  {
+   "id": "longshot",
+   "name": "Longshot",
+   "class": "mystic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/longshot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/longshot.png",
+   "local": "mcoc/champions/longshot.png"
+  },
+  {
+   "id": "lukecage",
+   "name": "Luke Cage",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/lukecage",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/lukecage.png",
+   "local": "mcoc/champions/lukecage.png"
+  },
+  {
+   "id": "lumatrix",
+   "name": "Lumatrix",
+   "class": "skill",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/lumatrix",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/lumatrix.png",
+   "local": "mcoc/champions/lumatrix.webp"
+  },
+  {
+   "id": "modok",
+   "name": "M.O.D.O.K.",
+   "class": "science",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/modok",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/modok.png",
+   "local": "mcoc/champions/modok.png"
+  },
+  {
+   "id": "mbaku",
+   "name": "M’Baku",
+   "class": "skill",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mbaku",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mbaku.png",
+   "local": "mcoc/champions/mbaku.webp"
+  },
+  {
+   "id": "madelynepryor",
+   "name": "Madelyne Pryor",
+   "class": "mystic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/madelynepryor",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/madelynepryor.png",
+   "local": "mcoc/champions/madelynepryor.webp"
+  },
+  {
+   "id": "maestro-trophy",
+   "name": "Maestro",
+   "class": "cosmic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/maestro-trophy",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/maestro_trophy.png",
+   "local": "mcoc/champions/maestro-trophy.webp"
+  },
+  {
+   "id": "magik",
+   "name": "Magik",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/magik",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/magik.png",
+   "local": "mcoc/champions/magik.webp"
+  },
+  {
+   "id": "magneto",
+   "name": "Magneto",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/magneto",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/magneto.png",
+   "local": "mcoc/champions/magneto.png"
+  },
+  {
+   "id": "magneto-marvelnow",
+   "name": "Magneto (House of X)",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/magneto-marvelnow",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/magneto_marvelnow.png",
+   "local": "mcoc/champions/magneto-marvelnow.png"
+  },
+  {
+   "id": "manthing",
+   "name": "Man-Thing",
+   "class": "mystic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/manthing",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/manthing.png",
+   "local": "mcoc/champions/manthing.png"
+  },
+  {
+   "id": "mangog",
+   "name": "Mangog",
+   "class": "mystic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mangog",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mangog.png",
+   "local": "mcoc/champions/mangog.png"
+  },
+  {
+   "id": "mantis",
+   "name": "Mantis",
+   "class": "skill",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mantis",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mantis.png",
+   "local": "mcoc/champions/mantis.webp"
+  },
+  {
+   "id": "masacre",
+   "name": "Masacre",
+   "class": "skill",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/masacre",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/masacre.png",
+   "local": "mcoc/champions/masacre.png"
+  },
+  {
+   "id": "medusa",
+   "name": "Medusa",
+   "class": "cosmic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/medusa",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/medusa.png",
+   "local": "mcoc/champions/medusa.png"
+  },
+  {
+   "id": "mephisto",
+   "name": "Mephisto",
+   "class": "mystic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mephisto",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mephisto.png",
+   "local": "mcoc/champions/mephisto.png"
+  },
+  {
+   "id": "mister-fantastic",
+   "name": "Mister Fantastic",
+   "class": "science",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mister-fantastic",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mrfantastic.png",
+   "local": "mcoc/champions/mister-fantastic.png"
+  },
+  {
+   "id": "mrfantastic-victorious",
+   "name": "Mister Fantastic (Victorious)",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mrfantastic-victorious",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Mister_Fantastic_Victorious_featured.webp",
+   "local": "mcoc/champions/mrfantastic-victorious.webp"
+  },
+  {
+   "id": "misternegative",
+   "name": "Mister Negative",
+   "class": "science",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/misternegative",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/misternegative.png",
+   "local": "mcoc/champions/misternegative.png"
+  },
+  {
+   "id": "mistersinister",
+   "name": "Mister Sinister",
+   "class": "mutant",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mistersinister",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mistersinister.png",
+   "local": "mcoc/champions/mistersinister.png"
+  },
+  {
+   "id": "misty-knight",
+   "name": "Misty Knight",
+   "class": "skill",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/misty-knight",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mistyknight.png",
+   "local": "mcoc/champions/misty-knight.png"
+  },
+  {
+   "id": "mojo",
+   "name": "Mojo",
+   "class": "mystic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mojo",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mojo.png",
+   "local": "mcoc/champions/mojo.png"
+  },
+  {
+   "id": "moleman",
+   "name": "Mole Man",
+   "class": "skill",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/moleman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/moleman.png",
+   "local": "mcoc/champions/moleman.png"
+  },
+  {
+   "id": "moon-knight",
+   "name": "Moon Knight",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/moon-knight",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/moonknight.png",
+   "local": "mcoc/champions/moon-knight.png"
+  },
+  {
+   "id": "moondragon",
+   "name": "Moondragon",
+   "class": "skill",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/moondragon",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/moondragon.png",
+   "local": "mcoc/champions/moondragon.png"
+  },
+  {
+   "id": "morbius",
+   "name": "Morbius",
+   "class": "science",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/morbius",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/morbius.png",
+   "local": "mcoc/champions/morbius.webp"
+  },
+  {
+   "id": "karlmordo",
+   "name": "Mordo",
+   "class": "mystic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/karlmordo",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/karlmordo.png",
+   "local": "mcoc/champions/karlmordo.png"
+  },
+  {
+   "id": "morningstar",
+   "name": "Morningstar",
+   "class": "mystic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/morningstar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/morningstar.png",
+   "local": "mcoc/champions/morningstar.webp"
+  },
+  {
+   "id": "misterknight",
+   "name": "Mr. Knight",
+   "class": "skill",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/misterknight",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/misterknight.png",
+   "local": "mcoc/champions/misterknight.png"
+  },
+  {
+   "id": "ms-marvel",
+   "name": "Ms. Marvel",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ms-marvel",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/msmarvel.png",
+   "local": "mcoc/champions/ms-marvel.png"
+  },
+  {
+   "id": "ms-marvel-kamala-khan",
+   "name": "Ms. Marvel (Kamala Khan)",
+   "class": "cosmic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ms-marvel-kamala-khan",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/msmarvel_kamala.png",
+   "local": "mcoc/champions/ms-marvel-kamala-khan.png"
+  },
+  {
+   "id": "mysterio",
+   "name": "Mysterio",
+   "class": "tech",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/mysterio",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/mysterio.png",
+   "local": "mcoc/champions/mysterio.png"
+  },
+  {
+   "id": "namor",
+   "name": "Namor",
+   "class": "mutant",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/namor",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/namor.png",
+   "local": "mcoc/champions/namor.png"
+  },
+  {
+   "id": "nebula",
+   "name": "Nebula",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nebula",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nebula.png",
+   "local": "mcoc/champions/nebula.png"
+  },
+  {
+   "id": "negasonicteenagewarhead",
+   "name": "Negasonic Teenage Warhead",
+   "class": "mutant",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/negasonicteenagewarhead",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/negasonicteenagewarhead.png",
+   "local": "mcoc/champions/negasonicteenagewarhead.webp"
+  },
+  {
+   "id": "nickfury",
+   "name": "Nick Fury",
+   "class": "skill",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nickfury",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nickfury.png",
+   "local": "mcoc/champions/nickfury.png"
+  },
+  {
+   "id": "nicominoru",
+   "name": "Nico Minoru",
+   "class": "mystic",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nicominoru",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nicominoru.png",
+   "local": "mcoc/champions/nicominoru.png"
+  },
+  {
+   "id": "nightthrasher",
+   "name": "Night Thrasher",
+   "class": "skill",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nightthrasher",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nightthrasher.png",
+   "local": "mcoc/champions/nightthrasher.webp"
+  },
+  {
+   "id": "nightcrawler",
+   "name": "Nightcrawler",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nightcrawler",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nightcrawler.png",
+   "local": "mcoc/champions/nightcrawler.png"
+  },
+  {
+   "id": "nimrod",
+   "name": "Nimrod",
+   "class": "tech",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nimrod",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nimrod.png",
+   "local": "mcoc/champions/nimrod.png"
+  },
+  {
+   "id": "northstar",
+   "name": "Northstar",
+   "class": "mutant",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/northstar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/northstar.png",
+   "local": "mcoc/champions/northstar.png"
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "class": "cosmic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/nova",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/nova.png",
+   "local": "mcoc/champions/nova.png"
+  },
+  {
+   "id": "odin",
+   "name": "Odin",
+   "class": "cosmic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/odin",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/odin.png",
+   "local": "mcoc/champions/odin.webp"
+  },
+  {
+   "id": "okoye",
+   "name": "Okoye",
+   "class": "skill",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/okoye",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/okoye.png",
+   "local": "mcoc/champions/okoye.png"
+  },
+  {
+   "id": "wolverine-oldman",
+   "name": "Old Man Logan",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wolverine-oldman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wolverine_oldman.png",
+   "local": "mcoc/champions/wolverine-oldman.png"
+  },
+  {
+   "id": "omega-red",
+   "name": "Omega Red",
+   "class": "mutant",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/omega-red",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/omegared.png",
+   "local": "mcoc/champions/omega-red.png"
+  },
+  {
+   "id": "omegasentinel",
+   "name": "Omega Sentinel",
+   "class": "tech",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/omegasentinel",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/omegasentinel.png",
+   "local": "mcoc/champions/omegasentinel.webp"
+  },
+  {
+   "id": "onslaught",
+   "name": "Onslaught",
+   "class": "mutant",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/onslaught",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/onslaught.png",
+   "local": "mcoc/champions/onslaught.webp"
+  },
+  {
+   "id": "patriot",
+   "name": "Patriot",
+   "class": "skill",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/patriot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/patriot.png",
+   "local": "mcoc/champions/patriot.webp"
+  },
+  {
+   "id": "peniparker",
+   "name": "Peni Parker",
+   "class": "tech",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/peniparker",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/peniparker.png",
+   "local": "mcoc/champions/peniparker.png"
+  },
+  {
+   "id": "phoenix",
+   "name": "Phoenix",
+   "class": "cosmic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/phoenix",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/phoenix.png",
+   "local": "mcoc/champions/phoenix.webp"
+  },
+  {
+   "id": "photon",
+   "name": "Photon",
+   "class": "science",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/photon",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/photon.png",
+   "local": "mcoc/champions/photon.webp"
+  },
+  {
+   "id": "phylavell",
+   "name": "Phyla-Vell",
+   "class": "cosmic",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/phylavell",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/phylavell.png",
+   "local": "mcoc/champions/phylavell.webp"
+  },
+  {
+   "id": "pixie",
+   "name": "Pixie",
+   "class": "mutant",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/pixie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/pixie.png",
+   "local": "mcoc/champions/pixie.webp"
+  },
+  {
+   "id": "platinum-pool",
+   "name": "Platinum Pool",
+   "class": "mutant",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/platinum-pool",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/deadpool_platinum.png",
+   "local": "mcoc/champions/platinum-pool.png"
+  },
+  {
+   "id": "professorx",
+   "name": "Professor X",
+   "class": "mutant",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/professorx",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/professorx.png",
+   "local": "mcoc/champions/professorx.png"
+  },
+  {
+   "id": "prowler",
+   "name": "Prowler",
+   "class": "tech",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/prowler",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/prowler.png",
+   "local": "mcoc/champions/prowler.webp"
+  },
+  {
+   "id": "proximamidnight",
+   "name": "Proxima Midnight",
+   "class": "cosmic",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/proximamidnight",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/proximamidnight.png",
+   "local": "mcoc/champions/proximamidnight.png"
+  },
+  {
+   "id": "psycho-man",
+   "name": "Psycho-Man",
+   "class": "tech",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/psycho-man",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/psychoman.png",
+   "local": "mcoc/champions/psycho-man.png"
+  },
+  {
+   "id": "psylocke",
+   "name": "Psylocke",
+   "class": "mutant",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/psylocke",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/psylocke.png",
+   "local": "mcoc/champions/psylocke.png"
+  },
+  {
+   "id": "punisher",
+   "name": "Punisher",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/punisher",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/punisher.png",
+   "local": "mcoc/champions/punisher.png"
+  },
+  {
+   "id": "punisher-2099",
+   "name": "Punisher 2099",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/punisher-2099",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/punisher_2099.png",
+   "local": "mcoc/champions/punisher-2099.png"
+  },
+  {
+   "id": "purgatory",
+   "name": "Purgatory",
+   "class": "mystic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/purgatory",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/purgatory.png",
+   "local": "mcoc/champions/purgatory.png"
+  },
+  {
+   "id": "quake",
+   "name": "Quake",
+   "class": "science",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/quake",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/quake.png",
+   "local": "mcoc/champions/quake.png"
+  },
+  {
+   "id": "quicksilver",
+   "name": "QuickSilver",
+   "class": "science",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/quicksilver",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/quicksilver.png",
+   "local": "mcoc/champions/quicksilver.webp"
+  },
+  {
+   "id": "red-goblin",
+   "name": "Red Goblin",
+   "class": "cosmic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/red-goblin",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/red_goblin.png",
+   "local": "mcoc/champions/red-goblin.png"
+  },
+  {
+   "id": "redguardian",
+   "name": "Red Guardian",
+   "class": "science",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/redguardian",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/redguardian.png",
+   "local": "mcoc/champions/redguardian.png"
+  },
+  {
+   "id": "hulk-red",
+   "name": "Red Hulk",
+   "class": "science",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hulk-red",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hulk_red.png",
+   "local": "mcoc/champions/hulk-red.png"
+  },
+  {
+   "id": "redskull",
+   "name": "Red Skull",
+   "class": "tech",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/redskull",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/redskull.png",
+   "local": "mcoc/champions/redskull.png"
+  },
+  {
+   "id": "rhino",
+   "name": "Rhino",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/rhino",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/rhino.png",
+   "local": "mcoc/champions/rhino.png"
+  },
+  {
+   "id": "rintrah",
+   "name": "Rintrah",
+   "class": "mystic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/rintrah",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/rintrah.png",
+   "local": "mcoc/champions/rintrah.webp"
+  },
+  {
+   "id": "rocket",
+   "name": "Rocket Raccoon",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/rocket",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/rocket.png",
+   "local": "mcoc/champions/rocket.png"
+  },
+  {
+   "id": "rogue",
+   "name": "Rogue",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/rogue",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/rogue.png",
+   "local": "mcoc/champions/rogue.png"
+  },
+  {
+   "id": "ronan",
+   "name": "Ronan",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ronan",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ronan.png",
+   "local": "mcoc/champions/ronan.png"
+  },
+  {
+   "id": "ronin",
+   "name": "Ronin",
+   "class": "skill",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ronin",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ronin.png",
+   "local": "mcoc/champions/ronin.png"
+  },
+  {
+   "id": "rubythursday",
+   "name": "Ruby Thursday",
+   "class": "tech",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/rubythursday",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/rubythursday.png",
+   "local": "mcoc/champions/rubythursday.webp"
+  },
+  {
+   "id": "sabretooth",
+   "name": "Sabretooth",
+   "class": "mutant",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sabretooth",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sabretooth.png",
+   "local": "mcoc/champions/sabretooth.png"
+  },
+  {
+   "id": "sandman",
+   "name": "Sandman",
+   "class": "science",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sandman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sandman.png",
+   "local": "mcoc/champions/sandman.webp"
+  },
+  {
+   "id": "sasquatch",
+   "name": "Sasquatch",
+   "class": "mystic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sasquatch",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sasquatch.png",
+   "local": "mcoc/champions/sasquatch.png"
+  },
+  {
+   "id": "sauron",
+   "name": "Sauron",
+   "class": "mutant",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sauron",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sauron.png",
+   "local": "mcoc/champions/sauron.webp"
+  },
+  {
+   "id": "scarletwitch",
+   "name": "Scarlet Witch (Classic)",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/scarletwitch",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/scarletwitch.png",
+   "local": "mcoc/champions/scarletwitch.png"
+  },
+  {
+   "id": "scarletwitch-current",
+   "name": "Scarlet Witch (Sigil)",
+   "class": "mystic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/scarletwitch-current",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/scarletwitch_current.png",
+   "local": "mcoc/champions/scarletwitch-current.png"
+  },
+  {
+   "id": "scorpion",
+   "name": "Scorpion",
+   "class": "science",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/scorpion",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/scorpion.png",
+   "local": "mcoc/champions/scorpion.webp"
+  },
+  {
+   "id": "scream",
+   "name": "Scream",
+   "class": "cosmic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/scream",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/scream.png",
+   "local": "mcoc/champions/scream.webp"
+  },
+  {
+   "id": "sentinel",
+   "name": "Sentinel",
+   "class": "tech",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sentinel",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sentinel.png",
+   "local": "mcoc/champions/sentinel.png"
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "class": "science",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sentry",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sentry.png",
+   "local": "mcoc/champions/sentry.png"
+  },
+  {
+   "id": "sersi",
+   "name": "Sersi",
+   "class": "cosmic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sersi",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sersi.png",
+   "local": "mcoc/champions/sersi.webp"
+  },
+  {
+   "id": "shangchi",
+   "name": "Shang Chi",
+   "class": "skill",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shangchi",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shangchi.png",
+   "local": "mcoc/champions/shangchi.png"
+  },
+  {
+   "id": "shathra",
+   "name": "Shathra",
+   "class": "mystic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shathra",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shathra.png",
+   "local": "mcoc/champions/shathra.png"
+  },
+  {
+   "id": "shatterstar",
+   "name": "Shatterstar",
+   "class": "mutant",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shatterstar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shatterstar.png",
+   "local": "mcoc/champions/shatterstar.webp"
+  },
+  {
+   "id": "shehulk",
+   "name": "She-Hulk",
+   "class": "science",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shehulk",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shehulk.png",
+   "local": "mcoc/champions/shehulk.webp"
+  },
+  {
+   "id": "shehulk-1",
+   "name": "She-Hulk (Deathless)",
+   "class": "science",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shehulk-1",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shehulk_deathless.png",
+   "local": "mcoc/champions/shehulk-1.webp"
+  },
+  {
+   "id": "shocker",
+   "name": "Shocker",
+   "class": "tech",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shocker",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shocker.png",
+   "local": "mcoc/champions/shocker.webp"
+  },
+  {
+   "id": "shuri",
+   "name": "Shuri",
+   "class": "tech",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/shuri",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/shuri.png",
+   "local": "mcoc/champions/shuri.webp"
+  },
+  {
+   "id": "silk",
+   "name": "Silk",
+   "class": "science",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/silk",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/silk.png",
+   "local": "mcoc/champions/silk.png"
+  },
+  {
+   "id": "ironman-silvercenturion",
+   "name": "Silver Centurion",
+   "class": "tech",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ironman-silvercenturion",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironman_silvercenturion.png",
+   "local": "mcoc/champions/ironman-silvercenturion.png"
+  },
+  {
+   "id": "silversable",
+   "name": "Silver Sable",
+   "class": "skill",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/silversable",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/silversable.png",
+   "local": "mcoc/champions/silversable.webp"
+  },
+  {
+   "id": "silversamurai",
+   "name": "Silver Samurai",
+   "class": "mutant",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/silversamurai",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/silversamurai.png",
+   "local": "mcoc/champions/silversamurai.png"
+  },
+  {
+   "id": "silver-surfer",
+   "name": "Silver Surfer",
+   "class": "cosmic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/silver-surfer",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/silversurfer.png",
+   "local": "mcoc/champions/silver-surfer.png"
+  },
+  {
+   "id": "solvarch",
+   "name": "Solvarch",
+   "class": "tech",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/solvarch",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/solvarch.png",
+   "local": "mcoc/champions/solvarch.png"
+  },
+  {
+   "id": "drstrange-realm",
+   "name": "Sorcerer Supreme",
+   "class": "mystic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/drstrange-realm",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/drstrange_realm.png",
+   "local": "mcoc/champions/drstrange-realm.png"
+  },
+  {
+   "id": "spiderman-morales",
+   "name": "Spider man (Miles Morales)",
+   "class": "science",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-morales",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_morales.png",
+   "local": "mcoc/champions/spiderman-morales.png"
+  },
+  {
+   "id": "spiderman-movie",
+   "name": "Spider Man (Stark Enhanced)",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-movie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_movie.png",
+   "local": "mcoc/champions/spiderman-movie.png"
+  },
+  {
+   "id": "spiderman-2099",
+   "name": "Spider Man 2099",
+   "class": "science",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-2099",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_2099.png",
+   "local": "mcoc/champions/spiderman-2099.png"
+  },
+  {
+   "id": "spidergwen",
+   "name": "Spider-Gwen",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spidergwen",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spidergwen.png",
+   "local": "mcoc/champions/spidergwen.png"
+  },
+  {
+   "id": "spiderham",
+   "name": "Spider-Ham",
+   "class": "science",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderham",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderham.png",
+   "local": "mcoc/champions/spiderham.png"
+  },
+  {
+   "id": "spiderman",
+   "name": "Spider-Man (Classic)",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman.png",
+   "local": "mcoc/champions/spiderman.png"
+  },
+  {
+   "id": "spiderman-pavitr",
+   "name": "Spider-Man (Pavitr Prabhakar)",
+   "class": "mystic",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-pavitr",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_pavitr.png",
+   "local": "mcoc/champions/spiderman-pavitr.png"
+  },
+  {
+   "id": "spiderman-stealth",
+   "name": "Spider-Man (Stealth-Suit)",
+   "class": "skill",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-stealth",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_stealth.png",
+   "local": "mcoc/champions/spiderman-stealth.png"
+  },
+  {
+   "id": "spiderman-supreme",
+   "name": "Spider-Man (Supreme)",
+   "class": "mystic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-supreme",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_supreme.png",
+   "local": "mcoc/champions/spiderman-supreme.webp"
+  },
+  {
+   "id": "spiderman-black",
+   "name": "Spider-Man (Symbiote)",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-black",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_black.png",
+   "local": "mcoc/champions/spiderman-black.webp"
+  },
+  {
+   "id": "spiderman-noir",
+   "name": "Spider-Man Noir",
+   "class": "skill",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderman-noir",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderman_noir.png",
+   "local": "mcoc/champions/spiderman-noir.webp"
+  },
+  {
+   "id": "spiderpunk",
+   "name": "Spider-Punk",
+   "class": "science",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderpunk",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderpunk.png",
+   "local": "mcoc/champions/spiderpunk.webp"
+  },
+  {
+   "id": "jjj-spiderslayer",
+   "name": "Spider-Slayer (J. Jonah Jameson)",
+   "class": "tech",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/jjj-spiderslayer",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/jjj_spiderslayer.png",
+   "local": "mcoc/champions/jjj-spiderslayer.webp"
+  },
+  {
+   "id": "spiderwoman",
+   "name": "Spider-Woman",
+   "class": "science",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiderwoman",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiderwoman.png",
+   "local": "mcoc/champions/spiderwoman.webp"
+  },
+  {
+   "id": "spiral",
+   "name": "Spiral",
+   "class": "mystic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spiral",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spiral.png",
+   "local": "mcoc/champions/spiral.webp"
+  },
+  {
+   "id": "spot",
+   "name": "Spot",
+   "class": "science",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/spot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/spot.png",
+   "local": "mcoc/champions/spot.webp"
+  },
+  {
+   "id": "squirrelgirl",
+   "name": "Squirrel Girl",
+   "class": "skill",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/squirrelgirl",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/squirrelgirl.png",
+   "local": "mcoc/champions/squirrelgirl.png"
+  },
+  {
+   "id": "starlord",
+   "name": "Star-Lord",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/starlord",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/starlord.png",
+   "local": "mcoc/champions/starlord.png"
+  },
+  {
+   "id": "starlord-kittypryde",
+   "name": "Star-Lord (Kitty Pryde)",
+   "class": "tech",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/starlord-kittypryde",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Star-Lord_Kitty_Pryde_featured.webp",
+   "local": "mcoc/champions/starlord-kittypryde.webp"
+  },
+  {
+   "id": "starlord-stellar",
+   "name": "Star-Lord (Stellar Forged)",
+   "class": "skill",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/starlord-stellar",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/starlord_stellar.png",
+   "local": "mcoc/champions/starlord-stellar.webp"
+  },
+  {
+   "id": "storm",
+   "name": "Storm",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/storm",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/storm.png",
+   "local": "mcoc/champions/storm.png"
+  },
+  {
+   "id": "storm-pyramid-x",
+   "name": "Storm (Pyramid X)",
+   "class": "mutant",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/storm-pyramid-x",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/storm_realm.png",
+   "local": "mcoc/champions/storm-pyramid-x.png"
+  },
+  {
+   "id": "stryfe",
+   "name": "Stryfe",
+   "class": "mutant",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/stryfe",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/stryfe.png",
+   "local": "mcoc/champions/stryfe.png"
+  },
+  {
+   "id": "symbioid",
+   "name": "Summoned Symbioid",
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/symbioid",
+   "local": "mcoc/champions/symbioid.webp"
+  },
+  {
+   "id": "sunspot",
+   "name": "Sunspot",
+   "class": "mutant",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/sunspot",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/sunspot.png",
+   "local": "mcoc/champions/sunspot.png"
+  },
+  {
+   "id": "super-skrull",
+   "name": "Super-Skrull",
+   "class": "cosmic",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/super-skrull",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/skrull_super.png",
+   "local": "mcoc/champions/super-skrull.png"
+  },
+  {
+   "id": "superior-iron-man",
+   "name": "Superior Iron Man",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/superior-iron-man",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ironman_superior.png",
+   "local": "mcoc/champions/superior-iron-man.png"
+  },
+  {
+   "id": "symbiote-supreme",
+   "name": "Symbiote Supreme",
+   "class": "mystic",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/symbiote-supreme",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/symbiotesupreme.png",
+   "local": "mcoc/champions/symbiote-supreme.png"
+  },
+  {
+   "id": "taskmaster",
+   "name": "Taskmaster",
+   "class": "skill",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/taskmaster",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/taskmaster.png",
+   "local": "mcoc/champions/taskmaster.png"
+  },
+  {
+   "id": "terrax",
+   "name": "Terrax",
+   "class": "cosmic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/terrax",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/terrax.png",
+   "local": "mcoc/champions/terrax.png"
+  },
+  {
+   "id": "thanos",
+   "name": "Thanos",
+   "class": "cosmic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thanos",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/thanos.png",
+   "local": "mcoc/champions/thanos.png"
+  },
+  {
+   "id": "thanos-deathless-trophy",
+   "name": "Thanos (Deathless)",
+   "class": "cosmic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thanos-deathless-trophy",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/thanos_deathless_trophy.png",
+   "local": "mcoc/champions/thanos-deathless-trophy.webp"
+  },
+  {
+   "id": "champion",
+   "name": "The Champion",
+   "class": "cosmic",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/champion",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/champion.png",
+   "local": "mcoc/champions/champion.png"
+  },
+  {
+   "id": "destroyer",
+   "name": "The Destroyer",
+   "class": "mystic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/destroyer",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/destroyer.png",
+   "local": "mcoc/champions/destroyer.webp"
+  },
+  {
+   "id": "hood",
+   "name": "The Hood",
+   "class": "mystic",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/hood",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/hood.png",
+   "local": "mcoc/champions/hood.png"
+  },
+  {
+   "id": "leader",
+   "name": "The Leader",
+   "class": "science",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/leader",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/leader.png",
+   "local": "mcoc/champions/leader.webp"
+  },
+  {
+   "id": "maker",
+   "name": "The Maker",
+   "class": "tech",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/maker",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/maker.png",
+   "local": "mcoc/champions/maker.png"
+  },
+  {
+   "id": "maestro-overseer",
+   "name": "The Overseer",
+   "class": "science",
+   "year": 2021,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/maestro-overseer",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/maestro_overseer.png",
+   "local": "mcoc/champions/maestro-overseer.png"
+  },
+  {
+   "id": "serpent",
+   "name": "The Serpent",
+   "class": "cosmic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/serpent",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/serpent.png",
+   "local": "mcoc/champions/serpent.webp"
+  },
+  {
+   "id": "thing",
+   "name": "Thing",
+   "class": "science",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thing",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/thing.png",
+   "local": "mcoc/champions/thing.png"
+  },
+  {
+   "id": "thing-victorious",
+   "name": "Thing (Victorious)",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thing-victorious",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/Thing_Victorious_featured.webp",
+   "local": "mcoc/champions/thing-victorious.webp"
+  },
+  {
+   "id": "thor",
+   "name": "Thor",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thor",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/thor.png",
+   "local": "mcoc/champions/thor.png"
+  },
+  {
+   "id": "thor-jane-foster",
+   "name": "Thor (Jane Foster)",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thor-jane-foster",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/thor_janefoster.png",
+   "local": "mcoc/champions/thor-jane-foster.png"
+  },
+  {
+   "id": "thor-ragnarok",
+   "name": "Thor (Ragnarok)",
+   "class": "skill",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/thor-ragnarok",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/thor_ragnarok.png",
+   "local": "mcoc/champions/thor-ragnarok.webp"
+  },
+  {
+   "id": "tigra",
+   "name": "Tigra",
+   "class": "mystic",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/tigra",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/tigra.png",
+   "local": "mcoc/champions/tigra.png"
+  },
+  {
+   "id": "titania",
+   "name": "Titania",
+   "class": "science",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/titania",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/titania.png",
+   "local": "mcoc/champions/titania.webp"
+  },
+  {
+   "id": "toad",
+   "name": "Toad",
+   "class": "mutant",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/toad",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/toad.png",
+   "local": "mcoc/champions/toad.webp"
+  },
+  {
+   "id": "ultron",
+   "name": "Ultron",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ultron",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ultron_prime.png",
+   "local": "mcoc/champions/ultron.png"
+  },
+  {
+   "id": "ultron-classic",
+   "name": "Ultron (Classic)",
+   "class": "tech",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ultron-classic",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/ultron.png",
+   "local": "mcoc/champions/ultron-classic.png"
+  },
+  {
+   "id": "unstoppable-colossus",
+   "name": "Unstoppable Colossus",
+   "class": "mystic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/unstoppable-colossus",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/colossus_unstoppable.png",
+   "local": "mcoc/champions/unstoppable-colossus.png"
+  },
+  {
+   "id": "valkyrie",
+   "name": "Valkyrie",
+   "class": "skill",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/valkyrie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/valkyrie.png",
+   "local": "mcoc/champions/valkyrie.webp"
+  },
+  {
+   "id": "venom",
+   "name": "Venom",
+   "class": "cosmic",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/venom",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/venom.png",
+   "local": "mcoc/champions/venom.png"
+  },
+  {
+   "id": "venomtheduck",
+   "name": "Venom The Duck",
+   "class": "cosmic",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/venomtheduck",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/venomtheduck.png",
+   "local": "mcoc/champions/venomtheduck.png"
+  },
+  {
+   "id": "venompool",
+   "name": "Venompool",
+   "class": "cosmic",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/venompool",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/venompool.png",
+   "local": "mcoc/champions/venompool.png"
+  },
+  {
+   "id": "vision-1",
+   "name": "Vision",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vision-1",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vision.png",
+   "local": "mcoc/champions/vision-1.png"
+  },
+  {
+   "id": "vision-aarkus",
+   "name": "Vision (Aarkus)",
+   "class": "cosmic",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vision-aarkus",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vision_timely.png",
+   "local": "mcoc/champions/vision-aarkus.png"
+  },
+  {
+   "id": "vision-movie",
+   "name": "Vision (Age of Ultron)",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vision-movie",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vision_movie.png",
+   "local": "mcoc/champions/vision-movie.png"
+  },
+  {
+   "id": "vision-deathless",
+   "name": "Vision (Deathless)",
+   "class": "tech",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vision-deathless",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vision_deathless.png",
+   "local": "mcoc/champions/vision-deathless.webp"
+  },
+  {
+   "id": "vivvision",
+   "name": "Viv Vision",
+   "class": "tech",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vivvision",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vivvision.png",
+   "local": "mcoc/champions/vivvision.webp"
+  },
+  {
+   "id": "void",
+   "name": "Void",
+   "class": "science",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/void",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/void.png",
+   "local": "mcoc/champions/void.png"
+  },
+  {
+   "id": "vox",
+   "name": "Vox",
+   "class": "cosmic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vox",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vox.png",
+   "local": "mcoc/champions/vox.webp"
+  },
+  {
+   "id": "vulture",
+   "name": "Vulture",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/vulture",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/vulture_movie.png",
+   "local": "mcoc/champions/vulture.png"
+  },
+  {
+   "id": "war-machine",
+   "name": "War Machine",
+   "class": "tech",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/war-machine",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/warmachine.png",
+   "local": "mcoc/champions/war-machine.png"
+  },
+  {
+   "id": "warlock",
+   "name": "Warlock",
+   "class": "tech",
+   "year": 2019,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/warlock",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/warlock.png",
+   "local": "mcoc/champions/warlock.png"
+  },
+  {
+   "id": "wasp",
+   "name": "Wasp",
+   "class": "science",
+   "year": 2018,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wasp",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wasp.png",
+   "local": "mcoc/champions/wasp.png"
+  },
+  {
+   "id": "wave",
+   "name": "Wave",
+   "class": "science",
+   "year": 2026,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wave",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wave.png",
+   "local": "mcoc/champions/wave.webp"
+  },
+  {
+   "id": "werewolfbynight",
+   "name": "Werewolf By Night",
+   "class": "mystic",
+   "year": 2023,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/werewolfbynight",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/werewolfbynight.png",
+   "local": "mcoc/champions/werewolfbynight.webp"
+  },
+  {
+   "id": "whitetiger",
+   "name": "White Tiger",
+   "class": "mystic",
+   "year": 2024,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/whitetiger",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/whitetiger.png",
+   "local": "mcoc/champions/whitetiger.webp"
+  },
+  {
+   "id": "wiccan",
+   "name": "Wiccan",
+   "class": "mystic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wiccan",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wiccan.png",
+   "local": "mcoc/champions/wiccan.webp"
+  },
+  {
+   "id": "ws",
+   "name": "Winter Soldier",
+   "class": "skill",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/ws",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wintersoldier.png",
+   "local": "mcoc/champions/ws.png"
+  },
+  {
+   "id": "wolverine",
+   "name": "Wolverine",
+   "class": "mutant",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wolverine",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wolverine.png",
+   "local": "mcoc/champions/wolverine.png"
+  },
+  {
+   "id": "wolverine-weaponx",
+   "name": "Wolverine (Weapon X)",
+   "class": "mutant",
+   "year": 2020,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wolverine-weaponx",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wolverine_weaponx.png",
+   "local": "mcoc/champions/wolverine-weaponx.png"
+  },
+  {
+   "id": "x23",
+   "name": "Wolverine (X 23)",
+   "class": "mutant",
+   "year": 2016,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/x23",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/x23.png",
+   "local": "mcoc/champions/x23.png"
+  },
+  {
+   "id": "wong",
+   "name": "Wong",
+   "class": "mystic",
+   "year": 2022,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/wong",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/wong.png",
+   "local": "mcoc/champions/wong.webp"
+  },
+  {
+   "id": "yelenabelova",
+   "name": "Yelena Belova",
+   "class": "skill",
+   "year": 2025,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/yelenabelova",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/yelenabelova.png",
+   "local": "mcoc/champions/yelenabelova.webp"
+  },
+  {
+   "id": "yellowjacket",
+   "name": "Yellow Jacket",
+   "class": "science",
+   "year": 2015,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/yellowjacket",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/yellowjacket.png",
+   "local": "mcoc/champions/yellowjacket.png"
+  },
+  {
+   "id": "yondu",
+   "name": "Yondu",
+   "class": "tech",
+   "year": 2017,
+   "portraitUrl": "https://mcochub.insaneskull.com/images/champions/yondu",
+   "fullUrl": "https://mcochub.insaneskull.com/storage/featured/yondu.png",
+   "local": "mcoc/champions/yondu.png"
+  }
+ ]
+}

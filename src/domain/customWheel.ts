@@ -1,9 +1,17 @@
 import type { Character } from './game';
+import { championById, championFullImage, championImage, championIndex } from './mcoc/champions';
+import type { Champion } from './mcoc/champions';
 
 /** One line on a user-made wheel. */
 export interface CustomEntry {
   id: string;
   text: string;
+  /**
+   * MCoC champion picked for this entry. A champion id = chosen (automatically or by hand);
+   * null = the user removed the image, keep it a plain text entry; absent = decide from the text
+   * (exact names / aliases only, so ordinary words never pick up a portrait by accident).
+   */
+  champion?: string | null;
 }
 
 export interface CustomWheelState {
@@ -66,16 +74,34 @@ export function parseBulk(text: string): string[] {
     .filter(Boolean);
 }
 
-/** A wheel slot. Uses the hero's art when the text names a known hero. */
+/** The MCoC champion an entry shows, if any. */
+export function entryChampion(entry: CustomEntry): Champion | undefined {
+  if (entry.champion === null) return undefined;
+  if (entry.champion) return championById.get(entry.champion);
+  const { champion, suggestions } = championIndex().resolve(entry.text);
+  return champion && suggestions[0]?.score >= 99 ? champion : undefined;
+}
+
+/** A wheel slot. Uses the MCoC portrait, else the app's own hero art when the text names a known hero. */
 export function entryToCharacter(entry: CustomEntry, index: Map<string, Character>): Character {
-  const hero = matchCharacter(entry.text, index);
+  const champ = entryChampion(entry);
+  const hero = champ || entry.champion === null ? undefined : matchCharacter(entry.text, index);
   return {
     id: `custom-${entry.id}`,
     name: entry.text,
     nameRu: entry.text,
-    imagePath: hero?.imagePath ?? '',
+    imagePath: champ ? championImage(champ) : (hero?.imagePath ?? ''),
     enabled: true,
   };
+}
+
+/** Large art for the winner card. */
+export function entryWinnerImage(entry: CustomEntry, index: Map<string, Character>): { src: string; mcoc: boolean; fallback?: string } | undefined {
+  const champ = entryChampion(entry);
+  if (champ) return { src: championFullImage(champ), mcoc: true, fallback: championImage(champ) };
+  if (entry.champion === null) return undefined;
+  const hero = matchCharacter(entry.text, index);
+  return hero ? { src: hero.imagePath, mcoc: false } : undefined;
 }
 
 export function defaultCustomWheel(language: 'en' | 'ru'): CustomWheelState {
@@ -94,7 +120,11 @@ export function loadCustomWheel(storage: Pick<Storage, 'getItem'> | undefined, l
     const entries = Array.isArray(data.entries)
       ? data.entries
           .filter((e): e is CustomEntry => !!e && typeof e.id === 'string' && typeof e.text === 'string')
-          .map((e) => ({ id: e.id, text: cleanEntryText(e.text) }))
+          .map((e) => {
+            const out: CustomEntry = { id: e.id, text: cleanEntryText(e.text) };
+            if (e.champion === null || (typeof e.champion === 'string' && championById.has(e.champion))) out.champion = e.champion;
+            return out;
+          })
           .filter((e) => e.text)
           .slice(0, MAX_ENTRIES)
       : [];

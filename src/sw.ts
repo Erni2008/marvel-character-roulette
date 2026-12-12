@@ -43,3 +43,33 @@ self.addEventListener('fetch', (event) => {
     })(),
   );
 });
+
+// MCoC champion portraits: bundled copies (/mcoc/) and remote MCOCHUB images, cache-first and
+// persistent, so champions shown once keep their art offline and are never re-requested.
+const MCOC_CACHE = 'roulette-mcoc-portraits-v1';
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const local = url.origin === self.location.origin && url.pathname.includes('/mcoc/champions/');
+  const remote = url.hostname === 'mcochub.insaneskull.com' && /^\/(images\/champions|storage\/featured)\//.test(url.pathname);
+  if (!local && !remote) return;
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(MCOC_CACHE),
+        cached = await cache.match(event.request, { ignoreVary: true });
+      if (cached) return cached;
+      try {
+        const response = await fetch(event.request);
+        // remote images arrive opaque (no CORS); they still display and can be cached
+        if (response.ok || response.type === 'opaque') {
+          await cache.put(event.request, response.clone());
+          const keys = await cache.keys();
+          for (const key of keys.slice(0, Math.max(0, keys.length - 1200))) await cache.delete(key);
+        }
+        return response;
+      } catch {
+        return Response.error();
+      }
+    })(),
+  );
+});

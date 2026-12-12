@@ -94,7 +94,7 @@ function readScreen(session: GameSession | null): Screen {
   // Reopened app (no hash): go straight back into a round that is still running.
   if (!key && session && session.phase !== 'finished') return ['selecting', 'revealed'].includes(session.phase) ? 'draw' : 'guess';
   const candidate = aliases[key] ?? key;
-  const valid = ['home', 'modes', 'draw', 'guess', 'settings', 'stats', 'summary', 'gallery', 'custom'];
+  const valid = ['home', 'modes', 'draw', 'guess', 'settings', 'stats', 'summary', 'gallery', 'custom', 'crystals'];
   if (!valid.includes(candidate)) return 'home';
   if (['guess', 'summary'].includes(candidate) && !session?.character) return 'home';
   if (candidate === 'draw' && !session) return 'modes';
@@ -281,7 +281,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       navigate(settingsReturn);
       return;
     }
-    if (screen === 'stats' || screen === 'modes' || screen === 'summary' || screen === 'gallery' || screen === 'custom') {
+    if (screen === 'stats' || screen === 'modes' || screen === 'summary' || screen === 'gallery' || screen === 'custom' || screen === 'crystals') {
       navigate('home');
       return;
     }

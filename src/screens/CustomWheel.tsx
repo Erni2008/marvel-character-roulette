@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, Check, ImageOff, ImagePlus, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X } from 'lucide-react';
 import { AnimatePresence, motion as m, useMotionValue } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ClipboardEvent, CSSProperties, FormEvent, KeyboardEvent } from 'react';
@@ -7,7 +7,9 @@ import { Burst, MetallicButton, RouletteWheel } from '../components/Cinematic';
 import {
   buildNameIndex,
   cleanEntryText,
+  entryChampion,
   entryToCharacter,
+  entryWinnerImage,
   loadCustomWheel,
   matchCharacter,
   MAX_ENTRIES,
@@ -24,6 +26,9 @@ import { asset, identity, monogram } from '../domain/identity';
 import { sfx } from '../fx/sound';
 import { preloadHeroes } from '../graphics/heroBitmaps';
 import { wheelSpin } from '../hooks/useSelectionSequence';
+import { championLabel, ChampionThumb, SuggestionList, useChampionSearch } from '../components/ChampionSuggest';
+import { championIndex, MCOC_SOURCE } from '../domain/mcoc/champions';
+import type { Champion } from '../domain/mcoc/champions';
 
 const SPIN_MS = 8200;
 const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
@@ -39,6 +44,16 @@ export default function CustomWheel() {
   const { t, navigate, motion, settings, characters } = useGame();
   const [state, setState] = useState<CustomWheelState>(() => loadCustomWheel(storage, settings.language));
   const [draft, setDraft] = useState('');
+  // champion autocomplete for the add field
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [ambiguous, setAmbiguous] = useState(false);
+  const draftMatches = useChampionSearch(draft);
+  // per-entry image picker (replace / add an image by hand)
+  const [picking, setPicking] = useState<string | null>(null);
+  const [pickQuery, setPickQuery] = useState('');
+  const pickMatches = useChampionSearch(pickQuery, 100);
+  const lang = settings.language;
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
@@ -78,20 +93,63 @@ export default function CustomWheel() {
     setResult(null);
   };
 
-  const addTexts = (texts: string[]) => {
+  const addEntries = (add: CustomEntry[]) => {
     const room = MAX_ENTRIES - state.entries.length;
-    const add = texts.slice(0, Math.max(0, room)).map((text) => ({ id: newEntryId(), text }));
+    add = add.slice(0, Math.max(0, room));
     if (!add.length) return;
     resetWheelResult();
     patch({ entries: [...state.entries, ...add] });
+  };
+  /** Text → entry: a recognised champion gets their portrait and their proper name. */
+  const toEntry = (text: string): CustomEntry => {
+    const { champion } = championIndex().resolve(text);
+    return champion
+      ? { id: newEntryId(), text: cleanEntryText(championLabel(champion, lang, text)), champion: champion.id }
+      : { id: newEntryId(), text };
+  };
+  const addTexts = (texts: string[]) => addEntries(texts.map(toEntry));
+  const closeSuggest = () => {
+    setSuggestOpen(false);
+    setActive(-1);
+    setAmbiguous(false);
+  };
+  const pickChampion = (c: Champion) => {
+    addEntries([{ id: newEntryId(), text: cleanEntryText(championLabel(c, lang, draft)), champion: c.id }]);
+    setDraft('');
+    closeSuggest();
+    input.current?.focus();
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const text = cleanEntryText(draft);
     if (!text) return;
-    addTexts([text]);
+    if (suggestOpen && active >= 0 && draftMatches[active]) return pickChampion(draftMatches[active].champion);
+    const { champion, suggestions } = championIndex().resolve(text);
+    if (!champion && suggestions.length > 1 && !ambiguous && suggestions[0].score >= 60) {
+      // several champions fit: show them instead of guessing; Enter again adds the plain text
+      setAmbiguous(true);
+      setSuggestOpen(true);
+      return;
+    }
+    addEntries([champion ? toEntry(text) : { id: newEntryId(), text, champion: suggestions.length ? null : undefined }]);
     setDraft('');
+    closeSuggest();
     input.current?.focus();
+  };
+  const draftKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!draftMatches.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSuggestOpen(true);
+      const n = draftMatches.length;
+      setActive((a) => (e.key === 'ArrowDown' ? (a + 1) % n : a <= 0 ? n - 1 : a - 1));
+    } else if (e.key === 'Escape' && suggestOpen) {
+      e.stopPropagation();
+      closeSuggest();
+    } else if (e.key === 'Tab' && suggestOpen && draftMatches[Math.max(0, active)]) {
+      e.preventDefault();
+      pickChampion(draftMatches[Math.max(0, active)].champion);
+    }
   };
   // Pasting a list (several lines) adds every line as its own entry.
   const paste = (e: ClipboardEvent<HTMLInputElement>) => {
@@ -100,6 +158,18 @@ export default function CustomWheel() {
     e.preventDefault();
     addTexts(parseBulk(text));
     setDraft('');
+    closeSuggest();
+  };
+  /** Set / replace / remove the image of one entry by hand (null = plain text, no image). */
+  const setEntryChampion = (id: string, champion: string | null) => {
+    resetWheelResult();
+    patch({ entries: state.entries.map((e) => (e.id === id ? { ...e, champion } : e)) });
+    setPicking(null);
+    setPickQuery('');
+  };
+  const openPicker = (entry: CustomEntry) => {
+    setPicking(entry.id);
+    setPickQuery(entryChampion(entry) ? '' : entry.text);
   };
   /** Remember the list before a change so it can be undone, and show the undo toast. */
   const remember = (label: string, entries: CustomEntry[] = state.entries) => {
@@ -140,7 +210,13 @@ export default function CustomWheel() {
     const before = state.entries.find((e) => e.id === editing);
     if (!text && before) remember(t(`Removed ${quote(before.text)}`, `Удалено: ${quote(before.text)}`));
     resetWheelResult();
-    patch({ entries: text ? state.entries.map((e) => (e.id === editing ? { ...e, text } : e)) : state.entries.filter((e) => e.id !== editing) });
+    // a changed name is recognised again; an unchanged one keeps its (maybe hand-picked) image
+    const retext = (e: CustomEntry): CustomEntry => {
+      if (e.text === text) return e;
+      const next = toEntry(text);
+      return { id: e.id, text: next.text, ...(next.champion ? { champion: next.champion } : {}) };
+    };
+    patch({ entries: text ? state.entries.map((e) => (e.id === editing ? retext(e) : e)) : state.entries.filter((e) => e.id !== editing) });
     setEditing(null);
   };
   const editKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -282,7 +358,8 @@ export default function CustomWheel() {
     return () => window.removeEventListener('roulette:primary', primary);
   }, [spin]);
 
-  const resultHero = result ? matchCharacter(result.text, nameIndex) : undefined;
+  const resultArt = result ? entryWinnerImage(result, nameIndex) : undefined;
+  const resultHero = resultArt && !resultArt.mcoc ? matchCharacter(result!.text, nameIndex) : undefined;
   const resultSlot = result ? entryToCharacter(result, nameIndex) : null;
   const glow = resultSlot ? identity(resultSlot).glow : '#f3c56b';
 
@@ -298,7 +375,7 @@ export default function CustomWheel() {
             {t('STREAM WHEEL', 'СТРИМ-РУЛЕТКА')}
           </span>
           <h1 className="metallic-title">{state.title.trim() || t('CUSTOM WHEEL', 'СВОЯ РУЛЕТКА')}</h1>
-          <p>{t('Type anything — hero names show their portrait', 'Впишите что угодно — имена героев покажут портрет')}</p>
+          <p>{t('Type anything — MCoC champion names show their portrait', 'Впишите что угодно — имена чемпионов MCoC покажут портрет')}</p>
         </div>
       </header>
 
@@ -320,18 +397,52 @@ export default function CustomWheel() {
               ref={input}
               value={draft}
               maxLength={MAX_ENTRY_LENGTH}
-              placeholder={full ? t('The wheel is full', 'Рулетка заполнена') : t('Add an entry or paste a list…', 'Добавьте пункт или вставьте список…')}
-              onChange={(e) => setDraft(e.target.value)}
+              placeholder={full ? t('The wheel is full', 'Рулетка заполнена') : t('Add an entry, a champion or paste a list…', 'Пункт, чемпион или список…')}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setSuggestOpen(true);
+                setActive(-1);
+                setAmbiguous(false);
+              }}
+              onKeyDown={draftKey}
+              onBlur={() => window.setTimeout(closeSuggest, 120)}
+              onFocus={() => setSuggestOpen(true)}
               onPaste={paste}
               disabled={spinning || full}
               aria-label={t('New entry', 'Новый пункт')}
+              role="combobox"
+              aria-expanded={suggestOpen && draftMatches.length > 0}
+              aria-controls="cw-champ-suggest"
+              aria-autocomplete="list"
+              autoComplete="off"
             />
+            {suggestOpen && draft.trim().length >= 2 && (
+              <SuggestionList
+                id="cw-champ-suggest"
+                matches={draftMatches}
+                active={active}
+                language={lang}
+                onPick={pickChampion}
+                onHover={setActive}
+                note={
+                  ambiguous
+                    ? t('Several champions match — pick one, or press Enter to add as plain text', 'Подходят несколько чемпионов — выберите, или Enter, чтобы добавить как текст')
+                    : undefined
+                }
+              />
+            )}
             <button type="submit" className="cw-add-btn" disabled={spinning || full || !draft.trim()} aria-label={t('Add', 'Добавить')}>
               <Plus size={20} />
             </button>
           </form>
 
           <p className="cw-hint">{t('Paste a list: one entry per line', 'Можно вставить список целиком: каждая строка — отдельный пункт')}</p>
+          <p className="cw-credit">
+            {t('MCoC champions & portraits:', 'Чемпионы MCoC и портреты:')}{' '}
+            <a href={MCOC_SOURCE.url} target="_blank" rel="noreferrer noopener">
+              {MCOC_SOURCE.name}
+            </a>
+          </p>
 
           <div className="cw-meta">
             <span className="cw-count">
@@ -356,6 +467,7 @@ export default function CustomWheel() {
               {state.entries.map((entry, i) => {
                 const slot = slots[i],
                   ident = identity(slot),
+                  champ = entryChampion(entry),
                   hero = !!slot?.imagePath,
                   win = result?.id === entry.id,
                   same = state.entries.filter((e) => e.text.trim().toLowerCase() === entry.text.trim().toLowerCase()).length,
@@ -364,7 +476,7 @@ export default function CustomWheel() {
                   <m.li
                     key={entry.id}
                     layout={motion ? 'position' : false}
-                    className={`cw-item ${hero ? 'is-hero' : ''} ${win ? 'is-winner' : ''}`}
+                    className={`cw-item ${hero ? 'is-hero' : ''} ${champ ? 'is-mcoc' : ''} ${win ? 'is-winner' : ''} ${picking === entry.id ? 'is-picking' : ''}`}
                     style={{ '--c': ident.glow, '--ca': ident.a } as CSSProperties}
                     initial={motion ? { opacity: 0, x: -24 } : false}
                     animate={{ opacity: 1, x: 0 }}
@@ -373,7 +485,7 @@ export default function CustomWheel() {
                   >
                     <span className="cw-num">{i + 1}</span>
                     <span className="cw-thumb" aria-hidden="true">
-                      {hero ? <img loading="lazy" decoding="async" src={asset(slot.imagePath)} alt="" draggable={false} style={faceCropStyle(slot.imagePath, 1, 0.62)} /> : <i>{monogram(entry.text) || '•'}</i>}
+                      {champ ? <ChampionThumb champion={champ} className="cw-thumb-mcoc" /> : hero ? <img loading="lazy" decoding="async" src={asset(slot.imagePath)} alt="" draggable={false} style={faceCropStyle(slot.imagePath, 1, 0.62)} /> : <i>{monogram(entry.text) || '•'}</i>}
                     </span>
                     {editing === entry.id ? (
                       <input
@@ -390,7 +502,7 @@ export default function CustomWheel() {
                       <button className="cw-text" onClick={() => startEdit(entry)} disabled={spinning} title={t('Edit', 'Изменить')}>
                         <span>{entry.text}</span>
                         {hero && (
-                          <em title={t('Hero recognised — portrait added', 'Герой узнан — портрет добавлен')} aria-label={t('hero', 'герой')}>
+                          <em title={champ ? `${champ.name}${champ.nameRu ? ' · ' + champ.nameRu : ''}` : t('Hero recognised — portrait added', 'Герой узнан — портрет добавлен')} aria-label={t('hero', 'герой')}>
                             <Sparkles size={11} />
                           </em>
                         )}
@@ -408,9 +520,51 @@ export default function CustomWheel() {
                         <Pencil size={14} />
                       </button>
                     )}
+                    {editing !== entry.id && (
+                      <button
+                        className="cw-icon cw-img"
+                        onClick={() => (picking === entry.id ? setPicking(null) : openPicker(entry))}
+                        disabled={spinning}
+                        aria-label={hero ? t('Replace image', 'Заменить картинку') : t('Choose champion image', 'Выбрать картинку чемпиона')}
+                        title={hero ? t('Replace image', 'Заменить картинку') : t('Choose champion image', 'Выбрать картинку чемпиона')}
+                      >
+                        <ImagePlus size={14} />
+                      </button>
+                    )}
+                    {editing !== entry.id && hero && (
+                      <button
+                        className="cw-icon cw-img"
+                        onClick={() => setEntryChampion(entry.id, null)}
+                        disabled={spinning}
+                        aria-label={t('Remove image', 'Убрать картинку')}
+                        title={t('Remove image', 'Убрать картинку')}
+                      >
+                        <ImageOff size={14} />
+                      </button>
+                    )}
                     <button className="cw-icon cw-del" onClick={() => remove(entry.id)} disabled={spinning} aria-label={t('Remove', 'Удалить')}>
                       <X size={16} />
                     </button>
+                    {picking === entry.id && (
+                      <div className="cw-picker">
+                        <input
+                          autoFocus
+                          value={pickQuery}
+                          placeholder={t('Find a champion…', 'Найти чемпиона…')}
+                          onChange={(e) => setPickQuery(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              e.stopPropagation();
+                              setPicking(null);
+                            }
+                            if (e.key === 'Enter' && pickMatches[0]) setEntryChampion(entry.id, pickMatches[0].champion.id);
+                          }}
+                          aria-label={t('Find a champion', 'Найти чемпиона')}
+                        />
+                        <SuggestionList matches={pickMatches} active={0} language={lang} onPick={(c) => setEntryChampion(entry.id, c.id)} />
+                        {pickQuery.trim().length >= 2 && !pickMatches.length && <p className="mcoc-suggest-note">{t('No champion found', 'Чемпион не найден')}</p>}
+                      </div>
+                    )}
                   </m.li>
                 );
               })}
@@ -488,7 +642,7 @@ export default function CustomWheel() {
             onClick={() => setResult(null)}
           >
             <m.div
-              className={`cw-result ${resultHero ? 'has-hero' : ''}`}
+              className={`cw-result ${resultArt ? 'has-hero' : ''} ${resultArt?.mcoc ? 'has-mcoc' : ''}`}
               role="dialog"
               aria-live="assertive"
               aria-label={t('Result', 'Результат')}
@@ -519,7 +673,23 @@ export default function CustomWheel() {
                 transition={motion ? { type: 'spring', stiffness: 170, damping: 14, delay: 0.05 } : { duration: 0 }}
               >
                 <i className="cw-medal-ring" aria-hidden="true" />
-                {resultHero ? (
+                {resultArt?.mcoc ? (
+                  <div className="cw-result-portrait cw-result-mcoc">
+                    <img
+                      decoding="async"
+                      src={asset(resultArt.src)}
+                      alt={result.text}
+                      draggable={false}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (resultArt.fallback && !img.dataset.fallback) {
+                          img.dataset.fallback = '1';
+                          img.src = asset(resultArt.fallback);
+                        }
+                      }}
+                    />
+                  </div>
+                ) : resultHero ? (
                   <div className="cw-result-portrait">
                     <img decoding="async" src={asset(resultHero.imagePath)} alt="" draggable={false} style={faceCropStyle(resultHero.imagePath, 1, 0.42)} />
                   </div>
