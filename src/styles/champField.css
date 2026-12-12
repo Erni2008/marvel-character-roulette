@@ -1,0 +1,61 @@
+/* Shared champion input: custom wheel "add" field and crystal search. */
+.champ-field {
+  --acc: var(--cry, #ff2e55);
+  position: relative; display: flex !important; align-items: center; gap: 12px;
+  min-height: 66px; height: auto !important; padding: 8px 8px 8px 10px !important; border-radius: 18px !important;
+  background:
+    linear-gradient(180deg, rgba(14, 12, 22, 0.94), rgba(6, 6, 12, 0.96)) padding-box,
+    linear-gradient(120deg, color-mix(in srgb, var(--acc) 55%, transparent), rgba(255, 255, 255, 0.08) 40%, color-mix(in srgb, var(--acc) 35%, transparent)) border-box !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.champ-field:focus-within {
+  background:
+    linear-gradient(180deg, rgba(18, 14, 28, 0.96), rgba(8, 7, 14, 0.98)) padding-box,
+    linear-gradient(120deg, var(--acc), color-mix(in srgb, var(--acc) 30%, white), var(--acc)) border-box !important;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 18%, transparent), 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 34px color-mix(in srgb, var(--acc) 28%, transparent) !important;
+}
+.champ-field-lead {
+  flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; overflow: hidden;
+  color: color-mix(in srgb, var(--acc) 70%, white); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acc) 28%, #1b2133), #070910 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 40%, transparent);
+}
+.champ-field-lead svg { color: inherit !important; }
+.champ-field-lead .mcoc-thumb { width: 100%; height: 100%; object-fit: contain; animation: champ-pop 0.22s ease-out; }
+@keyframes champ-pop { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.champ-field .champ-field-input {
+  flex: 1; min-width: 0; height: 50px !important; padding: 0 !important; border: 0 !important; outline: none; box-shadow: none !important;
+  background: none !important; color: #fff !important; font-size: clamp(18px, 1.7vw, 21px) !important; font-weight: 700 !important; letter-spacing: 0.01em;
+}
+.champ-field .champ-field-input::placeholder { color: rgba(240, 236, 245, 0.38); font-weight: 600; }
+.champ-field-kbd {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; white-space: nowrap;
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-bottom-width: 3px;
+}
+.champ-field-kbd b { color: color-mix(in srgb, var(--acc) 60%, white); }
+.champ-field-clear { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.06) !important; border: 0; color: rgba(255, 255, 255, 0.6) !important; cursor: pointer; }
+.champ-field-clear:hover { color: #fff !important; background: rgba(255, 255, 255, 0.14) !important; }
+.champ-field .champ-field-btn {
+  flex: none; width: auto !important; height: 50px !important; padding: 0 20px; gap: 8px; display: inline-flex !important; align-items: center;
+  border-radius: 13px !important; font: 900 15px var(--display, inherit); font-style: italic; letter-spacing: 0.06em; text-transform: uppercase;
+}
+/* bigger suggestions */
+.champ-field .mcoc-suggest { top: calc(100% + 8px); left: 0; right: 0; border-radius: 16px; z-index: 30; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); }
+.champ-field .mcoc-suggest ul { padding: 6px; max-height: 420px; }
+.champ-field .mcoc-suggest li { padding: 8px 10px; gap: 14px; border-radius: 12px; }
+.champ-field .mcoc-suggest li:first-child:not(.is-active) { background: rgba(255, 255, 255, 0.05); }
+.champ-field .mcoc-suggest .mcoc-thumb { width: 54px; height: 54px; }
+.champ-field .mcoc-suggest-name b { font-size: 16px; }
+.champ-field .mcoc-suggest-name small { font-size: 12.5px; }
+@media (max-width: 560px) {
+  .champ-field { min-height: 58px; gap: 8px; }
+  .champ-field-lead { width: 42px; height: 42px; }
+  .champ-field-kbd { display: none; }
+  .champ-field .champ-field-btn span { display: none; }
+  .champ-field .champ-field-btn { padding: 0 14px; }
+}
+/* the wheel's editor column is narrow: icon-only button, no key hint */
+.cw-add.champ-field .champ-field-kbd, .cw-add.champ-field .champ-field-btn span { display: none; }
+.cw-add.champ-field .champ-field-btn { width: 50px !important; padding: 0; justify-content: center; }

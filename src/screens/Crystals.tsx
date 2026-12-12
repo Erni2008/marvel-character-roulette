@@ -11,6 +11,7 @@ import type { CrystalLog, Pull } from '../domain/crystals';
 import { championById, champions } from '../domain/mcoc/champions';
 import type { Champion } from '../domain/mcoc/champions';
 import '../styles/crystals.css';
+import '../styles/champField.css';
 
 const crystalImg = (id: string) => (id === 'titan-7' ? 'crystals/titan.webp' : 'crystals/basic.webp');
 const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
@@ -156,6 +157,7 @@ export default function Crystals() {
   const history = useMemo(() => [...pulls].reverse().slice(0, 40), [pulls]);
   const clsTotal = stats.byClass.reduce((a, b) => a + b.count, 0) || 1;
   const searching = debounced.trim().length > 0;
+  const preview = useMemo(() => (query.trim().length >= 2 ? searchChampions(query.trim())[0]?.champion : undefined), [query]);
 
   return (
     <section className="utility-screen crystals-screen" style={{ '--cry': accent } as CSSProperties}>
@@ -255,10 +257,13 @@ export default function Crystals() {
 
       {/* toolbar */}
       <div className="cr-toolbar">
-        <label className="cr-search">
-          <Search size={17} />
+        <label className="cr-search champ-field">
+          <span className="champ-field-lead" aria-hidden="true">
+            {query.trim().length >= 2 && preview ? <ChampionThumb champion={preview} /> : <Search size={22} />}
+          </span>
           <input
             ref={search}
+            className="champ-field-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -278,9 +283,14 @@ export default function Crystals() {
             aria-label={t('Find a champion', 'Найти чемпиона')}
             autoComplete="off"
           />
+          {query.trim() && crystal && preview && (
+            <kbd className="champ-field-kbd">
+              Enter ↵ <b>+1</b>
+            </kbd>
+          )}
           {query && (
-            <button onClick={() => setQuery('')} aria-label={t('Clear', 'Очистить')}>
-              <X size={15} />
+            <button type="button" className="champ-field-clear" onClick={() => setQuery('')} aria-label={t('Clear', 'Очистить')}>
+              <X size={16} />
             </button>
           )}
         </label>

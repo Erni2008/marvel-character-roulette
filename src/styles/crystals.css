@@ -199,3 +199,4 @@
 .cr-hero-pair > span { width: 70px; height: 80px; }
 @media (max-width: 520px) { .cr-hero-art .cr-crystal-img.is-big { width: 78px; height: 88px; } .cr-hero-pair > span { width: 46px; height: 54px; } }
 @media (prefers-reduced-motion: reduce) { .cr-crystal-img { animation: none !important; } }
+.cr-search.champ-field { flex: 1 1 100%; }

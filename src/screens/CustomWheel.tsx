@@ -1,4 +1,5 @@
-import { ArrowLeft, Check, ImageOff, ImagePlus, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, Check, ImageOff, ImagePlus, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X, Search } from 'lucide-react';
+import '../styles/champField.css';
 import { AnimatePresence, motion as m, useMotionValue } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ClipboardEvent, CSSProperties, FormEvent, KeyboardEvent } from 'react';
@@ -389,9 +390,17 @@ export default function CustomWheel() {
             />
           </label>
 
-          <form className="cw-add" onSubmit={submit}>
+          <form className="cw-add champ-field" onSubmit={submit}>
+            <span className="champ-field-lead" aria-hidden="true">
+              {draft.trim().length >= 2 && draftMatches[Math.max(0, active)] ? (
+                <ChampionThumb champion={draftMatches[Math.max(0, active)].champion} />
+              ) : (
+                <Search size={22} />
+              )}
+            </span>
             <input
               ref={input}
+              className="champ-field-input"
               value={draft}
               maxLength={MAX_ENTRY_LENGTH}
               placeholder={full ? t('The wheel is full', 'Рулетка заполнена') : t('Add an entry, a champion or paste a list…', 'Пункт, чемпион или список…')}
@@ -428,8 +437,10 @@ export default function CustomWheel() {
                 }
               />
             )}
-            <button type="submit" className="cw-add-btn" disabled={spinning || full || !draft.trim()} aria-label={t('Add', 'Добавить')}>
+            {draft.trim() && <kbd className="champ-field-kbd">Enter ↵</kbd>}
+            <button type="submit" className="cw-add-btn champ-field-btn" disabled={spinning || full || !draft.trim()} aria-label={t('Add', 'Добавить')}>
               <Plus size={20} />
+              <span>{t('Add', 'Добавить')}</span>
             </button>
           </form>
 
