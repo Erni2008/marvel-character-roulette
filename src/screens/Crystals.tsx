@@ -34,6 +34,34 @@ function download(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Faceted 7★ crystal, coloured by --c. */
+function CrystalArt({ className = '' }: { className?: string }) {
+  const id = useMemo(() => `cg${Math.random().toString(36).slice(2, 8)}`, []);
+  return (
+    <svg className={`cr-crystal ${className}`} viewBox="0 0 100 120" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}a`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--c) 35%, white)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--c)' }} />
+        </linearGradient>
+        <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--c)' }} />
+          <stop offset="1" style={{ stopColor: 'color-mix(in srgb, var(--c) 35%, black)' }} />
+        </linearGradient>
+      </defs>
+      <polygon points="50,4 88,32 50,44" fill={`url(#${id}a)`} />
+      <polygon points="50,4 12,32 50,44" style={{ fill: 'color-mix(in srgb, var(--c) 55%, white)' }} />
+      <polygon points="12,32 50,44 50,116 12,84" fill={`url(#${id}b)`} />
+      <polygon points="88,32 50,44 50,116 88,84" style={{ fill: 'color-mix(in srgb, var(--c) 55%, black)' }} />
+      <polygon points="50,44 50,116 30,96 30,52" style={{ fill: 'rgba(255,255,255,0.12)' }} />
+      <polyline points="12,32 50,44 88,32" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="1.2" />
+      <line x1="50" y1="44" x2="50" y2="116" stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
+      <polygon points="50,4 88,32 88,84 50,116 12,84 12,32" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.6" strokeLinejoin="round" />
+      <path className="cr-crystal-shine" d="M22 40 L30 36 L30 78 L22 74 Z" fill="rgba(255,255,255,0.55)" />
+    </svg>
+  );
+}
+
 /** "Кристаллы": 7★ Basic / 7★ Titan opening tracker. Tap + / − on a champion; % is the share among dropped champions. */
 export default function Crystals() {
   const { t, navigate, settings, motion } = useGame();
@@ -145,8 +173,12 @@ export default function Crystals() {
   };
 
   const top = stats.champions[0];
-  const topChamp = top ? championById.get(top.champion) : undefined;
   const maxCount = top?.count ?? 1;
+  const podium = stats.champions.slice(0, 3).flatMap((s) => {
+    const c = championById.get(s.champion);
+    return c ? [{ c, count: s.count, rate: s.rate }] : [];
+  });
+  const rankOf = new Map(stats.champions.map((s, i) => [s.champion, i + 1]));
   const history = useMemo(() => [...pulls].reverse().slice(0, 40), [pulls]);
   const clsTotal = stats.byClass.reduce((a, b) => a + b.count, 0) || 1;
   const searching = debounced.trim().length > 0;
@@ -178,7 +210,7 @@ export default function Crystals() {
             onClick={() => setView(c.id as View)}
           >
             <span className="cr-gem" aria-hidden="true">
-              <Gem size={26} />
+              <CrystalArt />
             </span>
             <span className="cr-tab-text">
               <b>{lang === 'ru' ? c.nameRu : c.name}</b>
@@ -196,36 +228,55 @@ export default function Crystals() {
         </button>
       </div>
 
-      {/* key numbers */}
-      <div className="cr-kpis">
-        <div className="cr-kpi">
-          <span>{t('Opened', 'Открыто')}</span>
-          <b>{stats.total}</b>
-        </div>
-        <div className="cr-kpi">
-          <span>{t('Different champions', 'Разных чемпионов')}</span>
-          <b>{stats.unique}</b>
-        </div>
-        <div className="cr-kpi">
-          <span>{t('Repeats', 'Повторы')}</span>
-          <b>{stats.duplicates}</b>
-        </div>
-        <div className="cr-kpi cr-kpi-hero">
-          <span>{t('Drops most', 'Чаще всех')}</span>
-          {topChamp && top ? (
-            <div className="cr-kpi-champ">
-              <ChampionThumb champion={topChamp} />
-              <span>
-                <b>{championLabel(topChamp, lang)}</b>
-                <small>
-                  ×{top.count} · {pct(top.rate)}
-                </small>
-              </span>
-            </div>
+      {/* hero: crystal + key numbers */}
+      <div className="cr-hero" style={{ '--c': accent } as CSSProperties}>
+        <div className="cr-hero-art" aria-hidden="true">
+          <span className="cr-hero-halo" />
+          {view === 'all' ? (
+            <span className="cr-hero-pair">
+              {PRESET_CRYSTALS.map((k) => (
+                <span key={k.id} style={{ '--c': k.color } as CSSProperties}>
+                  <CrystalArt />
+                </span>
+              ))}
+            </span>
           ) : (
-            <b>—</b>
+            <CrystalArt className="is-big" />
           )}
+          <span className="cr-hero-stars">★★★★★★★</span>
         </div>
+        <div className="cr-hero-main">
+          <small>{crystal ? cname(crystal.id) : t('Both crystals', 'Оба кристалла')}</small>
+          <div className="cr-hero-total">
+            <b>{stats.total}</b>
+            <span>{t('opened', 'открыто')}</span>
+          </div>
+          <div className="cr-hero-chips">
+            <span>
+              <b>{stats.unique}</b> {t('different', 'разных')}
+            </span>
+            <span>
+              <b>{stats.duplicates}</b> {t('repeats', 'повторов')}
+            </span>
+            <span>
+              <b>{stats.unique ? pct(stats.unique / Math.max(1, stats.total)) : '—'}</b> {t('new rate', 'новых')}
+            </span>
+          </div>
+        </div>
+        {podium.length > 0 && (
+          <ol className="cr-podium" aria-label={t('Top drops', 'Чаще всех')}>
+            {podium.map(({ c, count, rate }, i) => (
+              <li key={c.id} className={`r${i + 1}`} style={{ '--k': CLASS_COLOR[c.class ?? 'unknown'] } as CSSProperties}>
+                <span className="cr-pod-medal">{i + 1}</span>
+                <ChampionThumb champion={c} />
+                <b title={championLabel(c, lang)}>{championLabel(c, lang)}</b>
+                <small>
+                  ×{count} · {pct(rate)}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
       {/* toolbar */}
@@ -237,9 +288,15 @@ export default function Crystals() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && crystal && tiles[0]) {
-                plus(tiles[0]);
-                setQuery('');
+              if (e.key === 'Enter' && crystal) {
+                // first champion for what is typed right now (not the debounced list), then close the results
+                const q = query.trim();
+                const first = q.length >= 2 ? searchChampions(q)[0]?.champion : tiles[0];
+                if (first) {
+                  plus(first);
+                  setQuery('');
+                  setDebounced('');
+                }
               }
               if (e.key === 'Escape') setQuery('');
             }}
@@ -310,6 +367,7 @@ export default function Crystals() {
             return (
               <li key={c.id} className={`cr-tile ${count ? '' : 'is-zero'}`} style={{ '--c': CLASS_COLOR[cls] } as CSSProperties}>
                 <div className="cr-portrait">
+                  {count > 0 && !searching && rankOf.get(c.id)! <= 3 && <span className={`cr-rank r${rankOf.get(c.id)}`}>{rankOf.get(c.id)}</span>}
                   <ChampionThumb champion={c} />
                   <AnimatePresence>
                     {hit && motion && (

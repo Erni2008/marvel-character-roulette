@@ -26,7 +26,7 @@ import { asset, identity, monogram } from '../domain/identity';
 import { sfx } from '../fx/sound';
 import { preloadHeroes } from '../graphics/heroBitmaps';
 import { wheelSpin } from '../hooks/useSelectionSequence';
-import { championLabel, ChampionThumb, SuggestionList, useChampionSearch } from '../components/ChampionSuggest';
+import { championLabel, ChampionThumb, searchChampions, SuggestionList, useChampionSearch } from '../components/ChampionSuggest';
 import { championIndex, MCOC_SOURCE } from '../domain/mcoc/champions';
 import type { Champion } from '../domain/mcoc/champions';
 
@@ -124,13 +124,10 @@ export default function CustomWheel() {
     const text = cleanEntryText(draft);
     if (!text) return;
     if (suggestOpen && active >= 0 && draftMatches[active]) return pickChampion(draftMatches[active].champion);
+    // Enter takes the first champion in the list (searched now, not the debounced list) and closes it.
+    const first = text.length >= 2 ? searchChampions(text)[0] : undefined;
+    if (first) return pickChampion(first.champion);
     const { champion, suggestions } = championIndex().resolve(text);
-    if (!champion && suggestions.length > 1 && !ambiguous && suggestions[0].score >= 60) {
-      // several champions fit: show them instead of guessing; Enter again adds the plain text
-      setAmbiguous(true);
-      setSuggestOpen(true);
-      return;
-    }
     addEntries([champion ? toEntry(text) : { id: newEntryId(), text, champion: suggestions.length ? null : undefined }]);
     setDraft('');
     closeSuggest();
