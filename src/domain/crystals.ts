@@ -41,8 +41,8 @@ export const MAX_PULLS = 20000;
 
 /** Only 7★ crystals are tracked: every pull is a 7★ champion. */
 export const PRESET_CRYSTALS: CrystalType[] = [
-  { id: 'basic-7', name: '7★ Basic', nameRu: '7★ Базовый', color: '#4fb6ff' },
-  { id: 'titan-7', name: '7★ Titan', nameRu: '7★ Титан', color: '#c07bff' },
+  { id: 'basic-7', name: '7★ Basic', nameRu: '7★ Базовый', color: '#a46bff' },
+  { id: 'titan-7', name: '7★ Titan', nameRu: '7★ Титан', color: '#2fd6a0' },
 ];
 export const CRYSTAL_IDS = new Set(PRESET_CRYSTALS.map((c) => c.id));
 

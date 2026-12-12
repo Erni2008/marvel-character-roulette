@@ -3,6 +3,7 @@ import { AnimatePresence, motion as m } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, CSSProperties } from 'react';
 import { useGame } from '../app/Store';
+import { asset } from '../domain/identity';
 import { MetallicButton } from '../components/Cinematic';
 import { championLabel, ChampionThumb, searchChampions } from '../components/ChampionSuggest';
 import { filterPulls, loadLog, newPullId, parseLog, PRESET_CRYSTALS, saveLog, summarize, toCsv } from '../domain/crystals';
@@ -11,6 +12,7 @@ import { championById, champions } from '../domain/mcoc/champions';
 import type { Champion } from '../domain/mcoc/champions';
 import '../styles/crystals.css';
 
+const crystalImg = (id: string) => (id === 'titan-7' ? 'crystals/titan.webp' : 'crystals/basic.webp');
 const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
 const CLASS_COLOR: Record<string, string> = {
   cosmic: '#3fd6ff', tech: '#4d8dff', mutant: '#ffd23f', skill: '#ff4d4d', science: '#5dff7a', mystic: '#c46bff', unknown: '#8a93a6',
@@ -32,34 +34,6 @@ function download(name: string, text: string, type: string) {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Faceted 7★ crystal, coloured by --c. */
-function CrystalArt({ className = '' }: { className?: string }) {
-  const id = useMemo(() => `cg${Math.random().toString(36).slice(2, 8)}`, []);
-  return (
-    <svg className={`cr-crystal ${className}`} viewBox="0 0 100 120" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}a`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--c) 35%, white)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--c)' }} />
-        </linearGradient>
-        <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--c)' }} />
-          <stop offset="1" style={{ stopColor: 'color-mix(in srgb, var(--c) 35%, black)' }} />
-        </linearGradient>
-      </defs>
-      <polygon points="50,4 88,32 50,44" fill={`url(#${id}a)`} />
-      <polygon points="50,4 12,32 50,44" style={{ fill: 'color-mix(in srgb, var(--c) 55%, white)' }} />
-      <polygon points="12,32 50,44 50,116 12,84" fill={`url(#${id}b)`} />
-      <polygon points="88,32 50,44 50,116 88,84" style={{ fill: 'color-mix(in srgb, var(--c) 55%, black)' }} />
-      <polygon points="50,44 50,116 30,96 30,52" style={{ fill: 'rgba(255,255,255,0.12)' }} />
-      <polyline points="12,32 50,44 88,32" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="1.2" />
-      <line x1="50" y1="44" x2="50" y2="116" stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
-      <polygon points="50,4 88,32 88,84 50,116 12,84 12,32" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.6" strokeLinejoin="round" />
-      <path className="cr-crystal-shine" d="M22 40 L30 36 L30 78 L22 74 Z" fill="rgba(255,255,255,0.55)" />
-    </svg>
-  );
 }
 
 /** "Кристаллы": 7★ Basic / 7★ Titan opening tracker. Tap + / − on a champion; % is the share among dropped champions. */
@@ -210,7 +184,7 @@ export default function Crystals() {
             onClick={() => setView(c.id as View)}
           >
             <span className="cr-gem" aria-hidden="true">
-              <CrystalArt />
+              <img src={asset(crystalImg(c.id))} alt="" />
             </span>
             <span className="cr-tab-text">
               <b>{lang === 'ru' ? c.nameRu : c.name}</b>
@@ -236,12 +210,12 @@ export default function Crystals() {
             <span className="cr-hero-pair">
               {PRESET_CRYSTALS.map((k) => (
                 <span key={k.id} style={{ '--c': k.color } as CSSProperties}>
-                  <CrystalArt />
+                  <img className="cr-crystal-img" src={asset(crystalImg(k.id))} alt="" />
                 </span>
               ))}
             </span>
           ) : (
-            <CrystalArt className="is-big" />
+            <img className="cr-crystal-img is-big" src={asset(crystalImg(crystal!.id))} alt="" />
           )}
           <span className="cr-hero-stars">★★★★★★★</span>
         </div>
