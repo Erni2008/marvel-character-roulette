@@ -15,11 +15,25 @@ function audio() {
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
+/** Shared audio graph for richer sound design modules (cinematic.ts). */
+export function audioBus(): { c: AudioContext; out: GainNode } | null {
+  const c = audio();
+  return c && out && level > 0 ? { c, out } : null;
+}
 export function setVolume(v: number) {
   level = Math.max(0, Math.min(1, v));
   if (out) out.gain.value = level;
 }
 export function unlockAudio() {
+  // Creating the AudioContext and decoding the samples costs ~100+ ms on a Mac: do it while the app
+  // is idle after start-up, so the first tap only has to resume an existing context.
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  const warm = () => {
+    audio();
+    load();
+  };
+  // after the home screen has settled (its entrance animations take ~1.5 s)
+  setTimeout(() => (idle ? idle(warm, { timeout: 2000 }) : warm()), 2200);
   const once = () => {
     audio();
     load();
@@ -287,6 +301,32 @@ export const sfx = {
     tone(164, 1.2, 'triangle', 0.12, 0.02, 82);
     [392, 494, 587, 784].forEach((f, i) => tone(f, 1.6, 'sine', 0.05, 0.05 + i * 0.03));
     play('fan', 0.9);
+  },
+  /** Trailer-style hit for the hero reveal: a riser that lands on a sub boom + shimmer at `land` s. */
+  cinematic: (land = 0.6) => {
+    noise(Math.max(0.2, land), 0.16, 200, 6000);
+    tone(220, Math.max(0.2, land), 'sawtooth', 0.025, 0, 880);
+    tone(58, 1.8, 'sine', 0.6, land, 28);
+    tone(116, 0.9, 'triangle', 0.16, land, 58);
+    noise(0.5, 0.3, 2500, 90, land);
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.8, 'sine', 0.04, land + 0.05 + i * 0.04));
+    play('fan', 0.7);
+  },
+  /** Crystal reveal: rumble + cracks while it charges, glass shatter at `burst` s, sub boom at `land` s. */
+  crystalOpen: (burst = 1.25, land = 1.8) => {
+    noise(burst, 0.14, 70, 500);
+    tone(42, burst + 0.1, 'sine', 0.28, 0, 95);
+    tone(180, burst, 'triangle', 0.03, 0.2, 720);
+    for (let i = 0; i < 6; i++) noise(0.05, 0.22 + i * 0.03, 3500, 5200, 0.35 + i * (burst - 0.45) / 6);
+    noise(0.8, 0.5, 9000, 1200, burst);
+    noise(0.35, 0.35, 1800, 300, burst);
+    tone(65, 1.2, 'sine', 0.45, burst, 32);
+    [1568, 2093, 2637, 3136, 4186].forEach((f, i) => tone(f, 1.1, 'sine', 0.035, burst + 0.02 + i * 0.025));
+    play('fan', 0.6, 1, land - 0.15);
+    tone(55, 1.8, 'sine', 0.55, land, 27);
+    tone(110, 0.9, 'triangle', 0.14, land, 55);
+    noise(0.45, 0.25, 2200, 90, land);
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.8, 'sine', 0.035, land + 0.05 + i * 0.04));
   },
   correct: () => {
     play('correct', 1);

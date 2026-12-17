@@ -5,11 +5,11 @@ import { motion as m } from 'motion/react';
 import type { MotionValue } from 'motion/react';
 import { characterName } from '../domain/game';
 import type { Character } from '../domain/game';
-import { placeOnFace, isMcocImage } from '../domain/faceFocus';
 import { asset, identity, monogram } from '../domain/identity';
 import { useGame } from '../app/Store';
 import { sfx } from '../fx/sound';
 import { drawSliceTop, heroBitmapNow, preloadHeroes } from '../graphics/heroBitmaps';
+import { medalBitmap, paintSlice } from '../graphics/wheelFace';
 
 export type Tone = 'red' | 'blue' | 'green' | 'silver' | 'gold';
 const hues: Record<Tone, string> = {
@@ -131,7 +131,7 @@ export function CharacterCard({
       <div className="rc-window">
         <div className="rc-tint" />
         {art ? (
-          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding={lazy ? "async" : "sync"} loading={lazy ? "lazy" : "eager"} onError={() => setBroken(true)} draggable={false} style={artStyle(character.imagePath)} />
+          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding="async" loading={lazy ? "lazy" : "eager"} onError={() => setBroken(true)} draggable={false} style={artStyle(character.imagePath)} />
         ) : (
           <div className="cc-mono neutral-silhouette" aria-hidden="true">
             <span className="cc-mono-fill">{monogram(character.name)}</span>
@@ -213,6 +213,10 @@ export function RouletteWheel({
     R_IN = custom ? 92 : 158,
     dense = custom ? n > 40 : n > 24, // whole roster: every slot is a portrait sliver, names live in the hub readout
     R_SPLIT = dense ? R_IN + 18 : 318; // portrait window outside, name plate inside
+  // portrait medallion: as big as the slice allows near the rim
+  const medC0 = R_IN + (R_OUT - R_IN) * 0.7,
+    medR = Math.max(26, Math.min((R_OUT - R_IN) * 0.24, medC0 * Math.sin(((step / 2) * Math.PI) / 180) - 10)),
+    medC = Math.min(R_OUT - medR - 18, medC0);
   const wedge = arc(R_IN, R_OUT, -step / 2, step / 2),
     portraitWindow = arc(R_SPLIT, R_OUT - 6, -step / 2, step / 2),
     chord = 2 * R_OUT * Math.sin(((step / 2) * Math.PI) / 180);
@@ -310,6 +314,39 @@ export function RouletteWheel({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dense, segments]);
+  // custom wheel: the face is a pre-rendered bitmap (material detail), slice by slice as portraits decode
+  const face = useRef<HTMLCanvasElement>(null);
+  const painted = custom && !dense;
+  useEffect(() => {
+    if (!painted) return;
+    const canvas = face.current;
+    if (!canvas) return;
+    let alive = true;
+    const css = canvas.parentElement?.clientWidth || 700,
+      S = Math.round(Math.min(2048, Math.max(700, css * Math.min(2, window.devicePixelRatio || 1))));
+    canvas.width = canvas.height = S;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const geom = { n, rIn: R_IN, rOut: R_OUT, medC, medR };
+    const slices = segments.map(({ c }) => ({
+      name: c ? characterName(c, settings.language) : '',
+      imagePath: c?.imagePath ?? '',
+      src: c?.imagePath ? asset(c.imagePath) : '',
+    }));
+    const flipAt = (i: number) => (((((i + 0.5) * step + restRotation) % 360) + 360) % 360) > 180;
+    slices.forEach((sl, i) => paintSlice(ctx, S, geom, i, sl, null, flipAt(i)));
+    slices.forEach((sl, i) => {
+      if (!sl.src) return;
+      void medalBitmap(sl.src, sl.imagePath).then((bmp) => {
+        if (!alive || !bmp) return;
+        requestAnimationFrame(() => alive && paintSlice(ctx, S, geom, i, sl, bmp, flipAt(i)));
+      });
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [painted, segments, settings.language, restRotation]);
   return (
     <div className={`roulette-wheel ${custom ? 'wheel-custom' : ''} ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
       <div className="wheel-shadow" />
@@ -328,12 +365,62 @@ export function RouletteWheel({
             <stop offset="1" stopColor="#0a0507" />
           </radialGradient>
         </defs>
-        <circle cx={C} cy={C} r="499" fill={`url(#${id}-gold)`} />
-        <circle cx={C} cy={C} r="490" fill={`url(#${id}-bezel)`} />
-        <circle cx={C} cy={C} r="462" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="10" />
+        {custom ? (
+          <>
+            <defs>
+              <linearGradient id={`${id}-steel`} x1="0" y1="0" x2="1" y2="1">
+                <stop stopColor="#f5f7fb" />
+                <stop offset=".22" stopColor="#9aa1ad" />
+                <stop offset=".46" stopColor="#2b3039" />
+                <stop offset=".64" stopColor="#d9dee6" />
+                <stop offset=".82" stopColor="#5d6470" />
+                <stop offset="1" stopColor="#c9ced8" />
+              </linearGradient>
+              <filter id={`${id}-neon`} x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="7" />
+              </filter>
+              {/* brushed grain + a lit bevel: real metal instead of a flat gradient (static layer, rendered once) */}
+              <filter id={`${id}-metal`} x="-2%" y="-2%" width="104%" height="104%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9 0.012" numOctaves="2" seed="7" result="n" />
+                <feColorMatrix in="n" type="saturate" values="0" result="g" />
+                <feComposite in="g" in2="SourceAlpha" operator="in" result="gn" />
+                <feBlend in="SourceGraphic" in2="gn" mode="soft-light" result="brushed" />
+                <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b" />
+                <feSpecularLighting in="b" surfaceScale="5" specularConstant="1" specularExponent="26" lightingColor="#ffffff" result="sp">
+                  <fePointLight x="220" y="60" z="420" />
+                </feSpecularLighting>
+                <feComposite in="sp" in2="SourceAlpha" operator="in" result="spc" />
+                <feComposite in="brushed" in2="spc" operator="arithmetic" k1="0" k2="1" k3=".75" k4="0" />
+              </filter>
+            </defs>
+            {/* steel outer bevel, dark channel, red neon tube, steel inner lip — the card frame language */}
+            <radialGradient id={`${id}-lacq`} cx={C} cy={C} r="490" gradientUnits="userSpaceOnUse">
+              <stop offset=".9" stopColor="#2a0207" />
+              <stop offset=".945" stopColor="#8e0c1c" />
+              <stop offset="1" stopColor="#3a0309" />
+            </radialGradient>
+            <g filter={`url(#${id}-metal)`}>
+              <path d={arc(487, 499, 0, 359.99)} fill={`url(#${id}-steel)`} />
+              <path d={arc(453, 462, 0, 359.99)} fill={`url(#${id}-steel)`} />
+            </g>
+            <path d={arc(462, 487, 0, 359.99)} fill={`url(#${id}-lacq)`} />
+            <path d={arc(462, 487, 0, 359.99)} fill="none" stroke="#2a0108" strokeOpacity=".6" strokeWidth="1.5" />
+            {/* soft shadow the rim casts onto the face */}
+            <circle cx={C} cy={C} r="452" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="10" filter={`url(#${id}-neon)`} />
+            {/* top-left specular streak on the gold rim */}
+            <path d={arc(484, 497, -70, -20)} fill="#fff" opacity=".22" filter={`url(#${id}-neon)`} />
+          </>
+        ) : (
+          <>
+            <circle cx={C} cy={C} r="499" fill={`url(#${id}-gold)`} />
+            <circle cx={C} cy={C} r="490" fill={`url(#${id}-bezel)`} />
+            <circle cx={C} cy={C} r="462" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="10" />
+          </>
+        )}
       </svg>
       <div className="wheel-spin" ref={spin} style={typeof rotation === 'number' ? { transform: `rotate(${rotation}deg)` } : undefined}>
         {dense && <canvas ref={disc} className="wheel-disc" aria-hidden="true" />}
+        {painted && <canvas ref={face} className="wheel-disc wheel-face" aria-hidden="true" />}
         <svg viewBox="0 0 1000 1000" aria-hidden="true">
           <defs>
             <clipPath id={`${id}-win`} clipPathUnits="userSpaceOnUse">
@@ -372,9 +459,9 @@ export function RouletteWheel({
               <stop offset="1" stopColor="#05020a" stopOpacity=".75" />
             </linearGradient>
             <linearGradient id={`${id}-divider`} x1="0" y1={C - R_OUT} x2="0" y2={C - R_IN} gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#ffe9b0" />
-              <stop offset=".45" stopColor="#d9a441" />
-              <stop offset="1" stopColor="#6e4610" stopOpacity=".6" />
+              <stop offset="0" stopColor={custom ? '#f2f4f8' : '#ffe9b0'} />
+              <stop offset=".45" stopColor={custom ? '#9aa1ad' : '#d9a441'} />
+              <stop offset="1" stopColor={custom ? '#3a3f49' : '#6e4610'} stopOpacity=".6" />
             </linearGradient>
             <filter id={`${id}-textshadow`} x="-20%" y="-60%" width="140%" height="220%">
               <feDropShadow dx="0" dy="0" stdDeviation="3.2" floodColor="#000" floodOpacity=".95" />
@@ -383,6 +470,21 @@ export function RouletteWheel({
             <clipPath id={`${id}-wedge`} clipPathUnits="userSpaceOnUse">
               <path d={wedge} />
             </clipPath>
+            {/* custom wheel: one round portrait medallion per slice, same spot in every (rotated) slice */}
+            <clipPath id={`${id}-medal`} clipPathUnits="userSpaceOnUse">
+              <circle cx={C} cy={C - medC} r={medR} />
+            </clipPath>
+            <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
+              <stop stopColor="#f5f7fb" />
+              <stop offset=".35" stopColor="#8d95a3" />
+              <stop offset=".6" stopColor="#262a33" />
+              <stop offset=".82" stopColor="#d9dee6" />
+              <stop offset="1" stopColor="#5d6470" />
+            </linearGradient>
+            <radialGradient id={`${id}-medbg`} cx="50%" cy="35%" r="70%">
+              <stop stopColor="#3a1520" />
+              <stop offset="1" stopColor="#0b0a10" />
+            </radialGradient>
             <radialGradient id={`${id}-depth`} cx="50%" cy="50%" r="50%">
               <stop offset=".3" stopColor="#000" stopOpacity=".5" />
               <stop offset=".5" stopColor="#000" stopOpacity="0" />
@@ -403,74 +505,15 @@ export function RouletteWheel({
                 flip = screen > 180,
                 ly = C - (R_IN + R_SPLIT) / 2;
               if (custom && !dense) {
-                const text = c?.name ?? '',
-                  upper = text.toUpperCase(),
-                  photo = !!c?.imagePath,
-                  span = R_OUT - R_IN,
-                  // name sits on the inner part over a photo, or runs the whole slice without one
-                  r1 = R_IN + 16,
-                  r2 = photo ? R_IN + span * 0.64 : R_OUT - 22,
-                  roomC = r2 - r1,
-                  mid = (r1 + r2) / 2,
-                  chordMid = 2 * mid * Math.sin(((step / 2) * Math.PI) / 180),
-                  fitC = Math.max(11, Math.min(n <= 6 ? 40 : n <= 12 ? 32 : 24, chordMid * 0.62, roomC / Math.max(1, upper.length * 0.68))),
-                  squeezeC = upper.length * fitC * 0.68 > roomC,
-                  lyC = C - mid,
-                  // exact bounds of this slice (pointing up). A slice of 180° (two entries) is a half-disc that
-                  // reaches the centre line at its sides, so the box must go all the way down there.
-                  halfRad = Math.min(Math.PI / 2, ((step / 2) * Math.PI) / 180),
-                  boxW = 2 * R_OUT * Math.sin(halfRad) + 4,
-                  boxTop = C - R_OUT - 2,
-                  boxBottom = C - R_IN * Math.cos(halfRad) + 2,
-                  box = { x: C - boxW / 2, y: boxTop, width: boxW, height: boxBottom - boxTop },
-                  // the face sits on the slice axis in the outer part, sized to the slice width there
-                  // head-and-shoulders framing: the face takes about a third of the slice width there
-                  faceR = R_IN + span * (n <= 2 ? 0.58 : n <= 4 ? 0.66 : 0.72),
-                  faceW = Math.min(2 * faceR * Math.sin(halfRad) * 0.34, span * 0.17),
-                  // MCoC portraits are square cut-outs on transparency: fit the whole bust in the slice, no cover-zoom
-                  mcocSize = Math.min(span * 0.78, 2 * faceR * Math.sin(halfRad) * 0.92),
-                  place = !photo
-                    ? null
-                    : isMcocImage(c!.imagePath)
-                      ? { x: C - mcocSize / 2, y: C - faceR - mcocSize * 0.42, width: mcocSize, height: mcocSize, flip: false }
-                      : placeOnFace(c!.imagePath, box, { x: C, y: C - faceR }, faceW);
                 return (
                   <g
                     key={i}
                     transform={`rotate(${a} ${C} ${C})`}
                     className={`seg-group seg-custom ${i === selectedIndex ? 'seg-win' : ''}`}
                   >
-                    <path d={wedge} className="seg" fill={`url(#${id}-${i % 2 ? 'crimson' : 'graphite'})`} data-wheel-index={i} data-selected={i === selectedIndex ? true : undefined} />
-                    {photo && (
-                      <g clipPath={`url(#${id}-wedge)`}>
-                        <image
-                          href={asset(c!.imagePath)}
-                          x={place!.x}
-                          y={place!.y}
-                          width={place!.width}
-                          height={place!.height}
-                          preserveAspectRatio="none"
-                          transform={place!.flip ? `rotate(180 ${place!.x + place!.width / 2} ${place!.y + place!.height / 2})` : undefined}
-                        />
-                        <rect x={box.x} y={box.y} width={box.width} height={box.height} fill={`url(#${id}-cside)`} />
-                        <rect x={box.x} y={box.y} width={box.width} height={box.height} fill={`url(#${id}-cfade)`} />
-                      </g>
-                    )}
-                    {!decorative && upper && (
-                      <text
-                        x={C}
-                        y={lyC}
-                        className="seg-label seg-label-custom"
-                        filter={`url(#${id}-textshadow)`}
-                        fontSize={fitC}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        transform={`rotate(${flip ? 90 : -90} ${C} ${lyC})`}
-                        {...(squeezeC ? { textLength: roomC, lengthAdjust: 'spacingAndGlyphs' } : {})}
-                      >
-                        {upper}
-                      </text>
-                    )}
+                    {/* the slice is painted into the face bitmap; this path only marks it (tests, winner state) */}
+                    <path d={wedge} className="seg" fill="transparent" data-wheel-index={i} data-selected={i === selectedIndex ? true : undefined} />
+                    {i === selectedIndex && <path d={wedge} className="seg-win-glow" fill="#ffd27a" fillOpacity=".1" stroke="#ffe3a0" strokeWidth="4" strokeLinejoin="round" />}
                   </g>
                 );
               }
@@ -539,13 +582,13 @@ export function RouletteWheel({
             {!dense && custom && (
               <g pointerEvents="none">
                 <circle cx={C} cy={C} r={R_OUT - 7} fill="none" stroke="#000" strokeOpacity=".45" strokeWidth="14" />
-                <circle cx={C} cy={C} r={R_OUT - 1.5} fill="none" stroke="#ffe3a0" strokeOpacity=".55" strokeWidth="2" />
+                <circle cx={C} cy={C} r={R_OUT - 1.5} fill="none" stroke="#e9edf3" strokeOpacity=".5" strokeWidth="2" />
                 <circle cx={C} cy={C} r={R_IN + 9} fill="none" stroke="#000" strokeOpacity=".55" strokeWidth="18" />
               </g>
             )}
             {!dense && Array.from({ length: n }, (_, i) => {
               const [x, y] = polar(R_OUT - 10, i * step);
-              return <circle key={`s${i}`} cx={x} cy={y} r="6" className="seg-stud" />;
+              return <circle key={`s${i}`} cx={x} cy={y} r="6" className={custom ? 'seg-stud seg-stud-steel' : 'seg-stud'} />;
             })}
           </g>
         </svg>
@@ -570,6 +613,16 @@ export function RouletteWheel({
             <stop offset=".78" stopColor="#ecc469" />
             <stop offset="1" stopColor="#6b430c" />
           </linearGradient>
+          <linearGradient id={`${id}-steelh`} x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#f5f7fb" />
+            <stop offset=".25" stopColor="#9aa1ad" />
+            <stop offset=".5" stopColor="#2b3039" />
+            <stop offset=".72" stopColor="#d9dee6" />
+            <stop offset="1" stopColor="#5d6470" />
+          </linearGradient>
+          <filter id={`${id}-neonh`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
           <radialGradient id={`${id}-core`}>
             <stop stopColor="#3a0c15" />
             <stop offset=".75" stopColor="#12050a" />
@@ -593,15 +646,26 @@ export function RouletteWheel({
                 <stop offset="1" stopColor="#fff" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <circle cx={C} cy={C} r={R_IN - 12} fill={`url(#${id}-glass)`} />
-            <circle cx={C} cy={C} r={R_IN - 12} fill="none" stroke="#000" strokeOpacity=".6" strokeWidth="4" />
-            <circle cx={C} cy={C} r={R_IN - 19} fill="none" stroke="#f3c56b" strokeOpacity=".4" strokeWidth="1.5" />
+            <radialGradient id={`${id}-dome`} cx="42%" cy="34%" r="70%">
+              <stop stopColor="#c8162a" />
+              <stop offset=".4" stopColor="#7d0a17" />
+              <stop offset=".85" stopColor="#2a0207" />
+              <stop offset="1" stopColor="#0d0103" />
+            </radialGradient>
+            <circle cx={C} cy={C} r={R_IN + 6} fill="#000" opacity=".5" />
+            <circle cx={C} cy={C} r={R_IN} fill={`url(#${id}-steelh)`} />
+            <circle cx={C} cy={C} r={R_IN - 9} fill={`url(#${id}-dome)`} />
             <ellipse cx={C} cy={C - (R_IN - 12) * 0.45} rx={(R_IN - 12) * 0.62} ry={(R_IN - 12) * 0.36} fill={`url(#${id}-glint)`} />
           </>
         )}
       </svg>
       <svg className="wheel-bulbs" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
+          <radialGradient id={`${id}-bulbBody`} cx="40%" cy="35%" r="70%">
+            <stop stopColor="#ffffff" />
+            <stop offset=".45" stopColor="#ffd9dd" />
+            <stop offset="1" stopColor="#e62429" />
+          </radialGradient>
           <radialGradient id={`${id}-bulb`}>
             <stop stopColor="#fffbe8" />
             <stop offset=".35" stopColor="#ffd77a" />
@@ -609,8 +673,14 @@ export function RouletteWheel({
           </radialGradient>
         </defs>
         {Array.from({ length: bulbs }, (_, i) => {
-          const [x, y] = polar(476, (360 / bulbs) * (i + 0.5));
-          return (
+          const [x, y] = polar(custom ? 474.5 : 476, (360 / bulbs) * (i + 0.5));
+          return custom ? (
+            <g key={i} className={`bulb bulb-${i % 2}`}>
+              <circle cx={x} cy={y} r="17" fill={`url(#${id}-bulb)`} opacity=".45" />
+              <circle cx={x} cy={y} r="7" fill={`url(#${id}-bulbBody)`} stroke="#1a1a1f" strokeWidth="1.4" />
+              <circle cx={x - 2} cy={y - 2.2} r="1.9" fill="#fff" opacity=".85" />
+            </g>
+          ) : (
             <g key={i} className={`bulb bulb-${i % 2}`}>
               <circle cx={x} cy={y} r="18" fill={`url(#${id}-bulb)`} opacity=".6" />
               <circle cx={x} cy={y} r="5.5" fill="#fff6d8" />
@@ -618,10 +688,16 @@ export function RouletteWheel({
           );
         })}
       </svg>
-      {!custom && (
+      {!custom ? (
         <div className="wheel-center">
           <BrandEmblem />
         </div>
+      ) : (
+        !decorative && (
+          <div className="wheel-center wheel-center-custom">
+            <BrandEmblem silver />
+          </div>
+        )
       )}
       <div className="wheel-gloss" />
       <div className="wheel-pointer" aria-hidden="true">
@@ -633,9 +709,32 @@ export function RouletteWheel({
               <stop offset="1" stopColor="#7a4e12" />
             </linearGradient>
           </defs>
-          <path d="M40 116 L10 34 A32 32 0 1 1 70 34 Z" fill={`url(#${id}-ptr)`} stroke="#2a0106" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M40 104 L20 40 L60 40 Z" fill="#000" opacity=".18" />
-          <circle cx="40" cy="34" r="12" fill="#c8102e" stroke="#fff1c9" strokeWidth="3" />
+          {custom ? (
+            <>
+              <linearGradient id={`${id}-ptrs`} x1="0" x2="1" y1="0" y2="1">
+                <stop stopColor="#f2f4f8" />
+                <stop offset=".35" stopColor="#9aa1ad" />
+                <stop offset=".6" stopColor="#24272e" />
+                <stop offset=".8" stopColor="#c9ced8" />
+                <stop offset="1" stopColor="#3a3f48" />
+              </linearGradient>
+              <radialGradient id={`${id}-gem`} cx="40%" cy="30%" r="75%">
+                <stop stopColor="#ffd0d8" />
+                <stop offset=".35" stopColor="#ff2a45" />
+                <stop offset="1" stopColor="#6a0012" />
+              </radialGradient>
+              <path d="M40 118 L6 38 A36 36 0 1 1 74 38 Z" fill={`url(#${id}-ptrs)`} stroke="#0b0a0f" strokeWidth="3" strokeLinejoin="round" />
+              <path d="M40 104 L16 42 A26 26 0 1 1 64 42 Z" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth="2" />
+              <circle cx="40" cy="34" r="15" fill={`url(#${id}-gem)`} stroke="#1a1a1f" strokeWidth="2" />
+              <ellipse cx="35" cy="28" rx="6" ry="4" fill="#fff" opacity=".75" />
+            </>
+          ) : (
+            <>
+              <path d="M40 116 L10 34 A32 32 0 1 1 70 34 Z" fill={`url(#${id}-ptr)`} stroke="#2a0106" strokeWidth="3" strokeLinejoin="round" />
+              <path d="M40 104 L20 40 L60 40 Z" fill="#000" opacity=".18" />
+              <circle cx="40" cy="34" r="12" fill="#c8102e" stroke="#fff1c9" strokeWidth="3" />
+            </>
+          )}
         </svg>
       </div>
     </div>

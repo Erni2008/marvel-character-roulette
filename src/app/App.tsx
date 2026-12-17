@@ -336,7 +336,7 @@ function Experience() {
                     <Loading />
                   )
                 ) : screen === 'guess' ? (
-                  <Guess />
+                  <Guess key={session?.character?.id ?? 'none'} />
                 ) : screen === 'settings' ? (
                   <Settings />
                 ) : screen === 'stats' ? (

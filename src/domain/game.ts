@@ -69,6 +69,63 @@ export function chooseCharacter(
     pool = alternatives.length ? alternatives : enabled;
   return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)))];
 }
+/**
+ * Deck without repeats: every enabled hero comes up once before anyone repeats.
+ * `used` = ids already drawn this session. When the deck runs dry it is reshuffled
+ * (everyone comes back), avoiding only the hero that was just shown.
+ */
+export function drawFromDeck(
+  characters: readonly Character[],
+  used: readonly string[],
+  random = Math.random,
+  opts: { later?: readonly { id: string; due: number }[]; round?: number } = {},
+): { character: Character; used: string[]; reshuffled: boolean; later: { id: string; due: number }[] } {
+  const enabled = characters.filter((c) => c.enabled);
+  if (!enabled.length) throw new Error('No enabled characters.');
+  const later = (opts.later ?? []).filter((l) => enabled.some((c) => c.id === l.id));
+  // a postponed hero whose turn has come goes first
+  const dueNow = later.find((l) => opts.round !== undefined && l.due <= opts.round);
+  if (dueNow) {
+    const character = enabled.find((c) => c.id === dueNow.id)!;
+    return { character, used: [...used.filter((x) => x !== character.id), character.id], reshuffled: false, later: later.filter((l) => l !== dueNow) };
+  }
+  // heroes waiting for later stay out of the draw until then (unless nobody else is left)
+  const waiting = new Set(later.map((l) => l.id));
+  const taken = new Set([...used, ...(enabled.length > waiting.size ? waiting : [])]);
+  let pool = enabled.filter((c) => !taken.has(c.id)),
+    reshuffled = false,
+    next = [...used];
+  if (!pool.length) {
+    reshuffled = true;
+    next = [];
+    const last = used.at(-1);
+    const fresh = enabled.filter((c) => c.id !== last && !waiting.has(c.id));
+    pool = fresh.length ? fresh : enabled.length > 1 ? enabled.filter((c) => c.id !== last) : enabled;
+  }
+  const character = pool[Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)))];
+  next.push(character.id);
+  return { character, used: next, reshuffled, later: later.filter((l) => l.id !== character.id) };
+}
+/** Max heroes that can be on hold at once. */
+export const HOLD_SLOTS = 5;
+/** "Later": put the current hero on hold (with the time spent so far) and draw a new one for the same round. */
+export function postponeRound(s: GameSession, duration: number, elapsed = s.elapsed): GameSession {
+  if (s.phase !== 'guessing' || !s.character || (s.held?.length ?? 0) >= HOLD_SLOTS) return s;
+  return {
+    ...s,
+    held: [...(s.held ?? []), { character: s.character, elapsed }],
+    phase: 'selecting',
+    character: null,
+    outcome: null,
+    elapsed: 0,
+    remaining: duration,
+    runningAt: null,
+  };
+}
+export function deckRemaining(characters: readonly Character[], used: readonly string[]): number {
+  const taken = new Set(used);
+  return characters.filter((c) => c.enabled && !taken.has(c.id)).length;
+}
 export function wheelStopAngle(index: number, count: number, turns = 7): number {
   if (index < 0 || index >= count || count < 1) throw new Error('Invalid wheel entry.');
   return turns * 360 + 360 - ((index + 0.5) * 360) / count;
@@ -100,6 +157,15 @@ export interface GameSession {
   elapsed: number;
   remaining: number;
   records: RoundRecord[];
+  /** wall-clock ms when the hero timer was last seen running (null/undefined = paused). Lets the
+   *  timer keep counting while the app is minimised, locked or even unloaded by the OS. */
+  runningAt?: number | null;
+  /** heroes put aside with "come back later": they return once `round` reaches `due` (legacy, unused) */
+  later?: { id: string; due: number }[];
+  /** heroes put on hold in this game ("Later"): resume any of them at any moment, time kept */
+  held?: { character: Character; elapsed: number }[];
+  /** ids drawn from the deck so far (no repeats until the deck is empty) */
+  used?: string[];
 }
 export function createSession(
   method: SelectionMethod,
@@ -204,4 +270,24 @@ export interface AudioService {
   setVolumes(master: number, music: number, effects: number): void;
   playCue(cue: string): Promise<void>;
   dispose(): void;
+}
+
+/** Resume a hero on hold: it becomes the current hero with its time kept; the current one (if still
+ *  being guessed) takes its place on hold. After a finished round it simply starts the next round. */
+export function resumeHeld(s: GameSession, id: string, elapsed: number, duration: number, now = Date.now()): GameSession {
+  const held = s.held ?? [];
+  const i = held.findIndex((h) => h.character.id === id);
+  if (i < 0) return s;
+  const target = held[i];
+  if (s.phase === 'guessing' && s.character) {
+    const swapped = [...held];
+    swapped[i] = { character: s.character, elapsed };
+    return { ...s, held: swapped, character: target.character, elapsed: target.elapsed, runningAt: now, outcome: null };
+  }
+  if (s.phase === 'settled') {
+    const next = advanceRound(s, duration);
+    if (next.phase === 'finished') return next;
+    return { ...next, held: held.filter((_, k) => k !== i), character: target.character, phase: 'guessing', elapsed: target.elapsed, runningAt: now };
+  }
+  return s;
 }

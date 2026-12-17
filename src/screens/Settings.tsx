@@ -1,12 +1,26 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { CRYSTAL_INTROS, REVEALS, REVEAL_BGS, RevealFx, getRevealBg, randomReveal, setRevealBg } from '../components/RevealFx';
+import type { CrystalIntroId, RevealBg, RevealId } from '../components/RevealFx';
 import type { CSSProperties } from 'react';
 import { ArrowLeft, Download, Maximize, Upload } from 'lucide-react';
+import { isFullBody } from '../domain/fullBody';
 import { useGame } from '../app/Store';
 import { CinematicPanel, MetallicButton } from '../components/Cinematic';
 import type { Settings as SettingsType } from '../domain/settings';
 export default function Settings() {
-  const { settings: s, update, t, back, setModal, importSettings, setToast } = useGame(),
-    input = useRef<HTMLInputElement>(null);
+  const { settings: s, update, t, back, setModal, importSettings, setToast, characters } = useGame(),
+    input = useRef<HTMLInputElement>(null),
+    [demo, setDemo] = useState<{ v: RevealId; n: number; intro?: CrystalIntroId } | null>(null),
+    demoHero = useRef(characters[0]),
+    [revealBg, setBg] = useState<RevealBg>(getRevealBg);
+  useEffect(() => {
+    void import('../components/revealGL').then((m) => m.warmupRevealGL(['crystals/basic.webp', 'crystals/titan.webp'].map((x) => import.meta.env.BASE_URL + x)));
+  }, []);
+  const playDemo = (v: RevealId, intro?: CrystalIntroId) => {
+    const pool = characters.filter((c) => c.enabled && isFullBody(c.imagePath));
+    demoHero.current = pool[Math.floor(Math.random() * pool.length)] ?? characters[0];
+    setDemo((d) => ({ v, n: (d?.n ?? 0) + 1, intro }));
+  };
   const range = (
     label: string,
     k: 'scale' | 'intensity' | 'master' | 'music' | 'effects' | 'safeMargin',
@@ -147,6 +161,49 @@ export default function Settings() {
           </button>
         </CinematicPanel>
         <CinematicPanel>
+          <h2 className="metallic-title">{t('REVEAL ANIMATIONS', 'АНИМАЦИИ РАСКРЫТИЯ')}</h2>
+          <p>{t('A random one plays every time a hero is revealed. Tap to preview:', 'При раскрытии героя каждый раз играет случайная. Нажми, чтобы проверить:')}</p>
+          <div className="reveal-bg-pick" role="radiogroup" aria-label={t('Reveal background', 'Фон раскрытия')}>
+            <span>{t('BACKGROUND', 'ФОН')}</span>
+            {REVEAL_BGS.map((b) => (
+              <button
+                key={b.id}
+                role="radio"
+                aria-checked={revealBg === b.id}
+                className={revealBg === b.id ? 'on' : ''}
+                onClick={() => {
+                  setRevealBg(b.id);
+                  setBg(b.id);
+                  playDemo(randomReveal());
+                }}
+              >
+                {t(b.en, b.ru)}
+              </button>
+            ))}
+          </div>
+          <div className="reveal-bg-pick" role="group" aria-label={t('Crystal opening', 'Открытие кристалла')}>
+            <span>{t('CRYSTAL', 'КРИСТАЛЛ')}</span>
+            {CRYSTAL_INTROS.map((c) => (
+              <button key={c.id} onClick={() => playDemo(randomReveal(), c.id)}>
+                {t(c.en, c.ru)}
+              </button>
+            ))}
+          </div>
+          <div className="reveal-bg-pick" style={{ marginBottom: 4 }}>
+            <span>{t('HERO ENTRANCE', 'ПОЯВЛЕНИЕ ГЕРОЯ')}</span>
+          </div>
+          <div className="reveal-test-grid">
+            {REVEALS.map((r, i) => (
+              <button key={r.id} className="reveal-test-btn" onClick={() => playDemo(r.id)}>
+                <b>{i + 1}</b> {t(r.en, r.ru)}
+              </button>
+            ))}
+            <button className="reveal-test-btn random" onClick={() => playDemo(randomReveal())}>
+              🎲 {t('Random', 'Случайная')}
+            </button>
+          </div>
+        </CinematicPanel>
+        <CinematicPanel>
           <h2 className="metallic-title">{t('AUDIO', 'ЗВУК')}</h2>
           <p>
             {t(
@@ -193,6 +250,9 @@ export default function Settings() {
         />
       </div>
       <MetallicButton onClick={back}>{t('DONE', 'ГОТОВО')}</MetallicButton>
+      {demo && (
+        <RevealFx key={demo.n} variant={demo.v} intro={demo.intro} character={demoHero.current} language={s.language} onDone={() => setDemo(null)} />
+      )}
     </section>
   );
 }

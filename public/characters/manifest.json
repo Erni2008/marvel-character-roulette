@@ -458,7 +458,7 @@
     "id": "champion-101",
     "name": "Nimrod",
     "nameRu": "Нимрод",
-    "imagePath": "/characters/sentinel.webp",
+    "imagePath": "/characters/nimrod.webp",
     "enabled": true
   },
   {
@@ -701,8 +701,8 @@
   },
   {
     "id": "champion-138",
-    "name": "Isophyne",
-    "nameRu": "Изофина",
+    "name": "Imperiosa",
+    "nameRu": "Империоса",
     "imagePath": "/characters/hero-138.webp",
     "enabled": true
   },
@@ -1121,8 +1121,8 @@
   },
   {
     "id": "champion-198",
-    "name": "Massacre",
-    "nameRu": "Массакр",
+    "name": "Bullseye",
+    "nameRu": "Меченый",
     "imagePath": "/characters/hero-198.webp",
     "enabled": true
   },
@@ -1142,8 +1142,8 @@
   },
   {
     "id": "champion-201",
-    "name": "Solvarch",
-    "nameRu": "Солварх",
+    "name": "Lumatrix",
+    "nameRu": "Люматрикс",
     "imagePath": "/characters/hero-201.webp",
     "enabled": true
   },

@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RevealFx, randomReveal } from '../components/RevealFx';
+import { isFullBody } from '../domain/fullBody';
+import type { RevealId } from '../components/RevealFx';
 import { motion as m } from 'motion/react';
 import { characterName, wheelIndexAtPointer } from '../domain/game';
 import { asset, identity } from '../domain/identity';
@@ -23,6 +26,9 @@ export default function Selection() {
       restored: snapshot.phase === 'revealed',
     }),
     isWheel = snapshot.method === 'roulette';
+  // Scripted, not random: heroes whose art shows the whole figure get the crystal + 3D location
+  // cinematic; heroes cut off by their art (no legs, half a figure) are revealed on the card.
+  const cinematic = isFullBody(seq.character?.imagePath);
   const progressBar = useRef<HTMLDivElement>(null),
     pointer = useRef<HTMLDivElement>(null),
     liveImg = useRef<HTMLImageElement>(null),
@@ -120,8 +126,8 @@ export default function Selection() {
       if (!isWheel) sfx.slide();
     }
     if (seq.stage === 2 && isWheel) sfx.thunk();
-    if (seq.stage === 3) sfx.reveal();
-  }, [seq.stage, isWheel]);
+    if (seq.stage === 3 && (!motion || !cinematic)) sfx.reveal();
+  }, [seq.stage, isWheel, motion, cinematic]);
   useEffect(() => () => stopShuffle.current?.(), []);
   useEffect(() => {
     if (seq.frontVisible && !isWheel) sfx.flip();
@@ -133,6 +139,16 @@ export default function Selection() {
   }, [seq.ready, seq.skip, enterGuess]);
   const winner = identity(seq.character);
   const revealed = seq.stage >= 3 || seq.ready;
+  // Big random reveal animation, once per round (not when the round was restored already revealed).
+  const [fx, setFx] = useState<RevealId | null>(null),
+    fxPlayed = useRef(snapshot.phase === 'revealed');
+  useEffect(() => {
+    if (revealed && seq.character && motion && !fxPlayed.current) {
+      fxPlayed.current = true;
+      if (cinematic) setFx(randomReveal());
+    }
+  }, [revealed, seq.character, motion, cinematic]);
+  const endFx = useCallback(() => setFx(null), []);
   return (
     <section
       className={`drawing-screen reference-screen ${isWheel ? 'drawing-wheel' : 'drawing-card'} ${seq.ready ? 'selection-ready' : ''} stage-${seq.stage}`}
@@ -163,7 +179,7 @@ export default function Selection() {
             <i />
           </div>
         )}
-        {revealed && motion && <div className="reveal-flash" aria-hidden="true" />}
+        {revealed && motion && !fx && <div className="reveal-flash" aria-hidden="true" />}
         <img className={`reveal-rays ${revealed ? 'on' : ''}`} src={asset('art/rays.webp')} alt="" aria-hidden="true" />
         {isWheel ? (
           <>
@@ -207,7 +223,7 @@ export default function Selection() {
             ))}
           </div>
         )}
-        {revealed && motion && <Burst color={winner.glow} />}
+        {revealed && motion && !fx && <Burst color={winner.glow} />}
       </div>
       <div className="drawing-status">
         <h1 className="metallic-title" aria-live="polite">
@@ -240,6 +256,7 @@ export default function Selection() {
           )}
         </button>
       </div>
+      {fx && seq.character && <RevealFx variant={fx} character={seq.character} language={settings.language} onDone={endFx} />}
       <span className="selection-result-id" data-testid="selection-result" data-wheel-index={seq.selectedIndex}>
         {seq.ready && seq.character ? characterName(seq.character, settings.language) : ''}
       </span>

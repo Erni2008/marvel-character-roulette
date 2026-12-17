@@ -4,6 +4,8 @@ import App from './app/App';
 import './styles/theme.css';
 import './styles/pro.css';
 import './styles/custom.css';
+import './styles/reveal.css';
+import './styles/perf.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
@@ -25,3 +27,9 @@ if ('serviceWorker' in navigator) {
     else apply();
   });
 }
+
+// Compile the hero-reveal shaders while the app is idle, so the first reveal plays without a hitch.
+setTimeout(() => {
+  if (document.documentElement.dataset.motion === 'false') return;
+  void import('./components/revealGL').then((m) => m.warmupRevealGL(['crystals/basic.webp', 'crystals/titan.webp'].map((x) => import.meta.env.BASE_URL + x)));
+}, 2500);

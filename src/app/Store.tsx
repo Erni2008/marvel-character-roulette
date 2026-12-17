@@ -11,7 +11,9 @@ import type { ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 import {
   advanceRound,
-  chooseCharacter,
+  drawFromDeck,
+  postponeRound,
+  resumeHeld,
   createSession,
   emptyStatistics,
   parseCharacters,
@@ -53,6 +55,10 @@ function recoverSession(): GameSession | null {
       !['card', 'roulette'].includes(s.method)
     )
       return null;
+    if (s.held !== undefined && !(Array.isArray(s.held) && s.held.every((h) => h && h.character && typeof h.character.id === 'string' && Number.isFinite(h.elapsed)))) delete s.held;
+    if (s.later !== undefined && !(Array.isArray(s.later) && s.later.every((l) => l && typeof l.id === 'string' && Number.isFinite(l.due)))) delete s.later;
+    if (s.runningAt != null && !(Number.isFinite(s.runningAt) && s.runningAt > 0 && s.runningAt <= Date.now() + 60_000)) s.runningAt = null;
+    if (s.used !== undefined && !(Array.isArray(s.used) && s.used.every((x) => typeof x === 'string'))) delete s.used;
     if (s.character) {
       parseCharacters([{ ...s.character, enabled: true }]);
       if (/^CHAMPION[ _]\d+$/.test(s.character.name)) {
@@ -132,8 +138,12 @@ interface Store {
   reveal: () => void;
   enterGuess: () => void;
   settle: (outcome: Outcome, remaining: number, key?: string) => boolean;
+  /** "Later": put the current hero on hold (time kept) and draw another one now. */
+  postpone: (elapsed: number) => void;
+  /** resume a hero on hold right away; the current one takes its place on hold */
+  resumeHeld: (id: string, elapsed: number) => void;
   advance: (outcome?: Outcome, remaining?: number) => void;
-  saveElapsed: (value: number, key?: string) => void;
+  saveElapsed: (value: number, key?: string, running?: boolean) => void;
   resetStatistics: () => void;
   modal: Modal;
   setModal: (m: Modal) => void;
@@ -312,11 +322,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = sessionRef.current;
     if (!s) throw Error('Start a session first.');
     if (s.character) return s.character;
-    const character = chooseCharacter(pool, s.records.at(-1)?.character.id);
-    if (character.imagePath) new Image().src = import.meta.env.BASE_URL + character.imagePath.replace(/^\//, '');
-    commit({ ...s, character, phase: 'selecting' });
+    const draw = drawFromDeck(pool, s.used ?? s.records.map((r) => r.character.id));
+    const character = draw.character;
+    if (draw.reshuffled && s.round > 1)
+      setToast(t('All heroes have been shown — the deck is full again!', 'Все герои уже были — колода снова полная!'));
+    if (character.imagePath) {
+      // fully decode the hero art now (off the main thread), so the card shows instantly later
+      const im = new Image();
+      im.src = import.meta.env.BASE_URL + character.imagePath.replace(/^\//, '');
+      void im.decode().catch(() => {});
+    }
+    commit({ ...s, character, used: draw.used, phase: 'selecting' });
     return character;
-  }, [pool, characters, commit]);
+  }, [pool, commit, t]);
   const reveal = useCallback(() => {
     const s = sessionRef.current;
     if (s?.character && s.phase === 'selecting') commit({ ...s, phase: 'revealed' });
@@ -358,6 +376,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [commit, navigate, settle],
   );
+  const postpone = useCallback(
+    (elapsed: number) => {
+      const s = sessionRef.current;
+      if (!s || s.phase !== 'guessing' || !s.character) return;
+      const next = postponeRound(s, settingsRef.current.duration, elapsed);
+      if (next === s) return;
+      commit(next);
+      navigate('draw');
+    },
+    [commit, navigate],
+  );
+  const resumeHeldHero = useCallback(
+    (id: string, elapsed: number) => {
+      const s = sessionRef.current;
+      if (!s) return;
+      const next = resumeHeld(s, id, elapsed, settingsRef.current.duration);
+      if (next === s) return;
+      commit(next);
+      navigate(next.phase === 'finished' ? 'summary' : 'guess');
+    },
+    [commit, navigate],
+  );
   /** End the endless session and show the results. */
   const finish = useCallback(
     (remaining?: number) => {
@@ -372,9 +412,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [commit, navigate, settle],
   );
   const saveElapsed = useCallback(
-    (elapsed: number, key?: string) => {
+    (elapsed: number, key?: string, running = false) => {
       const s = sessionRef.current;
-      if (s?.phase === 'guessing' && (!key || roundKey(s) === key)) commit({ ...s, elapsed });
+      if (s?.phase === 'guessing' && (!key || roundKey(s) === key)) commit({ ...s, elapsed, runningAt: running ? Date.now() : null });
     },
     [commit],
   );
@@ -407,6 +447,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reveal,
       enterGuess,
       settle,
+      postpone,
+      resumeHeld: resumeHeldHero,
       advance,
       saveElapsed,
       resetStatistics,
@@ -437,6 +479,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reveal,
       enterGuess,
       settle,
+      postpone,
+      resumeHeldHero,
       advance,
       saveElapsed,
       resetStatistics,

@@ -710,8 +710,8 @@ export default function CustomWheel() {
               <m.h2
                 className="cw-result-text"
                 data-text={result.text}
-                initial={motion ? { opacity: 0, scale: 1.7, y: -10, filter: 'blur(10px)' } : false}
-                animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                initial={motion ? { opacity: 0, scale: 1.7, y: -10 } : false}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={motion ? { duration: 0.45, delay: 0.32, ease: [0.2, 1.4, 0.4, 1] } : { duration: 0 }}
               >
                 {result.text}

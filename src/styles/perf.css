@@ -1,0 +1,19 @@
+/* ===== Performance pass (loaded last) =====
+ * backdrop-filter over an animated background forces a full-screen blur on every frame — the main
+ * cause of stutter on iPad. Panels get a near-opaque fill instead, which looks the same on this dark UI. */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root { --panel: rgba(20, 14, 22, 0.94); }
+.cinematic-panel { filter: none !important; }
+/* the background layers never repaint: each one is its own compositor layer */
+.atmospheric-background { contain: strict; }
+.bg-beam, .bg-embers i { will-change: transform, opacity; }
+.bg-embers i { box-shadow: none !important; background: radial-gradient(circle, #ffcf7a 0 30%, rgba(255, 130, 60, .55) 45%, transparent 70%) !important; width: 10px !important; height: 10px !important; }
+/* Home: big drop-shadow blurs on swaying heroes + a text sheen that repaints every frame */
+.tl-body { will-change: transform; }
+.tl-img { filter: brightness(calc(0.4 - var(--d) * 0.06)) saturate(0.85) !important; }
+.tl-c .tl-img { filter: brightness(0.46) saturate(0.95) !important; }
+.tl-shine, .ts-rays { mix-blend-mode: normal !important; }
+.ts-streak { filter: none !important; }
+.title-line { animation-name: none !important; filter: none !important; text-shadow: 0 8px 30px rgba(0, 0, 0, .7); }
+.screen-transition { filter: none !important; }
+.tl-hero:not(.tl-c) .tl-body { animation: none !important; } /* only the centre hero breathes */
