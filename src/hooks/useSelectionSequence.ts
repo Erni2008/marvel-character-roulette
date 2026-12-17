@@ -32,6 +32,8 @@ interface Options {
   restored: boolean;
   /** round seed: the wheel order comes from it, so the OBS mirror builds the same wheel */
   seed?: string;
+  /** ms already played elsewhere (the OBS mirror catches up with the tablet) */
+  startOffset?: number;
 }
 /**
  * Game wheel motion: snappy spin-up, then a cubic ease-out that stops exactly at the end
@@ -55,6 +57,7 @@ export function useSelectionSequence({
   motion,
   restored,
   seed,
+  startOffset = 0,
 }: Options) {
   const progress = useMotionValue(restored ? 1 : 0),
     rotation = useMotionValue(0),
@@ -107,7 +110,7 @@ export function useSelectionSequence({
     const index = list.findIndex((c) => c.id === winner.id),
       target = wheelStopAngle(index, list.length, method === 'roulette' && motion ? 6 : 4);
     setWheelRest(target);
-    let start = performance.now(),
+    let start = performance.now() - startOffset,
       elapsed = 0,
       currentStage = -1,
       currentFront = restored;
@@ -192,7 +195,8 @@ export function useSelectionSequence({
         frame.current = requestAnimationFrame(tick);
       }
     }
-    if (restored) finish();
+    const duration0 = motion ? (method === 'card' ? 3300 : 6200) : 800;
+    if (restored || startOffset >= duration0) finish();
     else frame.current = requestAnimationFrame(tick);
     document.addEventListener('visibilitychange', visibility);
     return () => {

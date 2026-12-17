@@ -19,7 +19,12 @@ export interface Snapshot {
   revealBg: string;
   crystalSound: string;
 }
-type Msg = { t: 'state'; s: Snapshot; now: number } | { t: 'ui'; k: string; v: unknown; now: number } | { t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number };
+type Msg =
+  | { t: 'state'; s: Snapshot; now: number }
+  | { t: 'ui'; k: string; v: unknown; now: number }
+  | { t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number }
+  | { t: 'ping'; c: number }
+  | { t: 'pong'; c: number; h: number; now?: number };
 
 const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('obs') : null;
 /** the room this page mirrors (OBS browser source), or null on the tablet */
@@ -134,6 +139,11 @@ export async function startHost() {
       setStatus({ viewers: conns.length });
       c.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
     });
+    // clock sync: the mirror measures the round trip and sets its clock to the tablet's
+    c.on('data', (raw) => {
+      const m = raw as Msg;
+      if (m?.t === 'ping') c.send({ t: 'pong', c: m.c, h: Date.now() } satisfies Msg);
+    });
     const drop = () => {
       conns = conns.filter((x) => x !== c);
       setStatus({ viewers: conns.length });
@@ -192,8 +202,11 @@ export function gpuInfo(): { name: string; software: boolean } {
     return { name: 'no WebGL', software: true };
   }
 }
-let clockOffset = 0;
-/** the tablet's wall clock, as seen from here (both clocks may disagree by seconds) */
+let clockOffset = 0,
+  bestRtt = Infinity,
+  rttAt = 0;
+/** the tablet's wall clock, as seen from here (the two clocks may disagree by seconds); synced by
+ *  ping/pong, keeping the sample with the shortest round trip (the most precise one) */
 export const hostNow = () => Date.now() + clockOffset;
 export async function startViewer(onState: (s: Snapshot) => void) {
   if (!viewerRoom) return;
@@ -210,14 +223,32 @@ export async function startViewer(onState: (s: Snapshot) => void) {
         connect();
       }
     }, 6000);
+    let pinger: ReturnType<typeof setInterval> | null = null;
     c.on('open', () => {
       alive = true;
       clearTimeout(timer);
       setStatus({ state: 'ready', viewers: 1 });
+      bestRtt = Infinity;
+      const ping = () => c.open && c.send({ t: 'ping', c: Date.now() } satisfies Msg);
+      // a quick burst for a precise start, then a slow keep-alive
+      [0, 150, 300, 450, 600].forEach((d) => setTimeout(ping, d));
+      pinger = setInterval(ping, 5000);
     });
     c.on('data', (raw) => {
       const m = raw as Msg;
-      if (typeof m?.now === 'number') clockOffset = m.now - Date.now();
+      if (m?.t === 'pong') {
+        const now = Date.now(),
+          rtt = now - m.c;
+        // a better sample, or the old best is stale (clocks drift, networks change)
+        if (rtt <= bestRtt || now - rttAt > 60000) {
+          bestRtt = rtt;
+          rttAt = now;
+          clockOffset = m.h + rtt / 2 - now;
+        }
+        return;
+      }
+      // until the first pong: a rough offset from the message stamp
+      if (bestRtt === Infinity && 'now' in m && typeof m.now === 'number') clockOffset = m.now - Date.now();
       if (m.t === 'hello') {
         ui.clear();
         for (const [k, v] of m.ui) ui.set(k, v);
@@ -231,6 +262,7 @@ export async function startViewer(onState: (s: Snapshot) => void) {
     });
     const lost = () => {
       clearTimeout(timer);
+      if (pinger) clearInterval(pinger);
       if (!alive) return;
       alive = false;
       setStatus({ state: 'connecting', viewers: 0 });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CRYSTAL_INTROS, REVEALS, REVEAL_BGS, RevealFx, getRevealBg } from '../components/RevealFx';
 import { pickNoRepeat, roundSeed } from '../domain/seed';
 import { useShared } from '../app/useShared';
-import { isViewer } from '../app/obs';
+import { getUi, hostNow, isViewer, setUi } from '../app/obs';
 import { isFullBody } from '../domain/fullBody';
 import type { RevealBg, RevealId } from '../components/RevealFx';
 import { motion as m } from 'motion/react';
@@ -19,6 +19,13 @@ export default function Selection() {
   const { session, characters, prepare, reveal, enterGuess, motion, t, settings, switchMethod } = useGame(),
     snapshot = useRef(session!).current,
     entries = useRef(characters.filter((c) => c.enabled)).current;
+  // the tablet stamps when its draw animation started; the OBS mirror starts that far in, so both
+  // show the same moment even when OBS joins late or the network adds a delay
+  const startKey = `sel.start:${snapshot.sessionId}:${snapshot.round}:${snapshot.method}`,
+    startOffset = useRef(isViewer ? Math.max(0, hostNow() - getUi<number>(startKey, hostNow())) : 0).current;
+  useEffect(() => {
+    if (!isViewer) setUi(startKey, Date.now());
+  }, [startKey]);
   const seq = useSelectionSequence({
       method: snapshot.method,
       entries,
@@ -29,6 +36,7 @@ export default function Selection() {
       restored: snapshot.phase === 'revealed',
       // not the hero: on the tablet it is drawn only after this mounts
       seed: `${snapshot.sessionId}:${snapshot.round}:${snapshot.method}`,
+      startOffset,
     }),
     isWheel = snapshot.method === 'roulette';
   // Scripted, not random: heroes whose art shows the whole figure get the crystal + 3D location

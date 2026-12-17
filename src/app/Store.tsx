@@ -285,6 +285,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [screen, session, settings, modal, statistics]);
   useEffect(() => {
     if (!isViewer) return;
+    const last: Record<string, string> = {};
+    // compile the crystal reveal's shaders while OBS shows the stand-by screen: no hitch on the first crystal
+    void import('../components/revealGL').then((m) => m.warmupRevealGL(['crystals/basic.webp', 'crystals/titan.webp'].map((x) => import.meta.env.BASE_URL + x)));
     void startViewer((snap) => {
       try {
         if (snap.revealBg) setRevealBg(snap.revealBg as Parameters<typeof setRevealBg>[0]);
@@ -292,10 +295,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       } catch {
         /* optional */
       }
-      sessionRef.current = snap.session;
-      setSession(snap.session);
-      setSettings(snap.settings);
-      setStatistics(snap.statistics);
+      // apply only what changed: every new object re-renders the whole mirror and re-applies the
+      // page styles, which shows up as a stutter in OBS
+      const same = (k: string, v: unknown) => {
+        const j = JSON.stringify(v);
+        if (last[k] === j) return true;
+        last[k] = j;
+        return false;
+      };
+      if (!same('session', snap.session)) {
+        sessionRef.current = snap.session;
+        setSession(snap.session);
+        // decode the hero's art now, so the card face is ready when it flips
+        const img = snap.session?.character?.imagePath;
+        if (img) {
+          const im = new Image();
+          im.src = import.meta.env.BASE_URL + img.replace(/^\//, '');
+          void im.decode().catch(() => {});
+        }
+      }
+      if (!same('settings', snap.settings)) setSettings(snap.settings);
+      if (!same('stats', snap.statistics)) setStatistics(snap.statistics);
       setModal(snap.modal);
       setScreen(snap.screen);
     });
