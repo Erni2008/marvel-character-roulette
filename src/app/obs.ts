@@ -172,6 +172,26 @@ export function stopHost() {
 }
 
 /* ------------------------------------------------------------------ viewer (OBS) */
+/** true inside an OBS Browser Source (OBS injects window.obsstudio); false in a normal browser */
+export const inObs = typeof window !== 'undefined' && 'obsstudio' in window;
+let viewerLow = false;
+/** the mirror measured too few frames: it switches to the light graphics for good */
+export const viewerLowQuality = () => viewerLow;
+export function setViewerLowQuality() {
+  viewerLow = true;
+  document.documentElement.dataset.quality = 'low';
+}
+/** which GPU draws this page; "software" when the browser renders without the graphics card */
+export function gpuInfo(): { name: string; software: boolean } {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    const name = String((ext && gl?.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl?.getParameter(gl.RENDERER) || 'unknown');
+    return { name, software: /swiftshader|llvmpipe|basic render|software|microsoft basic/i.test(name) };
+  } catch {
+    return { name: 'no WebGL', software: true };
+  }
+}
 let clockOffset = 0;
 /** the tablet's wall clock, as seen from here (both clocks may disagree by seconds) */
 export const hostNow = () => Date.now() + clockOffset;

@@ -21,7 +21,8 @@ function audio() {
     out.connect(comp).connect(ctx.destination);
     out.gain.value = level;
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  // 'suspended' (no click yet) or Safari's 'interrupted' (after a call or the screen lock)
+  if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {});
   return ctx;
 }
 export function setVolume(v: number) {
@@ -29,6 +30,16 @@ export function setVolume(v: number) {
   if (out) out.gain.value = level;
 }
 /** OBS mirror: no one ever taps it, and OBS allows sound without a tap: start right away */
+/** the context only while it really plays: sounds asked for while the browser still blocks audio
+ *  are dropped instead of piling up and all firing late once it unlocks */
+function live() {
+  const c = audio();
+  return c && c.state === 'running' ? c : null;
+}
+/** is sound actually able to play (a browser keeps it locked until the first click) */
+export function audioRunning() {
+  return !!ctx && ctx.state === 'running';
+}
 export function startAudioNow() {
   audio();
   load();
@@ -88,7 +99,7 @@ function load() {
 type Voice = { stop: (fade?: number) => void };
 /** Play sample `n` `at` seconds from now; a negative `at` starts it that far into the clip. */
 function play(n: Sample, gain = 1, rate = 1, at = 0): Voice | false {
-  const c = audio(),
+  const c = live(),
     buf = buffers.get(n);
   if (!c || !out || !buf || level <= 0) return false;
   const src = c.createBufferSource(),
@@ -153,7 +164,7 @@ export function playCrystalReveal(burst: number, land: number, intro: 'shatter' 
 
 /* ---- synth layer (the original answer stings and the two synthesised shuffles) ---- */
 function tone(freq: number, dur: number, type: OscillatorType, gain: number, at = 0, slide?: number) {
-  const c = audio();
+  const c = live();
   if (!c || !out || level <= 0) return;
   const t = c.currentTime + at,
     o = c.createOscillator(),
@@ -169,7 +180,7 @@ function tone(freq: number, dur: number, type: OscillatorType, gain: number, at 
   o.stop(t + dur + 0.02);
 }
 function noise(dur: number, gain: number, from: number, to: number, at = 0) {
-  const c = audio();
+  const c = live();
   if (!c || !out || level <= 0) return;
   const t = c.currentTime + at,
     buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate),
@@ -200,7 +211,7 @@ function whiteNoise(c: AudioContext) {
 }
 /** One noise grain through a filter with a fast attack and exponential decay. */
 function grain(at: number, dur: number, gain: number, type: BiquadFilterType, freq: number, q: number, toFreq?: number): Voice | false {
-  const c = audio();
+  const c = live();
   if (!c || !out || level <= 0) return false;
   const t = c.currentTime + at,
     src = c.createBufferSource(),

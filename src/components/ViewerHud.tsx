@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react';
+import { gpuInfo, inObs, setViewerLowQuality, viewerLowQuality } from '../app/obs';
+import { audioRunning, startAudioNow } from '../fx/sound';
+
+const diag = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fps');
+const gpu = typeof document !== 'undefined' ? gpuInfo() : { name: '', software: false };
+
+/**
+ * OBS mirror helpers: keeps the frame rate up (switches to the light graphics if this PC can't hold
+ * ~60 fps), unlocks sound in a normal browser (OBS plays it without a click), and with `&fps=1`
+ * shows a small performance readout. On the stand-by screen it shows the GPU in use.
+ */
+export default function ViewerHud({ standby, t }: { standby: boolean; t: (en: string, ru: string) => string }) {
+  const [fps, setFps] = useState(0),
+    [low, setLow] = useState(viewerLowQuality),
+    [sound, setSound] = useState(audioRunning);
+  useEffect(() => {
+    let raf = 0,
+      frames = 0,
+      from = performance.now(),
+      slow = 0;
+    const started = performance.now();
+    const loop = (now: number) => {
+      frames++;
+      if (now - from >= 2000) {
+        const f = (frames * 1000) / (now - from);
+        setFps(Math.round(f));
+        // two slow windows in a row (after start-up settles): lighter graphics for the rest
+        slow = f < 45 && now - started > 5000 ? slow + 1 : 0;
+        if (slow >= 2 && !viewerLowQuality()) {
+          setViewerLowQuality();
+          setLow(true);
+        }
+        frames = 0;
+        from = now;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const poll = setInterval(() => setSound(audioRunning()), 1000);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(poll);
+    };
+  }, []);
+  return (
+    <>
+      {!inObs && !sound && (
+        <button
+          className="obs-sound"
+          onClick={() => {
+            startAudioNow();
+            setTimeout(() => setSound(audioRunning()), 200);
+          }}
+        >
+          🔊 {t('Click to turn the sound on', 'Нажми, чтобы включить звук')}
+        </button>
+      )}
+      {(diag || standby) && (
+        <div className={`obs-diag ${gpu.software ? 'warn' : ''}`}>
+          {fps ? `${fps} FPS · ` : ''}
+          {gpu.name}
+          {low ? ` · ${t('light graphics', 'облегчённая графика')}` : ''}
+          {diag ? ` · ${innerWidth}×${innerHeight} @${devicePixelRatio}x` : ''}
+          {gpu.software && (
+            <b>
+              {inObs
+                ? t('OBS draws without the graphics card: Settings → Advanced → enable “Browser source hardware acceleration”, restart OBS.', 'OBS рисует без видеокарты: Настройки → Расширенные → включи «Аппаратное ускорение источника браузера» и перезапусти OBS.')
+                : t('The browser draws without the graphics card: Chrome settings → System → enable “Use graphics acceleration”, restart Chrome.', 'Браузер рисует без видеокарты: настройки Chrome → Система → включи «Использовать графическое ускорение» и перезапусти Chrome.')}
+            </b>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

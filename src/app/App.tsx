@@ -14,6 +14,7 @@ import { usePWA } from '../hooks/usePWA';
 import { roundKey } from '../domain/game';
 import { setVolume, startAudioNow, unlockAudio } from '../fx/sound';
 import { getLinkStatus, isViewer, subscribeStatus } from './obs';
+import ViewerHud from '../components/ViewerHud';
 import Home from '../screens/Home';
 import SelectMode from '../screens/SelectMode';
 import Selection from '../screens/Selection';
@@ -374,6 +375,7 @@ function Experience() {
         </main>
         <AnimatePresence>{modal && <Dialog pwa={pwa} />}</AnimatePresence>
         {isViewer && (!synced || link.state !== 'ready') && <ObsStandby t={t} kind="waiting" />}
+        {isViewer && <ViewerHud t={t} standby={!synced || link.state !== 'ready' || ['settings', 'gallery', 'stats', 'crystals'].includes(screen)} />}
         <div className="notifications" aria-live="polite" hidden={isViewer}>
           {g.toast && (
             <div className="notice">

@@ -31,7 +31,7 @@ import type {
   Statistics,
 } from '../domain/game';
 import { defaults, loadSettings, SETTINGS_KEY, validateSettings } from '../domain/settings';
-import { hostEnabled, isViewer, publishState, startHost, startViewer } from './obs';
+import { hostEnabled, isViewer, publishState, startHost, startViewer, viewerLowQuality } from './obs';
 import { getRevealBg, setRevealBg } from '../components/RevealFx';
 import { getCrystalSound, setCrystalSound } from '../fx/sound';
 import type { CrystalSoundId } from '../fx/sound';
@@ -252,8 +252,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const lowPower =
       navigator.hardwareConcurrency <= 4 ||
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
-    document.documentElement.dataset.quality =
-      settings.quality === 'auto' ? (lowPower || reduced ? 'low' : 'high') : settings.quality;
+    document.documentElement.dataset.quality = viewerLowQuality()
+      ? 'low'
+      : settings.quality === 'auto' ? (lowPower || reduced ? 'low' : 'high') : settings.quality;
     document.documentElement.dataset.contrast = String(settings.highContrast);
     document.documentElement.style.setProperty(
       '--ui-text-scale',

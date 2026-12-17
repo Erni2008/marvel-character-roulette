@@ -10,6 +10,7 @@
  * Everything is shader-driven; the CPU updates a handful of uniforms per frame.
  */
 import * as THREE from 'three';
+import { isViewer } from '../app/obs';
 import type { RevealBg, RevealId } from './RevealFx';
 import { CRYSTAL_S, LAND_S, REVEAL_LAG, pickRevealBg } from './RevealFx';
 import { buildSet } from './revealSets';
@@ -686,7 +687,8 @@ export function playRevealGL(
   const w = host.clientWidth,
     h = host.clientHeight,
     aspect = w / h;
-  r.setPixelRatio(Math.min(lowQuality ? 1.25 : 2, window.devicePixelRatio || 1));
+  // the OBS mirror goes out as 1080p: rendering above 1:1 there only costs frames
+  r.setPixelRatio(isViewer ? 1 : Math.min(lowQuality ? 1.25 : 2, window.devicePixelRatio || 1));
   r.setSize(w, h, false);
   r.domElement.className = 'rfx-gl';
   host.appendChild(r.domElement);
