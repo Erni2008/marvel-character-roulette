@@ -143,7 +143,7 @@ export interface ChatRound {
   openedAt: number;
   closedAt?: number;
   outcome?: string | null;
-  /** everyone who got it right, in order (first 12) */
+  /** everyone who got it right, in order */
   guessers: ChatGuesser[];
   count: number;
   tries: number;
@@ -207,7 +207,8 @@ function publishRound() {
   const { answers: _a, seen: _s, ...pub } = round;
   void _a;
   void _s;
-  setUi('chat.round', { ...pub, guessers: pub.guessers.slice(0, 12) } satisfies ChatRound);
+  // all of them (the stream lists the newest, the tablet's list shows everyone)
+  setUi('chat.round', { ...pub, guessers: pub.guessers.slice(0, 300) } satisfies ChatRound);
 }
 export function resetBoard() {
   board = { day: streamDay(), rows: {} };
@@ -251,6 +252,9 @@ export function syncChat(session: GameSession | null, screen: Screen) {
   if (open && session?.character) {
     // a new round, or a held hero resumed in this round (different hero, same round number)
     if (!round || round.key !== key || !sameHero(round.answers, session.character)) {
+      // a new round: give a parked connection (no stream yet, bad key) one more try
+      parked = false;
+      notLiveTries = 0;
       round = { key, openedAt: Date.now(), guessers: [], count: 0, tries: 0, answers: answersFor(session.character), seen: new Set() };
       publishRound();
     }
@@ -271,15 +275,24 @@ function sameHero(answers: string[], c: Character) {
 /* ------------------------------------------------------------------ YouTube */
 const API = 'https://youtube.googleapis.com/youtube/v3';
 let roundOpen = false,
+  /** stopped retrying: the answer won't change by asking again (key, quota, no stream). Tries
+   *  again on the next round or when the settings change — never burns the quota in a loop. */
+  parked = false,
+  notLiveTries = 0,
   running = false,
   abort: AbortController | null = null,
   link: { chatId: string; title: string } | null = null,
   pageToken = '',
   backoff = 0;
+function fatalStop() {
+  parked = true;
+}
 const reading = () => roundOpen || (!!round?.closedAt && Date.now() - round.closedAt < 8000);
 function resetLink() {
   link = null;
   pageToken = '';
+  parked = false;
+  notLiveTries = 0;
   abort?.abort();
 }
 class ApiError extends Error {
@@ -293,7 +306,7 @@ class ApiError extends Error {
 async function api<T>(path: string, units: number, signal?: AbortSignal): Promise<T> {
   const { key } = chatConfig();
   spend(units);
-  const res = await fetch(`${API}/${path}${path.includes('?') ? '&' : '?'}key=${encodeURIComponent(key)}`, { signal });
+  const res = await fetch(`${API}/${path}${path.includes('?') ? '&' : '?'}key=${encodeURIComponent(key)}`, { signal, referrerPolicy: 'strict-origin-when-cross-origin' });
   if (!res.ok) throw await apiError(res);
   return res.json() as Promise<T>;
 }
@@ -369,7 +382,7 @@ async function readStream(signal: AbortSignal) {
   const url = `liveChat/messages/stream?liveChatId=${encodeURIComponent(link!.chatId)}&part=snippet,authorDetails&maxResults=500${pageToken ? `&pageToken=${pageToken}` : ''}`;
   const { key } = chatConfig();
   spend(5);
-  const res = await fetch(`${API}/${url}&key=${encodeURIComponent(key)}`, { signal });
+  const res = await fetch(`${API}/${url}&key=${encodeURIComponent(key)}`, { signal, referrerPolicy: 'strict-origin-when-cross-origin' });
   if (!res.ok) throw await apiError(res);
   if (!res.body) {
     take(JSON.parse(await res.text()));
@@ -469,7 +482,7 @@ function pump() {
     if (status.state !== 'error') setStatus({ state: 'idle', detail: link?.title });
     return;
   }
-  if (running) return;
+  if (parked || running) return;
   void loop();
 }
 async function loop() {
@@ -482,6 +495,7 @@ async function loop() {
         if (!link) {
           setStatus({ state: 'connecting', detail: undefined });
           await resolve(ctrl.signal);
+          notLiveTries = 0;
         }
         setStatus({ state: 'live', detail: link!.title });
         if (streamOk) {
@@ -509,14 +523,23 @@ async function loop() {
         const fatal = /quota|limit|keyInvalid|accessNotConfigured|ipRefererBlocked|forbidden|noSource|channelNotFound|videoNotFound/.test(reason) || (e instanceof ApiError && e.code === 400 && reason === 'badRequest');
         if (/liveChat|notLive/.test(reason)) link = null; // stream ended or restarted: find it again
         setStatus({ state: 'error', detail: ERRORS[reason] ?? (reason === 'network' ? 'Нет интернета, пробуем снова…' : `Ошибка YouTube: ${reason}`) });
-        backoff = Math.min(60000, backoff ? backoff * 2 : 3000);
-        await wait(fatal ? 60000 : backoff, ctrl.signal);
+        // no stream yet: looking for it costs 100 units a time — 3 tries a minute apart, then wait
+        // for the next round; a bad key / exhausted quota: don't ask again until something changes
+        if (reason === 'notLive' && ++notLiveTries >= 3) fatalStop();
+        if (fatal || parked) {
+          parked = true;
+          break;
+        }
+        backoff = reason === 'notLive' ? 60000 : Math.min(60000, backoff ? backoff * 2 : 3000);
+        await wait(backoff, ctrl.signal);
       }
     }
   } finally {
     running = false;
     if (abort === ctrl) abort = null;
-    if (reading() && chatConfig().on && !ctrl.signal.aborted) pump();
+    // whatever stopped this loop, check again what the game needs now (a round may have opened
+    // while it was winding down)
+    pump();
   }
 }
 
