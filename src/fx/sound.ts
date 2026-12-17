@@ -58,17 +58,27 @@ const names = [
 ] as const;
 type Sample = (typeof names)[number];
 const buffers = new Map<Sample, AudioBuffer>();
-let loading = false;
+let loading = false,
+  retries = 0;
 function load() {
   const c = audio();
   if (!c || loading) return;
+  const missing = names.filter((n) => !buffers.has(n));
+  if (!missing.length) return;
   loading = true;
-  for (const n of names)
-    fetch(`${import.meta.env.BASE_URL}sfx/${n}.m4a`)
-      .then((r) => r.arrayBuffer())
-      .then((b) => new Promise<AudioBuffer>((ok, bad) => c.decodeAudioData(b, ok, bad)))
-      .then((buf) => buffers.set(n, buf))
-      .catch(() => {});
+  void Promise.all(
+    missing.map((n) =>
+      fetch(`${import.meta.env.BASE_URL}sfx/${n}.m4a`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((b) => new Promise<AudioBuffer>((ok, bad) => c.decodeAudioData(b, ok, bad)))
+        .then((buf) => void buffers.set(n, buf))
+        .catch(() => {}),
+    ),
+  ).then(() => {
+    loading = false;
+    // anything that failed (flaky network, a deploy switching over) is fetched again shortly
+    if (names.some((n) => !buffers.has(n)) && retries++ < 6) setTimeout(load, 4000 * retries);
+  });
 }
 type Voice = { stop: (fade?: number) => void };
 /** Play sample `n` `at` seconds from now; a negative `at` starts it that far into the clip. */
