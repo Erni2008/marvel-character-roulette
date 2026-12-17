@@ -195,7 +195,9 @@ export function onChatMessage(author: { id: string; name: string }, text: string
   const guess = parseGuess(text);
   if (!guess || !round) return;
   // sent before the round opened, or after it was decided (reveal already on its way): ignore
-  if (sentAt < round.openedAt - 1000 || (round.closedAt && sentAt > round.closedAt)) return;
+  // (3 s of slack: the tablet's and YouTube's clocks may disagree a little; the stream itself runs
+  // 5+ s behind, so nobody in chat has seen the reveal within that window)
+  if (sentAt < round.openedAt - 3000 || (round.closedAt && sentAt > round.closedAt + 3000)) return;
   if (round.seen.has(author.id)) return;
   round.tries++;
   if (!isRightAnswer(guess, round.answers)) {
@@ -339,7 +341,8 @@ function take(page: YtPage) {
   }
 }
 /** liveChatMessages.streamList: the server pushes messages for ~10 s per call (5 units) */
-let streamOk = true;
+let streamOk = true,
+  streamFails = 0;
 async function readStream(signal: AbortSignal) {
   const url = `liveChat/messages/stream?liveChatId=${encodeURIComponent(link!.chatId)}&part=snippet,authorDetails&maxResults=500${pageToken ? `&pageToken=${pageToken}` : ''}`;
   const { key } = chatConfig();
@@ -463,12 +466,18 @@ async function loop() {
           const began = Date.now();
           try {
             await readStream(ctrl.signal);
+            streamFails = 0;
             // the server holds a stream ~10 s; one that ends at once must not turn into a hot loop
             await wait(3000 - (Date.now() - began), ctrl.signal);
           } catch (e) {
-            // the streaming endpoint is not available to this key/browser: poll instead
-            if (e instanceof ApiError && (e.code === 404 || e.code === 400 || e.code === 501) && !/quota|limit|key/i.test(e.reason)) streamOk = false;
-            else throw e;
+            if (ctrl.signal.aborted || (e as Error)?.name === 'AbortError') throw e;
+            // The streaming endpoint is newer: if this key, browser or network won't serve it (an API
+            // refusal, or a fetch that fails outright, e.g. blocked cross-site), poll instead.
+            // Quota and "stream ended" are real answers and go to the normal error handling.
+            const real = e instanceof ApiError && /quota|limit|liveChat|notLive/i.test(e.reason);
+            if (real) throw e;
+            if (++streamFails >= 2 || e instanceof ApiError) streamOk = false;
+            else await wait(1500, ctrl.signal);
           }
         } else await readPoll(ctrl.signal);
         backoff = 0;
