@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { gpuInfo, inObs, setViewerLowQuality, viewerLowQuality } from '../app/obs';
+import { gpuInfo, inObs, reportDiag, setViewerLowQuality, viewerLowQuality } from '../app/obs';
 import { audioRunning, startAudioNow } from '../fx/sound';
 
 const diag = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fps');
@@ -15,6 +15,11 @@ export default function ViewerHud({ standby, t }: { standby: boolean; t: (en: st
     [low, setLow] = useState(viewerLowQuality),
     [sound, setSound] = useState(audioRunning);
   useEffect(() => {
+    // drawn by the CPU (OBS or Chrome without hardware acceleration): light graphics from the start
+    if (gpu.software && !viewerLowQuality()) {
+      setViewerLowQuality();
+      setLow(true);
+    }
     let raf = 0,
       frames = 0,
       from = performance.now(),
@@ -25,6 +30,7 @@ export default function ViewerHud({ standby, t }: { standby: boolean; t: (en: st
       if (now - from >= 2000) {
         const f = (frames * 1000) / (now - from);
         setFps(Math.round(f));
+        reportDiag({ fps: Math.round(f), gpu: gpu.name, software: gpu.software, lite: viewerLowQuality(), inObs });
         // two slow windows in a row (after start-up settles): lighter graphics for the rest
         slow = f < 45 && now - started > 5000 ? slow + 1 : 0;
         if (slow >= 2 && !viewerLowQuality()) {

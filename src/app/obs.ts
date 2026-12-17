@@ -24,6 +24,7 @@ type Msg =
   | { t: 'ui'; k: string; v: unknown; now: number }
   | { t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number }
   | { t: 'ping'; c: number }
+  | { t: 'diag'; d: ViewerDiag }
   | { t: 'pong'; c: number; h: number; now?: number };
 
 const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('obs') : null;
@@ -57,7 +58,9 @@ export function setUi(k: string, v: unknown) {
 }
 
 /* ------------------------------------------------------------------ status (both sides) */
-export type LinkStatus = { state: 'off' | 'connecting' | 'ready' | 'error'; viewers: number; detail?: string };
+/** what OBS reports about itself: lets the tablet warn when the stream can't run smoothly */
+export type ViewerDiag = { fps: number; gpu: string; software: boolean; lite: boolean; inObs: boolean; at?: number };
+export type LinkStatus = { state: 'off' | 'connecting' | 'ready' | 'error'; viewers: number; detail?: string; diag?: ViewerDiag };
 let status: LinkStatus = { state: 'off', viewers: 0 };
 const statusListeners = new Set<() => void>();
 function setStatus(s: Partial<LinkStatus>) {
@@ -163,6 +166,7 @@ export async function startHost() {
       const m = raw as Msg;
       heard.set(c, Date.now());
       if (m?.t === 'ping') c.send({ t: 'pong', c: m.c, h: Date.now() } satisfies Msg);
+      else if (m?.t === 'diag') setStatus({ diag: { ...m.d, at: Date.now() } });
     });
     const drop = () => {
       conns = conns.filter((x) => x !== c);
@@ -242,8 +246,19 @@ let viewerLow = false;
 /** the mirror measured too few frames: it switches to the light graphics for good */
 export const viewerLowQuality = () => viewerLow;
 export function setViewerLowQuality() {
+  if (viewerLow) return;
   viewerLow = true;
   document.documentElement.dataset.quality = 'low';
+  document.documentElement.dataset.lite = '1';
+  // Without a graphics card every moving pixel is redrawn by the CPU. The endless decorative loops
+  // (breathing heroes, glow pulses, drifting beams, spinning emblems) are what costs: freeze them
+  // where they are. The game's own motion (draw, wheel, reveal, card flips) keeps playing.
+  const freeze = () => {
+    for (const a of document.getAnimations())
+      if (a.playState === 'running' && a.effect?.getTiming().iterations === Infinity) a.pause();
+  };
+  freeze();
+  setInterval(freeze, 400);
 }
 /** which GPU draws this page; "software" when the browser renders without the graphics card */
 export function gpuInfo(): { name: string; software: boolean } {
@@ -255,6 +270,13 @@ export function gpuInfo(): { name: string; software: boolean } {
   } catch {
     return { name: 'no WebGL', software: true };
   }
+}
+let viewerConn: DataConnection | null = null,
+  lastDiag: ViewerDiag | null = null;
+/** OBS: tell the tablet how this page runs (frame rate, graphics card) */
+export function reportDiag(d: ViewerDiag) {
+  lastDiag = d;
+  if (viewerConn?.open) viewerConn.send({ t: 'diag', d } satisfies Msg);
 }
 let clockOffset = 0,
   bestRtt = Infinity,
@@ -282,6 +304,8 @@ export async function startViewer(onState: (s: Snapshot) => void) {
     c.on('open', () => {
       alive = true;
       clearTimeout(timer);
+      viewerConn = c;
+      if (lastDiag) c.send({ t: 'diag', d: lastDiag } satisfies Msg);
       setStatus({ state: 'ready', viewers: 1 });
       bestRtt = Infinity;
       const ping = () => c.open && c.send({ t: 'ping', c: Date.now() } satisfies Msg);

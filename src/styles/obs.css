@@ -108,3 +108,22 @@
 .secret-answer .sa-text small { font: 800 clamp(13px, 1.1vw, 17px) var(--cond, 'Roboto Condensed'), sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: #ff6b74; }
 /* tablet: shown-to-viewers confirmation */
 .secret-done { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; font: 800 12px var(--cond, 'Roboto Condensed'), sans-serif; letter-spacing: 0.16em; color: #2fe38a; background: rgba(47, 227, 138, 0.1); border: 1px solid rgba(47, 227, 138, 0.45); }
+/* light mode: the home line-up is dimmed with opacity over the dark stage, not a per-frame filter */
+[data-lite] .tl-img { opacity: 0.42; }
+[data-lite] .tl-c .tl-img { opacity: 0.5; }
+/* Light mode of the OBS mirror (no graphics card): glow/blur filters are redrawn by the CPU on every
+ * frame something moves under them — drop them, the cards' own art already carries the glow. Kept:
+ * the greyed "time's up" card. */
+[data-lite] *:not(.guess-card-wrap), [data-lite] *::before, [data-lite] *::after { filter: none !important; }
+[data-lite] .stage-beam, [data-lite] .bg-beam, [data-lite] .bg-embers, [data-lite] .ts-fog { display: none !important; }
+[data-lite] .guess-card-wrap::before { animation: none !important; filter: none !important; opacity: 0.6; }
+.obs-badge.slow i { background: #ff5a5f; box-shadow: 0 0 8px #ff5a5f; }
+.obs-badge.slow { color: #ffd2d4; border-color: rgba(255, 90, 95, 0.5); }
+.obs-perf { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; font-size: 0.88rem; }
+.obs-perf p { margin: 0; }
+.obs-perf ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.obs-perf small { opacity: 0.55; font: 600 0.72rem ui-monospace, Menlo, monospace; word-break: break-all; }
+.obs-perf.good { background: rgba(47, 227, 138, 0.08); border: 1px solid rgba(47, 227, 138, 0.35); }
+.obs-perf.good b { color: #2fe38a; }
+.obs-perf.bad { background: rgba(255, 90, 95, 0.1); border: 1px solid rgba(255, 90, 95, 0.45); }
+.obs-perf.bad b { color: #ff8a8e; }

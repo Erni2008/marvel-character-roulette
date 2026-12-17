@@ -687,8 +687,10 @@ export function playRevealGL(
   const w = host.clientWidth,
     h = host.clientHeight,
     aspect = w / h;
-  // the OBS mirror goes out as 1080p: rendering above 1:1 there only costs frames
-  r.setPixelRatio(isViewer ? 1 : Math.min(lowQuality ? 1.25 : 2, window.devicePixelRatio || 1));
+  // the OBS mirror goes out as 1080p: rendering above 1:1 there only costs frames; without a
+  // graphics card (light mode) the CPU shades every pixel, so it renders at 0.45 and scales up
+  const lite = isViewer && document.documentElement.dataset.lite === '1';
+  r.setPixelRatio(lite ? 0.45 : isViewer ? 1 : Math.min(lowQuality ? 1.25 : 2, window.devicePixelRatio || 1));
   r.setSize(w, h, false);
   r.domElement.className = 'rfx-gl';
   host.appendChild(r.domElement);
@@ -1267,6 +1269,7 @@ export function playRevealGL(
     compMat.uniforms.uBloom.value = 0.3;
   };
 
+  if (lite) degrade();
   const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   let raf = 0,
     t0 = 0,
@@ -1283,8 +1286,10 @@ export function playRevealGL(
       if (slowFrames > 10 && !degraded) {
         degrade();
         slowFrames = 0;
-      } else if (slowFrames > 10 && degraded && r.getPixelRatio() > 1.25) {
-        r.setPixelRatio(1.25);
+      } else if (slowFrames > 10 && degraded && r.getPixelRatio() > (isViewer ? 0.6 : 1.25)) {
+        // step the output resolution down: 2 → 1.25 → 0.85 → 0.6
+        const p = r.getPixelRatio();
+        r.setPixelRatio(p > 1.25 ? 1.25 : p > 0.85 ? 0.85 : 0.6);
         r.setSize(w, h, false);
         slowFrames = 0;
       }

@@ -263,10 +263,16 @@ function Dialog({ pwa }: { pwa: ReturnType<typeof usePWA> }) {
 function ObsBadge({ t }: { t: (en: string, ru: string) => string }) {
   const link = useSyncExternalStore(subscribeStatus, getLinkStatus);
   if (link.state === 'off') return null;
-  const live = link.viewers > 0;
+  const live = link.viewers > 0,
+    d = live && link.diag && Date.now() - (link.diag.at ?? 0) < 15000 ? link.diag : null,
+    slow = !!d && (d.software || d.fps < 45);
   return (
-    <span className={`obs-badge ${live ? 'live' : 'wait'}`} title={live ? t('OBS is receiving the game', 'OBS получает игру') : t('OBS is not connected', 'OBS не подключён')}>
-      <i /> OBS
+    <span
+      className={`obs-badge ${live ? 'live' : 'wait'} ${slow ? 'slow' : ''}`}
+      title={live ? t('OBS is receiving the game', 'OBS получает игру') : t('OBS is not connected', 'OBS не подключён')}
+    >
+      <i /> OBS{d ? ` · ${d.fps} FPS` : ''}
+      {d?.software ? ` · ${t('no GPU — see Settings', 'без видеокарты — см. Настройки')}` : ''}
     </span>
   );
 }

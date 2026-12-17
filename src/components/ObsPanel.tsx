@@ -48,6 +48,42 @@ export default function ObsPanel({ t }: { t: (en: string, ru: string) => string 
       <span className={`obs-state ${state}`}>
         <i /> {label}
       </span>
+      {on && status.viewers > 0 && status.diag && (
+        <div className={`obs-perf ${status.diag.software || status.diag.fps < 45 ? 'bad' : 'good'}`}>
+          <b>
+            {t('OBS runs at', 'OBS работает на')} {status.diag.fps} FPS
+          </b>
+          {status.diag.software ? (
+            <>
+              <p>
+                {t(
+                  'OBS draws without the graphics card, so the 3D reveals can’t reach 60 FPS (the game has switched to light graphics). Fix it once on the stream PC:',
+                  'OBS рисует без видеокарты, поэтому 3D-раскрытия не дотягивают до 60 FPS (игра уже включила облегчённую графику). Исправь один раз на компьютере стрима:',
+                )}
+              </p>
+              <ol>
+                {status.diag.inObs ? (
+                  <>
+                    <li>{t('OBS → Settings → Advanced → Sources: tick “Enable Browser Source Hardware Acceleration”.', 'OBS → Настройки → Расширенные → Источники: отметь «Включить аппаратное ускорение источника браузера».')}</li>
+                    <li>{t('Restart OBS.', 'Перезапусти OBS.')}</li>
+                    <li>{t('Laptop with two GPUs: Windows Settings → Display → Graphics → OBS → High performance.', 'Ноутбук с двумя видеокартами: Параметры Windows → Дисплей → Графика → OBS → «Высокая производительность».')}</li>
+                  </>
+                ) : (
+                  <>
+                    <li>{t('Chrome → Settings → System → turn on “Use graphics acceleration when available”.', 'Chrome → Настройки → Система → включи «Использовать графическое ускорение (при наличии)».')}</li>
+                    <li>{t('Restart Chrome.', 'Перезапусти Chrome.')}</li>
+                  </>
+                )}
+              </ol>
+            </>
+          ) : status.diag.fps < 45 ? (
+            <p>{t('The stream PC is busy: close heavy programs or lower OBS output to 1080p 60.', 'Компьютер стрима перегружен: закрой тяжёлые программы или поставь в OBS вывод 1080p 60.')}</p>
+          ) : (
+            <p>{t('Graphics card in use — smooth.', 'Видеокарта работает — всё плавно.')}</p>
+          )}
+          <small>{status.diag.gpu}</small>
+        </div>
+      )}
       {on && (
         <>
           <div className="obs-url">
