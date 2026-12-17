@@ -109,8 +109,10 @@ export function hostEnabled() {
 }
 let peer: Peer | null = null,
   conns: DataConnection[] = [],
+  heartbeat: ReturnType<typeof setInterval> | null = null,
   lastState: Snapshot | null = null,
   retry: ReturnType<typeof setTimeout> | null = null;
+const heard = new Map<DataConnection, number>();
 function send(m: Msg) {
   for (const c of conns) if (c.open) c.send(m);
 }
@@ -132,6 +134,18 @@ export async function startHost() {
   if (peer || !hostEnabled()) return;
   const p = new Peer(peerId(hostRoom()), { debug: 0 });
   peer = p;
+  keepAwake(true);
+  if (!heartbeat)
+    heartbeat = setInterval(() => {
+      const now = Date.now();
+      for (const c of [...conns])
+        if (now - (heard.get(c) ?? now) > 15000) {
+          c.close();
+          conns = conns.filter((x) => x !== c);
+          heard.delete(c);
+          setStatus({ viewers: conns.length });
+        }
+    }, 5000);
   p.on('open', () => setStatus({ state: 'ready' }));
   p.on('connection', (c) => {
     c.on('open', () => {
@@ -139,13 +153,17 @@ export async function startHost() {
       setStatus({ viewers: conns.length });
       c.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
     });
-    // clock sync: the mirror measures the round trip and sets its clock to the tablet's
+    // clock sync: the mirror measures the round trip and sets its clock to the tablet's; the pings
+    // double as a heartbeat (a mirror that went quiet is dropped)
+    heard.set(c, Date.now());
     c.on('data', (raw) => {
       const m = raw as Msg;
+      heard.set(c, Date.now());
       if (m?.t === 'ping') c.send({ t: 'pong', c: m.c, h: Date.now() } satisfies Msg);
     });
     const drop = () => {
       conns = conns.filter((x) => x !== c);
+      heard.delete(c);
       setStatus({ viewers: conns.length });
     };
     c.on('close', drop);
@@ -175,11 +193,44 @@ export function stopHost() {
     /* optional */
   }
   if (retry) clearTimeout(retry);
+  if (heartbeat) clearInterval(heartbeat);
+  heartbeat = null;
+  keepAwake(false);
   peer?.destroy();
   peer = null;
   conns = [];
+  heard.clear();
   setStatus({ state: 'off', viewers: 0, detail: undefined });
 }
+/* The tablet must not dim or sleep while it feeds the stream (Screen Wake Lock: iOS 16.4+, Chrome).
+ * The lock is dropped by the system whenever the page is hidden, so it is taken again on return. */
+let wake: { release: () => Promise<void> } | null = null,
+  wantAwake = false;
+function keepAwake(on: boolean) {
+  wantAwake = on;
+  if (!on) {
+    void wake?.release().catch(() => {});
+    wake = null;
+    return;
+  }
+  const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+  if (!wake && nav.wakeLock && document.visibilityState === 'visible')
+    nav.wakeLock
+      .request('screen')
+      .then((l) => {
+        wake = l;
+        (l as unknown as EventTarget).addEventListener?.('release', () => (wake = null));
+      })
+      .catch(() => {});
+}
+if (typeof document !== 'undefined' && !isViewer)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !hostEnabled()) return;
+    if (wantAwake) keepAwake(true);
+    // back from the background (iOS suspends the page): get the link up again right away
+    if (!peer || peer.destroyed) void startHost();
+    else if (peer.disconnected) peer.reconnect();
+  });
 
 /* ------------------------------------------------------------------ viewer (OBS) */
 /** true inside an OBS Browser Source (OBS injects window.obsstudio); false in a normal browser */
@@ -223,19 +274,32 @@ export async function startViewer(onState: (s: Snapshot) => void) {
         connect();
       }
     }, 6000);
-    let pinger: ReturnType<typeof setInterval> | null = null;
+    let pinger: ReturnType<typeof setInterval> | null = null,
+      lastRx = Date.now();
     c.on('open', () => {
       alive = true;
       clearTimeout(timer);
       setStatus({ state: 'ready', viewers: 1 });
       bestRtt = Infinity;
       const ping = () => c.open && c.send({ t: 'ping', c: Date.now() } satisfies Msg);
-      // a quick burst for a precise start, then a slow keep-alive
+      // a quick burst for a precise start, then a keep-alive that also detects a dead link: a
+      // connection can die without any 'close' (tablet asleep, Wi-Fi switch) and OBS would freeze
       [0, 150, 300, 450, 600].forEach((d) => setTimeout(ping, d));
-      pinger = setInterval(ping, 5000);
+      lastRx = Date.now();
+      pinger = setInterval(() => {
+        if (Date.now() - lastRx > 6500) {
+          c.close();
+          lost();
+          return;
+        }
+        ping();
+      }, 2000);
     });
     c.on('data', (raw) => {
+      // test hook: simulate a link that died without a 'close'
+      if (import.meta.env.DEV && (window as unknown as { __obsDeaf?: boolean }).__obsDeaf) return;
       const m = raw as Msg;
+      lastRx = Date.now();
       if (m?.t === 'pong') {
         const now = Date.now(),
           rtt = now - m.c;

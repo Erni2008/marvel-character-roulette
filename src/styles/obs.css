@@ -28,3 +28,8 @@
 .obs-diag { position: fixed; left: 12px; bottom: 10px; z-index: 9400; max-width: min(760px, 92vw); padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,0.55); color: rgba(255,255,255,0.75); font: 600 12px ui-monospace, Menlo, monospace; pointer-events: none; }
 .obs-diag b { display: block; margin-top: 4px; color: #ffd27a; font-weight: 700; }
 .obs-diag.warn { background: rgba(120,10,15,0.85); color: #fff; }
+.obs-badge { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 8000; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px; border-radius: 999px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); font: 800 10px Cond, 'Roboto Condensed', sans-serif; letter-spacing: 0.14em; pointer-events: none; }
+.obs-badge i { width: 7px; height: 7px; border-radius: 50%; background: #f3c56b; }
+.obs-badge.live i { background: #2fe38a; box-shadow: 0 0 8px #2fe38a; }
+.obs-badge.wait i { animation: obs-pulse 1.2s ease-in-out infinite; }

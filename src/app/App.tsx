@@ -258,6 +258,17 @@ function Dialog({ pwa }: { pwa: ReturnType<typeof usePWA> }) {
     </m.div>
   );
 }
+/** tablet only: a small live indicator while OBS mode is on (never part of the stream) */
+function ObsBadge({ t }: { t: (en: string, ru: string) => string }) {
+  const link = useSyncExternalStore(subscribeStatus, getLinkStatus);
+  if (link.state === 'off') return null;
+  const live = link.viewers > 0;
+  return (
+    <span className={`obs-badge ${live ? 'live' : 'wait'}`} title={live ? t('OBS is receiving the game', 'OBS получает игру') : t('OBS is not connected', 'OBS не подключён')}>
+      <i /> OBS
+    </span>
+  );
+}
 /** OBS mirror placeholder: while the tablet is away, or on screens only the operator needs */
 function ObsStandby({ t, kind }: { t: (en: string, ru: string) => string; kind: 'waiting' | 'pause' }) {
   return (
@@ -290,6 +301,16 @@ function Experience() {
   useEffect(() => {
     if (isViewer && link.state === 'ready' && catalogReady) setSynced(true);
   }, [link.state, catalogReady]);
+  // a short drop (Wi-Fi blip, tablet woke up) keeps the last picture on air while the link comes
+  // back; only a tablet gone for a while puts the stand-by screen up
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    if (!isViewer) return;
+    if (link.state === 'ready') return setAway(false);
+    const id = setTimeout(() => setAway(true), 15000);
+    return () => clearTimeout(id);
+  }, [link.state]);
+  const standby = isViewer && (!synced || away);
   useEffect(() => setVolume(settings.master * settings.effects), [settings.master, settings.effects]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -374,8 +395,9 @@ function Experience() {
           </AnimatePresence>
         </main>
         <AnimatePresence>{modal && <Dialog pwa={pwa} />}</AnimatePresence>
-        {isViewer && (!synced || link.state !== 'ready') && <ObsStandby t={t} kind="waiting" />}
-        {isViewer && <ViewerHud t={t} standby={!synced || link.state !== 'ready' || ['settings', 'gallery', 'stats', 'crystals'].includes(screen)} />}
+        {standby && <ObsStandby t={t} kind="waiting" />}
+        {isViewer && <ViewerHud t={t} standby={standby || ['settings', 'gallery', 'stats', 'crystals'].includes(screen)} />}
+        {!isViewer && <ObsBadge t={t} />}
         <div className="notifications" aria-live="polite" hidden={isViewer}>
           {g.toast && (
             <div className="notice">
