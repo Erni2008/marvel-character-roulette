@@ -3,6 +3,7 @@ import { motionValue, useMotionValue } from 'motion/react';
 import { cardShufflePose, DECK_SIZE } from '../domain/shuffle';
 import { selectionProgress, wheelStopAngle } from '../domain/game';
 import type { Character, SelectionMethod } from '../domain/game';
+import { rng } from '../domain/seed';
 /** Share of the roulette timeline spent spinning; the rest is the reveal. */
 const WHEEL_END = 0.9;
 /** How many heroes ride on the game wheel: few enough that every face reads at a glance. */
@@ -29,6 +30,8 @@ interface Options {
   continueToGuess: () => void;
   motion: boolean;
   restored: boolean;
+  /** round seed: the wheel order comes from it, so the OBS mirror builds the same wheel */
+  seed?: string;
 }
 /**
  * Game wheel motion: snappy spin-up, then a cubic ease-out that stops exactly at the end
@@ -51,6 +54,7 @@ export function useSelectionSequence({
   continueToGuess,
   motion,
   restored,
+  seed,
 }: Options) {
   const progress = useMotionValue(restored ? 1 : 0),
     rotation = useMotionValue(0),
@@ -87,10 +91,11 @@ export function useSelectionSequence({
     const winner = options.current.prepare();
     setCharacter(winner);
     // Every enabled character is on the wheel, in a fresh order each round.
+    const random = seed ? rng(`${seed}:${winner.id}:wheel`) : Math.random;
     const shuffled = <T,>(a: T[]) => {
       const r = [...a];
       for (let i = r.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(random() * (i + 1));
         [r[i], r[j]] = [r[j], r[i]];
       }
       return r;

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion as m } from 'motion/react';
 import { Eye, EyeOff, Layers, X } from 'lucide-react';
-import { useState } from 'react';
+import { useShared } from '../app/useShared';
 import { createPortal } from 'react-dom';
 import { HOLD_SLOTS } from '../domain/game';
 import type { Character } from '../domain/game';
@@ -28,9 +28,10 @@ export default function HeldTray({
   onOpen?: () => void;
   motion: boolean;
 }) {
-  const [open, setOpen] = useState(false),
-    [peek, setPeek] = useState(false),
-    [picked, setPicked] = useState<string | null>(null);
+  // shared with the OBS mirror: the stream sees the deck open, the peek and the chosen card
+  const [open, setOpen] = useShared('held.open', false),
+    [peek, setPeek] = useShared('held.peek', false),
+    [picked, setPicked] = useShared<string | null>('held.picked', null);
   const close = () => {
     setOpen(false);
     setPeek(false);

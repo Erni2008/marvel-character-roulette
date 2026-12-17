@@ -1,0 +1,240 @@
+/**
+ * OBS mode: the tablet runs the game ("host"); OBS loads the game with `?obs=<room>` as a Browser
+ * Source ("viewer"). The viewer is a read-only mirror: the host streams its state (screen, session,
+ * settings) and the few UI states that live inside screens (useShared) over a direct WebRTC data
+ * channel; animations and sounds play locally in OBS. PeerJS's free broker only introduces the two.
+ * Nothing of the game shows on the streamer's monitors: the mirror lives inside OBS.
+ */
+import type { DataConnection, Peer } from 'peerjs';
+import type { GameSession, Screen, Statistics } from '../domain/game';
+import type { Settings } from '../domain/settings';
+import type { Modal } from './Store';
+
+export interface Snapshot {
+  screen: Screen;
+  session: GameSession | null;
+  settings: Settings;
+  modal: Modal;
+  statistics: Statistics;
+  revealBg: string;
+  crystalSound: string;
+}
+type Msg = { t: 'state'; s: Snapshot; now: number } | { t: 'ui'; k: string; v: unknown; now: number } | { t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number };
+
+const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('obs') : null;
+/** the room this page mirrors (OBS browser source), or null on the tablet */
+export const viewerRoom = param && /^[a-z0-9]{6,32}$/i.test(param) ? param.toLowerCase() : null;
+export const isViewer = !!viewerRoom;
+const peerId = (room: string) => `mcr-obs-v1-${room}`;
+
+/* ------------------------------------------------------------------ shared UI state */
+const ui = new Map<string, unknown>();
+const uiListeners = new Set<() => void>();
+const notifyUi = () => uiListeners.forEach((f) => f());
+export function subscribeUi(f: () => void) {
+  uiListeners.add(f);
+  return () => void uiListeners.delete(f);
+}
+export function getUi<T>(k: string, fallback: T): T {
+  return ui.has(k) ? (ui.get(k) as T) : fallback;
+}
+/** host: set and send a UI value; viewer: ignored (the host owns everything) */
+export function setUi(k: string, v: unknown) {
+  if (isViewer) return;
+  ui.set(k, v);
+  notifyUi();
+  // keep the table small: drop keys of finished rounds
+  if (ui.size > 60) for (const key of [...ui.keys()].slice(0, ui.size - 60)) ui.delete(key);
+  send({ t: 'ui', k, v, now: Date.now() });
+}
+
+/* ------------------------------------------------------------------ status (both sides) */
+export type LinkStatus = { state: 'off' | 'connecting' | 'ready' | 'error'; viewers: number; detail?: string };
+let status: LinkStatus = { state: 'off', viewers: 0 };
+const statusListeners = new Set<() => void>();
+function setStatus(s: Partial<LinkStatus>) {
+  status = { ...status, ...s };
+  statusListeners.forEach((f) => f());
+}
+export const getLinkStatus = () => status;
+export function subscribeStatus(f: () => void) {
+  statusListeners.add(f);
+  return () => void statusListeners.delete(f);
+}
+
+/* ------------------------------------------------------------------ host (tablet) */
+const ROOM_KEY = 'roulette.obs.room',
+  ON_KEY = 'roulette.obs.on';
+export function hostRoom(): string {
+  try {
+    let r = localStorage.getItem(ROOM_KEY);
+    if (!r || !/^[a-z0-9]{6,32}$/.test(r)) {
+      const a = new Uint8Array(12);
+      crypto.getRandomValues(a);
+      r = [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+      localStorage.setItem(ROOM_KEY, r);
+    }
+    return r;
+  } catch {
+    return 'roulette00';
+  }
+}
+/** a fresh room: old OBS links stop working */
+export function newHostRoom() {
+  try {
+    localStorage.removeItem(ROOM_KEY);
+  } catch {
+    /* optional */
+  }
+  const on = hostEnabled();
+  stopHost();
+  const r = hostRoom();
+  if (on) startHost();
+  return r;
+}
+export function obsLink(room = hostRoom()) {
+  return `${location.origin}${location.pathname}?obs=${room}`;
+}
+export function hostEnabled() {
+  try {
+    return localStorage.getItem(ON_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+let peer: Peer | null = null,
+  conns: DataConnection[] = [],
+  lastState: Snapshot | null = null,
+  retry: ReturnType<typeof setTimeout> | null = null;
+function send(m: Msg) {
+  for (const c of conns) if (c.open) c.send(m);
+}
+export function publishState(s: Snapshot) {
+  if (isViewer) return;
+  lastState = s;
+  send({ t: 'state', s, now: Date.now() });
+}
+export async function startHost() {
+  if (isViewer) return;
+  try {
+    localStorage.setItem(ON_KEY, '1');
+  } catch {
+    /* optional */
+  }
+  if (peer) return;
+  setStatus({ state: 'connecting', viewers: 0, detail: undefined });
+  const { Peer } = await import('peerjs');
+  if (peer || !hostEnabled()) return;
+  const p = new Peer(peerId(hostRoom()), { debug: 0 });
+  peer = p;
+  p.on('open', () => setStatus({ state: 'ready' }));
+  p.on('connection', (c) => {
+    c.on('open', () => {
+      conns.push(c);
+      setStatus({ viewers: conns.length });
+      c.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
+    });
+    const drop = () => {
+      conns = conns.filter((x) => x !== c);
+      setStatus({ viewers: conns.length });
+    };
+    c.on('close', drop);
+    c.on('error', drop);
+  });
+  p.on('disconnected', () => {
+    // lost the broker (network blip): existing OBS links keep working, new ones need it back
+    if (peer === p && !p.destroyed) setTimeout(() => peer === p && !p.destroyed && p.reconnect(), 2000);
+  });
+  p.on('error', (e: Error & { type?: string }) => {
+    if (peer !== p) return;
+    // our id is still held by a previous page of this tablet (reload): try again shortly
+    const again = e.type === 'unavailable-id' || e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed';
+    setStatus({ state: 'error', detail: e.type });
+    if (again) {
+      p.destroy();
+      peer = null;
+      conns = [];
+      retry = setTimeout(() => void startHost(), 4000);
+    }
+  });
+}
+export function stopHost() {
+  try {
+    localStorage.setItem(ON_KEY, '0');
+  } catch {
+    /* optional */
+  }
+  if (retry) clearTimeout(retry);
+  peer?.destroy();
+  peer = null;
+  conns = [];
+  setStatus({ state: 'off', viewers: 0, detail: undefined });
+}
+
+/* ------------------------------------------------------------------ viewer (OBS) */
+let clockOffset = 0;
+/** the tablet's wall clock, as seen from here (both clocks may disagree by seconds) */
+export const hostNow = () => Date.now() + clockOffset;
+export async function startViewer(onState: (s: Snapshot) => void) {
+  if (!viewerRoom) return;
+  setStatus({ state: 'connecting' });
+  const { Peer } = await import('peerjs');
+  let p: Peer | null = null;
+  const connect = () => {
+    if (!p || p.destroyed || p.disconnected) return;
+    const c = p.connect(peerId(viewerRoom), { reliable: true });
+    let alive = false;
+    const timer = setTimeout(() => {
+      if (!alive) {
+        c.close();
+        connect();
+      }
+    }, 6000);
+    c.on('open', () => {
+      alive = true;
+      clearTimeout(timer);
+      setStatus({ state: 'ready', viewers: 1 });
+    });
+    c.on('data', (raw) => {
+      const m = raw as Msg;
+      if (typeof m?.now === 'number') clockOffset = m.now - Date.now();
+      if (m.t === 'hello') {
+        ui.clear();
+        for (const [k, v] of m.ui) ui.set(k, v);
+        notifyUi();
+        if (m.s) onState(m.s);
+      } else if (m.t === 'state') onState(m.s);
+      else if (m.t === 'ui') {
+        ui.set(m.k, m.v);
+        notifyUi();
+      }
+    });
+    const lost = () => {
+      clearTimeout(timer);
+      if (!alive) return;
+      alive = false;
+      setStatus({ state: 'connecting', viewers: 0 });
+      setTimeout(connect, 1500);
+    };
+    c.on('close', lost);
+    c.on('error', lost);
+  };
+  const boot = () => {
+    p = new Peer({ debug: 0 });
+    p.on('open', connect);
+    // the tablet is not there yet (app closed, OBS mode off): keep knocking
+    p.on('error', (e: Error & { type?: string }) => {
+      if (e.type === 'peer-unavailable') {
+        setStatus({ state: 'connecting', viewers: 0 });
+        setTimeout(connect, 2500);
+      } else {
+        setStatus({ state: 'error', detail: e.type });
+        p?.destroy();
+        setTimeout(boot, 3000);
+      }
+    });
+    p.on('disconnected', () => p && !p.destroyed && setTimeout(() => p?.reconnect(), 2000));
+  };
+  boot();
+}
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __obs: () => LinkStatus }).__obs = () => status;

@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RevealFx, randomReveal } from '../components/RevealFx';
+import { CRYSTAL_INTROS, REVEALS, REVEAL_BGS, RevealFx, getRevealBg } from '../components/RevealFx';
+import { pickNoRepeat, roundSeed } from '../domain/seed';
+import { useShared } from '../app/useShared';
+import { isViewer } from '../app/obs';
 import { isFullBody } from '../domain/fullBody';
-import type { RevealId } from '../components/RevealFx';
+import type { RevealBg, RevealId } from '../components/RevealFx';
 import { motion as m } from 'motion/react';
 import { characterName, wheelIndexAtPointer } from '../domain/game';
 import { asset, identity } from '../domain/identity';
@@ -24,11 +27,34 @@ export default function Selection() {
       continueToGuess: enterGuess,
       motion,
       restored: snapshot.phase === 'revealed',
+      // not the hero: on the tablet it is drawn only after this mounts
+      seed: `${snapshot.sessionId}:${snapshot.round}:${snapshot.method}`,
     }),
     isWheel = snapshot.method === 'roulette';
   // Scripted, not random: heroes whose art shows the whole figure get the crystal + 3D location
   // cinematic; heroes cut off by their art (no legs, half a figure) are revealed on the card.
   const cinematic = isFullBody(seq.character?.imagePath);
+  // Everything this round shows is derived from the round itself, so the OBS mirror shows the same.
+  const sid = snapshot.sessionId,
+    rnd = snapshot.round,
+    choice = useMemo(() => {
+      const pref = getRevealBg();
+      return {
+        reveal: pickNoRepeat(REVEALS.map((r) => r.id), sid, rnd, 'reveal') as RevealId,
+        intro: pickNoRepeat(CRYSTAL_INTROS.map((c) => c.id), sid, rnd, 'intro'),
+        bg: (pref === 'random' ? pickNoRepeat(REVEAL_BGS.map((b) => b.id), sid, rnd, 'bg') : pref) as RevealBg,
+        shuffle: (pickNoRepeat([0, 1, 2], sid, rnd, 'shuffle') + 0.5) / 3,
+      };
+    }, [sid, rnd]);
+  // "Skip animation" pressed on the tablet skips in OBS too
+  const [skips, setSkips] = useShared(`sel.skip:${sid}:${rnd}:${snapshot.method}`, 0),
+    skip = useCallback(() => {
+      setSkips((n) => n + 1);
+      seq.skip();
+    }, [setSkips, seq.skip]);
+  useEffect(() => {
+    if (isViewer && skips > 0) seq.skip();
+  }, [skips, seq.skip]);
   const progressBar = useRef<HTMLDivElement>(null),
     pointer = useRef<HTMLDivElement>(null),
     liveImg = useRef<HTMLImageElement>(null),
@@ -118,7 +144,7 @@ export default function Selection() {
   useEffect(() => {
     if (seq.stage === 1) {
       if (isWheel) sfx.whoosh();
-      else stopShuffle.current = sfx.riffle();
+      else stopShuffle.current = sfx.riffle(choice.shuffle);
     }
     if (seq.stage >= 2 && stopShuffle.current) {
       stopShuffle.current();
@@ -133,10 +159,10 @@ export default function Selection() {
     if (seq.frontVisible && !isWheel) sfx.flip();
   }, [seq.frontVisible, isWheel]);
   useEffect(() => {
-    const primary = () => (seq.ready ? enterGuess() : seq.skip());
+    const primary = () => (seq.ready ? enterGuess() : skip());
     window.addEventListener('roulette:primary', primary);
     return () => window.removeEventListener('roulette:primary', primary);
-  }, [seq.ready, seq.skip, enterGuess]);
+  }, [seq.ready, skip, enterGuess]);
   const winner = identity(seq.character);
   const revealed = seq.stage >= 3 || seq.ready;
   // Big random reveal animation, once per round (not when the round was restored already revealed).
@@ -145,9 +171,9 @@ export default function Selection() {
   useEffect(() => {
     if (revealed && seq.character && motion && !fxPlayed.current) {
       fxPlayed.current = true;
-      if (cinematic) setFx(randomReveal());
+      if (cinematic) setFx(choice.reveal);
     }
-  }, [revealed, seq.character, motion, cinematic]);
+  }, [revealed, seq.character, motion, cinematic, choice.reveal]);
   const endFx = useCallback(() => setFx(null), []);
   return (
     <section
@@ -245,7 +271,7 @@ export default function Selection() {
           <m.div className="progress-fill" style={{ scaleX: seq.progress }} />
           <div className="progress-segments" />
         </div>
-        <button className="sequence-skip" onClick={seq.ready ? enterGuess : seq.skip}>
+        <button className="sequence-skip" onClick={seq.ready ? enterGuess : skip}>
           {seq.ready ? (
             t('CONTINUE', 'ПРОДОЛЖИТЬ')
           ) : (
@@ -256,7 +282,7 @@ export default function Selection() {
           )}
         </button>
       </div>
-      {fx && seq.character && <RevealFx variant={fx} character={seq.character} language={settings.language} onDone={endFx} />}
+      {fx && seq.character && <RevealFx variant={fx} intro={choice.intro} bg={choice.bg} seed={roundSeed({ ...snapshot, character: seq.character })} character={seq.character} language={settings.language} onDone={endFx} />}
       <span className="selection-result-id" data-testid="selection-result" data-wheel-index={seq.selectedIndex}>
         {seq.ready && seq.character ? characterName(seq.character, settings.language) : ''}
       </span>

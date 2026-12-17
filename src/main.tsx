@@ -1,3 +1,4 @@
+import './app/storageNamespace';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
@@ -6,6 +7,7 @@ import './styles/pro.css';
 import './styles/custom.css';
 import './styles/reveal.css';
 import './styles/perf.css';
+import './styles/obs.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

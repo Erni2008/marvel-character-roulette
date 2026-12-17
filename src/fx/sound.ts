@@ -28,6 +28,11 @@ export function setVolume(v: number) {
   level = Math.max(0, Math.min(1, v));
   if (out) out.gain.value = level;
 }
+/** OBS mirror: no one ever taps it, and OBS allows sound without a tap: start right away */
+export function startAudioNow() {
+  audio();
+  load();
+}
 export function unlockAudio() {
   // Creating the AudioContext and decoding the samples costs ~100+ ms on a Mac: do it while the app
   // is idle after start-up, so the first tap only has to resume an existing context.
@@ -299,9 +304,9 @@ const shuffles: (() => H[])[] = [
 ];
 let lastShuffle = -1;
 /** One of the shuffle performances at random, never the same twice in a row. */
-function shuffle(): Voice[] {
-  let k = Math.floor(Math.random() * shuffles.length);
-  if (k === lastShuffle) k = (k + 1 + Math.floor(Math.random() * (shuffles.length - 1))) % shuffles.length;
+function shuffle(pick?: number): Voice[] {
+  let k = Math.floor((pick ?? Math.random()) * shuffles.length);
+  if (pick === undefined && k === lastShuffle) k = (k + 1 + Math.floor(Math.random() * (shuffles.length - 1))) % shuffles.length;
   lastShuffle = k;
   return shuffles[k]().filter((x): x is Voice => !!x);
 }
@@ -316,8 +321,9 @@ export const sfx = {
     play('place', 0.9, 1, 0.12);
   },
   /** Card shuffle; returns a stopper so the sound ends exactly when the deck settles. */
-  riffle: () => {
-    const v = shuffle();
+  /** `pick` (0..1) chooses the performance: the round seed passes it so OBS plays the same one */
+  riffle: (pick?: number) => {
+    const v = shuffle(pick);
     return () => v.forEach((h) => h.stop(0.08));
   },
   slide: () => play(Math.random() < 0.5 ? 'slide1' : 'slide2', 0.7, vary(0.1)),

@@ -674,13 +674,13 @@ export function playRevealGL(
   variant: RevealId,
   colors: { a: string; b: string; glow: string },
   lowQuality: boolean,
-  opts: { intro?: CrystalIntro; style?: CrystalStyle; bg?: RevealBg; sideFade?: number; warm?: () => void; onStart?: (now: number) => void } = {},
+  opts: { intro?: CrystalIntro; style?: CrystalStyle; bg?: RevealBg; sideFade?: number; warm?: () => void; onStart?: (now: number) => void; rng?: () => number } = {},
 ): (() => void) | null {
   const intro: CrystalIntro = opts.intro ?? 'shatter',
     style: CrystalStyle =
       opts.style ??
       (import.meta.env.DEV ? (window as unknown as { __crysStyle?: CrystalStyle }).__crysStyle : undefined) ??
-      STYLES[Math.floor(Math.random() * STYLES.length)];
+      STYLES[Math.floor((opts.rng ?? Math.random)() * STYLES.length)];
   const r = renderer();
   if (!r) return null;
   const w = host.clientWidth,
@@ -891,7 +891,7 @@ export function playRevealGL(
   // the game crystal artwork (7★ / Titan) — used whenever it is loaded; the prism cluster is the fallback
   const artPick = crystalArts.filter(Boolean),
     forcedArt = import.meta.env.DEV ? (window as unknown as { __forceArt?: number }).__forceArt : undefined,
-    art = artPick.length ? (forcedArt !== undefined ? (artPick[forcedArt] ?? artPick[0]) : Math.random() < 0.35 && artPick[1] ? artPick[1] : artPick[0]) : null;
+    art = artPick.length ? (forcedArt !== undefined ? (artPick[forcedArt] ?? artPick[0]) : (opts.rng ?? Math.random)() < 0.35 && artPick[1] ? artPick[1] : artPick[0]) : null;
   let artMat: THREE.ShaderMaterial | null = null,
     artShardMat: THREE.ShaderMaterial | null = null,
     artTex: THREE.Texture | null = null;

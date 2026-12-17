@@ -31,6 +31,10 @@ import type {
   Statistics,
 } from '../domain/game';
 import { defaults, loadSettings, SETTINGS_KEY, validateSettings } from '../domain/settings';
+import { hostEnabled, isViewer, publishState, startHost, startViewer } from './obs';
+import { getRevealBg, setRevealBg } from '../components/RevealFx';
+import { getCrystalSound, setCrystalSound } from '../fx/sound';
+import type { CrystalSoundId } from '../fx/sound';
 import type { Settings } from '../domain/settings';
 const SESSION_KEY = 'roulette.session.v3',
   STATS_KEY = 'roulette.stats.v3';
@@ -157,11 +161,11 @@ const Context = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(() => loadSettings()),
     [settings, setSettings] = useState(loaded.settings),
-    [session, setSession] = useState(recoverSession),
+    [session, setSession] = useState(() => (isViewer ? null : recoverSession())),
     [statistics, setStatistics] = useState(recoverStats),
     [characters, setCharacters] = useState<Character[]>(builtInCharacters),
     [catalogReady, setCatalogReady] = useState(false),
-    [screen, setScreen] = useState<Screen>(() => readScreen(recoverSession())),
+    [screen, setScreen] = useState<Screen>(() => (isViewer ? 'home' : readScreen(recoverSession()))),
     [settingsReturn, setSettingsReturn] = useState<Screen>('home'),
     [modal, setModal] = useState<Modal>(null),
     [toast, setToast] = useState<string | null>(loaded.error),
@@ -181,6 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const commit = useCallback((next: GameSession | null) => {
     sessionRef.current = next;
     setSession(next);
+    if (isViewer) return; // the OBS mirror never touches the tablet's saved game
     try {
       if (next) localStorage.setItem(SESSION_KEY, JSON.stringify(next));
       else localStorage.removeItem(SESSION_KEY);
@@ -233,7 +238,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [t]);
   useEffect(() => {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      if (!isViewer) localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     } catch {
       setToast(
         t(
@@ -265,6 +270,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const id = setTimeout(() => setToast(null), 5500);
     return () => clearTimeout(id);
   }, [toast]);
+  // ---- OBS mode. Tablet: stream the state to the OBS mirror. Mirror: follow it, never act.
+  useEffect(() => {
+    if (!isViewer && hostEnabled()) void startHost();
+  }, []);
+  useEffect(() => {
+    if (isViewer) return;
+    const id = setTimeout(
+      () => publishState({ screen, session, settings, modal, statistics, revealBg: getRevealBg(), crystalSound: getCrystalSound() }),
+      15,
+    );
+    return () => clearTimeout(id);
+  }, [screen, session, settings, modal, statistics]);
+  useEffect(() => {
+    if (!isViewer) return;
+    void startViewer((snap) => {
+      try {
+        if (snap.revealBg) setRevealBg(snap.revealBg as Parameters<typeof setRevealBg>[0]);
+        if (snap.crystalSound) setCrystalSound(snap.crystalSound as CrystalSoundId);
+      } catch {
+        /* optional */
+      }
+      sessionRef.current = snap.session;
+      setSession(snap.session);
+      setSettings(snap.settings);
+      setStatistics(snap.statistics);
+      setModal(snap.modal);
+      setScreen(snap.screen);
+    });
+  }, []);
   const update = useCallback(
     (patch: Partial<Settings>) => setSettings((s) => validateSettings({ ...s, ...patch })),
     [],
@@ -428,7 +462,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
   const value = useMemo<Store>(
-    () => ({
+    () => (isViewer ? { ...mirrorActions, settings, session, statistics, characters: pool, catalogReady, screen, modal, toast: null, setToast, motion, active: true, t, prepare: () => sessionRef.current?.character ?? pool[0] } : {
       settings,
       update,
       importSettings,
@@ -459,7 +493,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       motion,
       active,
       t,
-    }),
+    }) as Store,
     [
       settings,
       update,
@@ -493,6 +527,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
+const noop = () => {};
+/** in the OBS mirror every action is the tablet's to take: these do nothing */
+const mirrorActions = {
+  update: noop,
+  importSettings: noop,
+  finish: noop,
+  navigate: noop,
+  back: noop,
+  openSettings: noop,
+  start: noop,
+  switchMethod: noop,
+  reveal: noop,
+  enterGuess: noop,
+  settle: () => false,
+  postpone: noop,
+  resumeHeld: noop,
+  advance: noop,
+  saveElapsed: noop,
+  resetStatistics: noop,
+  setModal: noop,
+};
 export function useGame() {
   const s = useContext(Context);
   if (!s) throw Error('Game context is unavailable.');

@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion as m } from 'motion/react';
 import { ChevronLeft, Download, Share2, VideoOff, X } from 'lucide-react';
@@ -12,7 +12,8 @@ import {
 import ScreenTransition from '../components/ScreenTransition';
 import { usePWA } from '../hooks/usePWA';
 import { roundKey } from '../domain/game';
-import { setVolume, unlockAudio } from '../fx/sound';
+import { setVolume, startAudioNow, unlockAudio } from '../fx/sound';
+import { getLinkStatus, isViewer, subscribeStatus } from './obs';
 import Home from '../screens/Home';
 import SelectMode from '../screens/SelectMode';
 import Selection from '../screens/Selection';
@@ -256,6 +257,16 @@ function Dialog({ pwa }: { pwa: ReturnType<typeof usePWA> }) {
     </m.div>
   );
 }
+/** OBS mirror placeholder: while the tablet is away, or on screens only the operator needs */
+function ObsStandby({ t, kind }: { t: (en: string, ru: string) => string; kind: 'waiting' | 'pause' }) {
+  return (
+    <div className={`obs-standby ${kind}`}>
+      <BrandEmblem />
+      <h1 className="metallic-title">{kind === 'waiting' ? t('STAND BY', 'СЕЙЧАС НАЧНЁМ') : t('BE RIGHT BACK', 'СКОРО ПРОДОЛЖИМ')}</h1>
+      <span>{kind === 'waiting' ? t('Waiting for the tablet…', 'Ждём подключения планшета…') : t('The host is setting things up', 'Ведущий готовит следующий раунд')}</span>
+    </div>
+  );
+}
 function Loading() {
   return (
     <div className="cinematic-loading">
@@ -272,7 +283,12 @@ function Experience() {
   useEffect(() => {
     main.current?.focus({ preventScroll: true });
   }, [screen]);
-  useEffect(() => unlockAudio(), []);
+  useEffect(() => (isViewer ? startAudioNow() : unlockAudio()), []);
+  const link = useSyncExternalStore(subscribeStatus, getLinkStatus),
+    [synced, setSynced] = useState(false);
+  useEffect(() => {
+    if (isViewer && link.state === 'ready' && catalogReady) setSynced(true);
+  }, [link.state, catalogReady]);
   useEffect(() => setVolume(settings.master * settings.effects), [settings.master, settings.effects]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -308,7 +324,7 @@ function Experience() {
   return (
     <MotionConfig reducedMotion={motion ? 'never' : 'always'}>
       <div
-        className={`app-shell screen-${screen} ${settings.stream ? 'stream-presentation' : ''} ${active ? '' : 'is-inactive'}`}
+        className={`app-shell screen-${screen} ${isViewer ? 'obs-viewer' : ''} ${settings.stream ? 'stream-presentation' : ''} ${active ? '' : 'is-inactive'}`}
         style={
           {
             '--safe-margin': `${settings.safeMargin}%`,
@@ -329,8 +345,10 @@ function Experience() {
                   <Home />
                 ) : screen === 'modes' ? (
                   <SelectMode />
+                ) : isViewer && ['settings', 'gallery', 'stats', 'crystals'].includes(screen) ? (
+                  <ObsStandby t={t} kind="pause" />
                 ) : screen === 'draw' ? (
-                  catalogReady ? (
+                  catalogReady && (!isViewer || session?.character) ? (
                     <Selection key={session?.method} />
                   ) : (
                     <Loading />
@@ -355,7 +373,8 @@ function Experience() {
           </AnimatePresence>
         </main>
         <AnimatePresence>{modal && <Dialog pwa={pwa} />}</AnimatePresence>
-        <div className="notifications" aria-live="polite">
+        {isViewer && (!synced || link.state !== 'ready') && <ObsStandby t={t} kind="waiting" />}
+        <div className="notifications" aria-live="polite" hidden={isViewer}>
           {g.toast && (
             <div className="notice">
               <span>{g.toast}</span>
@@ -392,8 +411,8 @@ function Experience() {
             </div>
           )}
         </div>
-        {pwa.offline && <span className="offline-indicator">{t('OFFLINE', 'ОФЛАЙН')}</span>}
-        {!['home', 'modes', 'guess'].includes(screen) && (
+        {pwa.offline && !isViewer && <span className="offline-indicator">{t('OFFLINE', 'ОФЛАЙН')}</span>}
+        {!isViewer && !['home', 'modes', 'guess'].includes(screen) && (
           <button className="escape-back" onClick={back} aria-label={t('Back', 'Назад')}>
             <ChevronLeft size={14} />
           </button>

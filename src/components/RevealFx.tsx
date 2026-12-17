@@ -1,3 +1,4 @@
+import { rng } from '../domain/seed';
 import { sideFade } from '../domain/fullBody';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -94,10 +95,13 @@ export function RevealFx({
   onDone,
   intro: forcedIntro,
   bg,
+  seed,
 }: {
   intro?: CrystalIntroId;
   /** location override (preview); the game uses the background chosen in Settings */
   bg?: RevealBg;
+  /** round seed: the crystal's look comes from it (same on the tablet and in OBS) */
+  seed?: string;
   variant: RevealId;
   character: Character;
   language: Language;
@@ -129,7 +133,7 @@ export function RevealFx({
         if (!alive || !host.current) return;
         const low = document.documentElement.dataset.quality === 'low';
         dispose = gl.webglAvailable()
-          ? gl.playRevealGL(host.current, heroPic, variant, id, low, { intro, bg: bg ?? bgUsed, sideFade: sideFade(character.imagePath), onStart: (t) => playCrystalReveal(CRYSTAL_S, LAND[variant], intro, undefined, t) })
+          ? gl.playRevealGL(host.current, heroPic, variant, id, low, { intro, bg: bg ?? bgUsed, sideFade: sideFade(character.imagePath), rng: seed ? rng(`${seed}:crystal`) : undefined, onStart: (t) => playCrystalReveal(CRYSTAL_S, LAND[variant], intro, undefined, t) })
           : null;
         setState(dispose ? 'gl' : 'css');
       })

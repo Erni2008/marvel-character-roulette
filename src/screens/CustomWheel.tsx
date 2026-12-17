@@ -1,3 +1,5 @@
+import { useShared } from '../app/useShared';
+import { isViewer, setUi } from '../app/obs';
 import { ArrowLeft, Check, ImageOff, ImagePlus, ListX, Pencil, Plus, RotateCw, Shuffle, Sparkles, Trash2, Undo2, X, Search } from 'lucide-react';
 import '../styles/champField.css';
 import { AnimatePresence, motion as m, useMotionValue } from 'motion/react';
@@ -71,7 +73,16 @@ export default function CustomWheel() {
   const wheelWrap = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
 
-  useEffect(() => saveCustomWheel(storage, state), [state]);
+  // OBS mirror: the tablet sends its list; the mirror shows it and never saves it
+  const [mirrorState] = useShared<CustomWheelState | null>('cw.state', null);
+  useEffect(() => {
+    if (isViewer) {
+      if (mirrorState) setState(mirrorState);
+    } else {
+      saveCustomWheel(storage, state);
+      setUi('cw.state', state);
+    }
+  }, [state, mirrorState]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   // Every hero the app knows (including ones disabled in the deck); new heroes match automatically.
@@ -285,8 +296,40 @@ export default function CustomWheel() {
     });
   }, [rotation]);
 
+  /** run one spin to `index` (shared by the tablet and the OBS mirror) */
+  const runSpin = useCallback(
+    (entries: CustomEntry[], index: number, start: number, end: number) => {
+      cancelAnimationFrame(frame.current);
+      resetWheelResult();
+      setEditing(null);
+      rotation.set(start);
+      setRest(end);
+      setSpinning(true);
+      sfx.whoosh();
+      const duration = motion ? SPIN_MS : 900,
+        t0 = performance.now();
+      const finish = () => {
+        rotation.set(end);
+        wheelWrap.current?.style.setProperty('--spd', '0');
+        setSpinning(false);
+        setWinnerIndex(index);
+        setResult(entries[index]);
+        sfx.thunk();
+        window.setTimeout(() => sfx.reveal(), 120);
+      };
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / duration);
+        rotation.set(start + (end - start) * (motion ? wheelSpin(p) : p * (2 - p)));
+        if (p < 1) frame.current = requestAnimationFrame(tick);
+        else finish();
+      };
+      frame.current = requestAnimationFrame(tick);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [rotation, motion],
+  );
   const spin = useCallback(() => {
-    if (state.entries.length < MIN_SPIN_ENTRIES || spinning) return;
+    if (isViewer || state.entries.length < MIN_SPIN_ENTRIES || spinning) return;
     // "Remove the winner" takes the previous winner off before the next spin.
     let entries = state.entries;
     if (result && state.removeWinner) {
@@ -298,36 +341,22 @@ export default function CustomWheel() {
         return;
       }
     }
-    resetWheelResult();
-    setEditing(null);
     const n = entries.length,
       index = fairIndex(n),
       start = ((rotation.get() % 360) + 360) % 360,
       end = wheelStopAngle(index, n, motion ? 8 : 2);
-    rotation.set(start);
-    setRest(end);
-    setSpinning(true);
-    sfx.whoosh();
-    const duration = motion ? SPIN_MS : 900,
-      t0 = performance.now();
-    const finish = () => {
-      rotation.set(end);
-      wheelWrap.current?.style.setProperty('--spd', '0');
-      setSpinning(false);
-      setWinnerIndex(index);
-      setResult(entries[index]);
-      sfx.thunk();
-      window.setTimeout(() => sfx.reveal(), 120);
-    };
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / duration);
-      rotation.set(start + (end - start) * (motion ? wheelSpin(p) : p * (2 - p)));
-      if (p < 1) frame.current = requestAnimationFrame(tick);
-      else finish();
-    };
-    frame.current = requestAnimationFrame(tick);
+    setUi('cw.spin', { id: Date.now(), entries, index, start, end });
+    runSpin(entries, index, start, end);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.entries, state.removeWinner, spinning, result, rotation, motion]);
+  }, [state.entries, state.removeWinner, spinning, result, rotation, motion, runSpin]);
+  // OBS mirror: replay each spin the tablet makes
+  const [spinEvt] = useShared<{ id: number; entries: CustomEntry[]; index: number; start: number; end: number } | null>('cw.spin', null),
+    seenSpin = useRef(spinEvt?.id ?? 0);
+  useEffect(() => {
+    if (!isViewer || !spinEvt || spinEvt.id === seenSpin.current) return;
+    seenSpin.current = spinEvt.id;
+    runSpin(spinEvt.entries, spinEvt.index, spinEvt.start, spinEvt.end);
+  }, [spinEvt, runSpin]);
 
   const removeResult = () => {
     if (!result) return;

@@ -11,6 +11,8 @@ import type { CSSProperties } from 'react';
 import { Burst, CharacterCard, MetallicButton } from '../components/Cinematic';
 import { identity } from '../domain/identity';
 import { sfx } from '../fx/sound';
+import { useShared } from '../app/useShared';
+import { hostNow, isViewer } from '../app/obs';
 const rise = {
   hide: { opacity: 0, y: 22 },
   show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 170, damping: 20 } },
@@ -38,7 +40,11 @@ export default function Guess() {
     timer.pause();
     settle('correct', remaining(), key);
   }, [timer, settle, key]);
-  const [exit, setExit] = useState<null | 'miss' | 'later'>(null);
+  const [exit, setExit] = useShared<null | 'miss' | 'later'>(`guess.exit:${key}`, null);
+  // OBS mirror: the 'not guessed' sound is played by the tablet's action, so play it here on the mirrored exit
+  useEffect(() => {
+    if (isViewer && exit === 'miss') sfx.fail();
+  }, [exit]);
   const skip = useCallback(() => {
     if (exit) return;
     timer.pause();
@@ -93,12 +99,21 @@ export default function Guess() {
       window.removeEventListener('roulette:later', later);
     };
   }, [isSettled, next, timer.toggle, correct, skip, later]);
+  // OBS mirror: the clock follows the tablet's saved time (tablet's wall clock, offset-corrected)
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!isViewer || !s.runningAt || isSettled) return;
+    const id = setInterval(() => setTick((n) => n + 1), 250);
+    return () => clearInterval(id);
+  }, [s.runningAt, isSettled]);
+  const mirrorSeconds = Math.floor((s.elapsed + (s.runningAt ? Math.max(0, hostNow() - s.runningAt) : 0)) / 1000),
+    running = isViewer ? !!s.runningAt && !isSettled : timer.running;
   const shown = isSettled ? s.remaining : timer.remaining;
   useEffect(() => {
     /* stopwatch: no countdown beeps */
   }, []);
   // no time limit: the clock just counts how long this hero has taken (h:mm:ss past an hour)
-  const spent = isSettled ? s.duration - shown : timer.seconds,
+  const spent = isSettled ? s.duration - shown : isViewer ? mirrorSeconds : timer.seconds,
     clock =
       spent >= 3600
         ? `${Math.floor(spent / 3600)}:${String(Math.floor(spent / 60) % 60).padStart(2, '0')}:${String(spent % 60).padStart(2, '0')}`
@@ -110,8 +125,7 @@ export default function Guess() {
   }, [isSettled, s.outcome]);
   const id = identity(s.character);
   const cls = heroClass(s.character),
-    [hintFor, setHintFor] = useState<string | null>(null),
-    hintOpen = hintFor === key;
+    [hintOpen, setHintOpen] = useShared(`guess.hint:${key}`, false);
   const outcomeText =
     s.outcome === 'correct'
       ? t('CORRECT!', 'ВЕРНО!')
@@ -200,7 +214,7 @@ export default function Guess() {
             variants={rise}
             className={`class-hint ${hintOpen ? 'open' : ''}`}
             style={{ '--cls': CLASS_INFO[cls].color } as CSSProperties}
-            onClick={() => setHintFor(hintOpen ? null : key)}
+            onClick={() => setHintOpen(!hintOpen)}
             aria-expanded={hintOpen}
           >
             {hintOpen ? (
@@ -213,10 +227,10 @@ export default function Guess() {
           </m.button>
         )}
         <m.div variants={rise} className="guess-timer">
-          <button className={`stopwatch ${timer.running ? 'is-running' : ''} ${isSettled ? 'is-settled' : ''}`} onClick={timer.toggle} disabled={isSettled} aria-label={timer.running ? t('Pause', 'Пауза') : t('Resume', 'Продолжить')}>
+          <button className={`stopwatch ${running ? 'is-running' : ''} ${isSettled ? 'is-settled' : ''}`} onClick={timer.toggle} disabled={isSettled} aria-label={running ? t('Pause', 'Пауза') : t('Resume', 'Продолжить')}>
             <span className="sw-label">{isSettled ? t('GUESSED IN', 'УГАДАНО ЗА') : t('TIME ON THIS HERO', 'ВРЕМЯ НА ГЕРОЯ')}</span>
             <span className="sw-time" role="timer">{clock}</span>
-            {!isSettled && <span className="sw-icon">{timer.running ? <Pause size={14} /> : <Play size={14} />}</span>}
+            {!isSettled && <span className="sw-icon">{running ? <Pause size={14} /> : <Play size={14} />}</span>}
           </button>
           <button className="finish-session" onClick={() => { timer.pause(); game.finish(isSettled ? s.remaining : remaining()); }}>
             <Flag size={14} /> {t('FINISH & RESULTS', 'ЗАВЕРШИТЬ И ИТОГИ')}

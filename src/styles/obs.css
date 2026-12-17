@@ -1,0 +1,25 @@
+/* OBS mirror (?obs=…): a picture only — nothing to click, no cursor, no app chrome */
+.obs-viewer, .obs-viewer * { cursor: none !important; }
+.obs-viewer main, .obs-viewer .dialog-backdrop, .obs-viewer .held-modal-shade { pointer-events: none !important; }
+.obs-viewer .skip-link { display: none; }
+.obs-standby {
+  position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; align-content: center; gap: 18px;
+  text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, #2a0a10 0%, #0b0508 55%, #050307 100%);
+}
+.obs-standby.pause { position: relative; inset: auto; min-height: 100svh; background: none; }
+.obs-standby .brand-emblem { width: 120px; height: 120px; animation: emblem-spin 3.2s linear infinite; }
+.obs-standby h1 { font-size: clamp(2.2rem, 5vw, 4.4rem); letter-spacing: 0.06em; margin: 0; }
+.obs-standby span { font: 700 clamp(0.9rem, 1.6vw, 1.2rem) Cond, 'Roboto Condensed', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: #f3c56b; opacity: 0.85; }
+/* settings: OBS link panel */
+.obs-link { display: grid; gap: 10px; margin-top: 10px; }
+.obs-link .obs-url { display: flex; gap: 8px; align-items: center; }
+.obs-link input { flex: 1; min-width: 0; font: 600 0.85rem ui-monospace, Menlo, monospace; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: #fff; }
+.obs-link .obs-state { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.08em; font-size: 0.8rem; text-transform: uppercase; }
+.obs-link .obs-state i { width: 10px; height: 10px; border-radius: 50%; background: #777; box-shadow: 0 0 0 3px rgba(255,255,255,0.06); }
+.obs-link .obs-state.ready i { background: #2fe38a; box-shadow: 0 0 10px #2fe38a; }
+.obs-link .obs-state.live i { background: #e62429; box-shadow: 0 0 12px #e62429; animation: obs-pulse 1.4s ease-in-out infinite; }
+.obs-link .obs-state.connecting i, .obs-link .obs-state.error i { background: #f3c56b; }
+.obs-link ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9rem; opacity: 0.9; }
+.obs-link .obs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.obs-link button.small { padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-weight: 700; }
+@keyframes obs-pulse { 50% { opacity: 0.45; } }

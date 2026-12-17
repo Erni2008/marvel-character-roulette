@@ -8,6 +8,7 @@ import { CRYSTAL_SOUNDS, getCrystalSound, setCrystalSound, soundCheck } from '..
 import type { CrystalSoundId } from '../fx/sound';
 import { useGame } from '../app/Store';
 import { CinematicPanel, MetallicButton } from '../components/Cinematic';
+import ObsPanel from '../components/ObsPanel';
 import type { Settings as SettingsType } from '../domain/settings';
 export default function Settings() {
   const { settings: s, update, t, back, setModal, importSettings, setToast, characters } = useGame(),
@@ -142,6 +143,16 @@ export default function Settings() {
             <Maximize />
             {t('FULLSCREEN', 'ПОЛНЫЙ ЭКРАН')}
           </MetallicButton>
+        </CinematicPanel>
+        <CinematicPanel>
+          <h2 className="metallic-title">{t('OBS STREAM', 'ТРАНСЛЯЦИЯ В OBS')}</h2>
+          <p>
+            {t(
+              'The tablet sends the game straight into OBS. The streamer has nothing on his monitors to peek at.',
+              'Планшет передаёт игру прямо в OBS. У стримера на мониторах игры нет, подсмотреть героя негде.',
+            )}
+          </p>
+          <ObsPanel t={t} />
         </CinematicPanel>
         <CinematicPanel>
           <h2 className="metallic-title">{t('PRESENTATION', 'ПРЕЗЕНТАЦИЯ')}</h2>
