@@ -36,7 +36,10 @@ export function usePWA() {
     window.addEventListener('appinstalled', onInstalled);
     const onChunk = (event: Event) => {
       event.preventDefault();
-      setError('A new version is available. Reload to recover this screen; your session is saved.');
+      // a chunk of an older build is gone: reload into the new one right away unless a round is running
+      const busy = ['draw', 'guess', 'summary', 'custom'].includes(document.documentElement.dataset.screen ?? '');
+      if (!busy) location.reload();
+      else setError('A new version is available. Reload to recover this screen; your session is saved.');
     };
     window.addEventListener('vite:preloadError', onChunk);
     const id = setInterval(

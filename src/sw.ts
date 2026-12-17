@@ -17,7 +17,9 @@ registerRoute(
 self.addEventListener('message', (e) => {
   if (e.data?.type === 'SKIP_WAITING') void self.skipWaiting();
 });
-self.addEventListener('install', () => void self.skipWaiting());
+// No skipWaiting() on install: a new version must WAIT, so the page sees it (workbox 'waiting'), and
+// applies it with a reload when no round is running (usePWA). Skipping here took control silently:
+// open apps kept running old code while the old cached chunks were deleted under them.
 clientsClaim();
 // Future PNGs load only when selected, with a bounded same-origin offline cache.
 self.addEventListener('fetch', (event) => {
