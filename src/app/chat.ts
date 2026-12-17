@@ -18,7 +18,8 @@ export interface ChatConfig {
   key: string;
 }
 const CFG_KEY = 'roulette.chat.v1',
-  BOARD_KEY = 'roulette.chat.board.v1',
+  BOARD_KEY = 'roulette.chat.board.v2',
+  ROUND_KEY = 'roulette.chat.round.v1',
   QUOTA_KEY = 'roulette.chat.quota.v1';
 export function chatConfig(): ChatConfig {
   try {
@@ -155,16 +156,37 @@ export interface ChatRow {
   firsts: number;
 }
 const POINTS = [3, 2];
-let round: (ChatRound & { answers: string[]; seen: Set<string> }) | null = null,
-  board: { sessionId: string; rows: Record<string, ChatRow> } = loadBoard();
+/** the stream's "day": a stream that runs past midnight is still the same stream (cut at 6:00) */
+const streamDay = () => new Date(Date.now() - 6 * 3600e3).toLocaleDateString('sv');
+type Round = ChatRound & { answers: string[]; seen: Set<string> };
+let round: Round | null = loadRound(),
+  board: { day: string; rows: Record<string, ChatRow> } = loadBoard();
+/** the chat's top runs for the whole stream (all games of the evening), not one game */
 function loadBoard() {
   try {
     const b = JSON.parse(localStorage.getItem(BOARD_KEY) || 'null');
-    if (b && typeof b.sessionId === 'string' && b.rows) return b;
+    if (b && b.day === streamDay() && b.rows) return b;
   } catch {
     /* fresh */
   }
-  return { sessionId: '', rows: {} };
+  return { day: streamDay(), rows: {} };
+}
+/** the open round survives a reload of the app (who already got it, no double points) */
+function loadRound(): Round | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(ROUND_KEY) || 'null');
+    if (r && typeof r.key === 'string' && Array.isArray(r.seen)) return { ...r, seen: new Set(r.seen) };
+  } catch {
+    /* none */
+  }
+  return null;
+}
+function saveRound() {
+  try {
+    localStorage.setItem(ROUND_KEY, JSON.stringify(round ? { ...round, seen: [...round.seen] } : null));
+  } catch {
+    /* optional */
+  }
 }
 export function topRows(n = 10): ChatRow[] {
   return Object.values(board.rows)
@@ -180,6 +202,7 @@ function publishBoard() {
   setUi('chat.board', topRows(10));
 }
 function publishRound() {
+  saveRound();
   if (!round) return;
   const { answers: _a, seen: _s, ...pub } = round;
   void _a;
@@ -187,7 +210,7 @@ function publishRound() {
   setUi('chat.round', { ...pub, guessers: pub.guessers.slice(0, 12) } satisfies ChatRound);
 }
 export function resetBoard() {
-  board = { sessionId: board.sessionId, rows: {} };
+  board = { day: streamDay(), rows: {} };
   publishBoard();
 }
 /** one chat message (from YouTube or the test box) */
@@ -208,6 +231,9 @@ export function onChatMessage(author: { id: string; name: string }, text: string
   const place = round.guessers.length;
   round.guessers.push({ id: author.id, name: author.name.slice(0, 32), at: Date.now() });
   round.count++;
+  if (board.day !== streamDay()) board = { day: streamDay(), rows: {} };
+  // the first real viewer to score clears the names typed in the settings' test box
+  if (!author.id.startsWith('test-')) for (const id of Object.keys(board.rows)) if (id.startsWith('test-')) delete board.rows[id];
   const row = (board.rows[author.id] ??= { id: author.id, name: author.name, pts: 0, hits: 0, firsts: 0 });
   row.name = author.name.slice(0, 32);
   row.pts += POINTS[place] ?? 1;
@@ -220,10 +246,6 @@ const OPEN: GameSession['phase'][] = ['selecting', 'revealed', 'guessing'];
 /** tablet: follow the game. Opens a round when a hero is drawn, closes it when it is decided. */
 export function syncChat(session: GameSession | null, screen: Screen) {
   if (isViewer) return;
-  if (session && session.sessionId !== board.sessionId) {
-    board = { sessionId: session.sessionId, rows: {} };
-    publishBoard();
-  }
   const key = session ? `${session.sessionId}:${session.round}` : '';
   const open = !!session?.character && OPEN.includes(session.phase) && (screen === 'draw' || screen === 'guess');
   if (open && session?.character) {
@@ -236,10 +258,10 @@ export function syncChat(session: GameSession | null, screen: Screen) {
     round.closedAt = Date.now();
     round.outcome = session.outcome;
     publishRound();
+    // answers typed just before the round was decided are still on their way: read 8 s more
+    setTimeout(pump, 8100);
   }
   roundOpen = open;
-  // answers typed just before the round was decided are still on their way: read 8 s more
-  if (round?.closedAt) setTimeout(pump, 8100);
   pump();
 }
 function sameHero(answers: string[], c: Character) {
@@ -502,6 +524,7 @@ async function loop() {
 if (typeof window !== 'undefined' && !isViewer) {
   setUi('chat.on', chatConfig().on);
   setUi('chat.board', topRows(10));
+  publishRound();
   pump();
   if (import.meta.env.DEV)
     (window as unknown as { __chat: unknown }).__chat = {

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion as m } from 'motion/react';
 import { MessageCircle, Trophy } from 'lucide-react';
 import { useShared } from '../app/useShared';
 import type { ChatRound, ChatRow } from '../app/chat';
+import { getChatStatus, subscribeChat } from '../app/chat';
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -18,6 +19,7 @@ export default function ChatChip({ roundKey, settled, t }: { roundKey: string; s
     [r] = useShared<ChatRound | null>('chat.round', null),
     [board] = useShared<ChatRow[]>('chat.board', []),
     [open, setOpen] = useState(false),
+    status = useSyncExternalStore(subscribeChat, getChatStatus),
     box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -26,6 +28,13 @@ export default function ChatChip({ roundKey, settled, t }: { roundKey: string; s
     return () => document.removeEventListener('pointerdown', close);
   }, [open]);
   if (!on) return null;
+  // the host must see at once when the chat stopped counting (no key, quota, stream not found)
+  const problem =
+    status.state === 'setup'
+      ? t('Chat: add the API key and channel in Settings', 'Чат: укажи API-ключ и канал в Настройках')
+      : status.state === 'error'
+        ? `${t('Chat', 'Чат')}: ${status.detail ?? t('error', 'ошибка')}`
+        : null;
   const round = r && r.key === roundKey ? r : null,
     guessers = round?.guessers ?? [],
     first = guessers[0],
@@ -33,6 +42,7 @@ export default function ChatChip({ roundKey, settled, t }: { roundKey: string; s
     more = guessers.length - shown.length;
   return (
     <div className="chat-strip-wrap" ref={box}>
+    {problem && <div className="chat-alert" role="alert">⚠ {problem}</div>}
     <button type="button" className={`chat-strip ${guessers.length ? 'has' : ''}`} aria-live="polite" aria-expanded={open} title={t('Chat guesses', 'Чат угадывает')} onClick={() => setOpen(!open)}>
       <span className="cs-head">
         <MessageCircle size={14} /> {t('Chat', 'Чат')} <b>{guessers.length}</b>
@@ -84,7 +94,7 @@ export default function ChatChip({ roundKey, settled, t }: { roundKey: string; s
             {board.length > 0 && (
               <>
                 <h4>
-                  <Trophy size={13} /> {t('Chat top this game', 'Топ чата за игру')}
+                  <Trophy size={13} /> {t('Chat top this stream', 'Топ чата за стрим')}
                 </h4>
                 <ol className="cp-list">
                   {board.slice(0, 10).map((row, i) => (
