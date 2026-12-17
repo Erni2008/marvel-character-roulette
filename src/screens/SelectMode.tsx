@@ -3,9 +3,10 @@ import { ArrowUpRight, ChevronLeft } from 'lucide-react';
 import { motion as m } from 'motion/react';
 import type { SelectionMethod } from '../domain/game';
 import { useGame } from '../app/Store';
+import SecretControls from '../components/SecretControls';
 import { CardFan, MetallicButton, RouletteWheel } from '../components/Cinematic';
 export default function SelectMode() {
-  const { t, navigate, start, motion, catalogReady, characters } = useGame();
+  const { t, navigate, start, motion, catalogReady, characters, session } = useGame();
   const [armed, setArmed] = useState<SelectionMethod | null>(null);
   const activation = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -104,6 +105,7 @@ export default function SelectMode() {
           'Угадывающий отворачивается. Остальные видят ответ.',
         )}
       </p>
+      <SecretControls session={session} t={t} compact className="on-modes" />
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { motion as m } from 'motion/react';
 import { characterName, wheelIndexAtPointer } from '../domain/game';
 import { asset, identity } from '../domain/identity';
 import { FastForward } from 'lucide-react';
+import SecretControls from '../components/SecretControls';
 import { useGame } from '../app/Store';
 import { Burst, CharacterCard, RouletteWheel } from '../components/Cinematic';
 import { useSelectionSequence } from '../hooks/useSelectionSequence';
@@ -291,6 +292,7 @@ export default function Selection() {
         </button>
       </div>
       {fx && seq.character && <RevealFx variant={fx} intro={choice.intro} bg={choice.bg} seed={roundSeed({ ...snapshot, character: seq.character })} character={seq.character} language={settings.language} onDone={endFx} />}
+      <SecretControls session={session} t={t} arm={false} className="on-draw" />
       <span className="selection-result-id" data-testid="selection-result" data-wheel-index={seq.selectedIndex}>
         {seq.ready && seq.character ? characterName(seq.character, settings.language) : ''}
       </span>

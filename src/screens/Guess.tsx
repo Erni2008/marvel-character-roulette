@@ -14,6 +14,7 @@ import { sfx } from '../fx/sound';
 import { useShared } from '../app/useShared';
 import { hostNow, isViewer } from '../app/obs';
 import ChatHud from '../components/ChatHud';
+import SecretControls from '../components/SecretControls';
 import ChatChip from '../components/ChatChip';
 import { isHidden } from '../domain/mystery';
 const rise = {
@@ -247,6 +248,11 @@ export default function Guess() {
               <span>💡 {t('HINT: SHOW CLASS', 'ПОДСКАЗКА: ПОКАЗАТЬ КЛАСС')}</span>
             )}
           </m.button>
+        )}
+        {!isViewer && (
+          <m.div variants={rise}>
+            <SecretControls session={s} t={t} />
+          </m.div>
         )}
         <m.div variants={rise} className="guess-timer">
           <button className={`stopwatch ${running ? 'is-running' : ''} ${isSettled ? 'is-settled' : ''}`} onClick={timer.toggle} disabled={isSettled} aria-label={running ? t('Pause', 'Пауза') : t('Resume', 'Продолжить')}>

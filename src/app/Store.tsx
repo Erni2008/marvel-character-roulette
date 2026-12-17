@@ -33,6 +33,7 @@ import type {
 import { defaults, loadSettings, SETTINGS_KEY, validateSettings } from '../domain/settings';
 import { hostEnabled, isViewer, publishState, startHost, startViewer, viewerLowQuality } from './obs';
 import { syncChat } from './chat';
+import { secretHeroes, syncSecret } from './secret';
 import { useShared } from './useShared';
 import { hideHeroes } from '../domain/mystery';
 import { getRevealBg, setRevealBg } from '../components/RevealFx';
@@ -278,20 +279,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isViewer && hostEnabled()) void startHost();
   }, []);
-  // chat guesses: the tablet opens/closes the chat's round with the game's
+  // chat guesses + secret cards: the tablet opens/closes the chat's round and arms secret cards
   useEffect(() => {
-    if (!isViewer) syncChat(session, screen);
+    if (isViewer) return;
+    syncSecret(session);
+    syncChat(session, screen);
   }, [session, screen]);
-  // OBS mirror with chat guesses on: the open round's hero (and the held ones) stay a mystery on
-  // stream until the round is decided. Set while rendering, so no frame ever shows the real hero.
-  const [chatOn] = useShared('chat.on', false);
+  // OBS mirror: secret heroes (chat guesses on, or hidden by the host) are drawn as mystery cards
+  // until shown. Set while rendering, so no frame ever shows the real hero.
+  const [chatOn] = useShared('chat.on', false),
+    [hideIds] = useShared<string[]>('hide.ids', []),
+    [hideOpen] = useShared<string[]>('hide.open', []),
+    [hideNext] = useShared('hide.next', false);
   const shownSession = useMemo(() => {
     if (!isViewer) return session;
-    const open = !!session && (session.phase === 'selecting' || session.phase === 'revealed' || session.phase === 'guessing');
-    hideHeroes(chatOn && session && session.phase !== 'finished' ? [open ? session.character : null, ...(session.held ?? []).map((h) => h.character)] : []);
+    hideHeroes(secretHeroes(session, chatOn));
     // a new object: screens re-render and pick up the mask change
     return session ? { ...session } : session;
-  }, [session, chatOn]);
+  }, [session, chatOn, hideIds, hideOpen, hideNext]);
   useEffect(() => {
     if (isViewer) return;
     const id = setTimeout(
