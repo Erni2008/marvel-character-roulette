@@ -142,9 +142,14 @@ export default function Guess() {
   const masked = isHidden(s.character),
     wasMasked = useRef(masked);
   const unveil = wasMasked.current && !masked;
+  const [unveiling, setUnveiling] = useState(false);
   useEffect(() => {
-    if (unveil) sfx.flip();
     wasMasked.current = masked;
+    if (!unveil) return;
+    sfx.flip();
+    setUnveiling(true);
+    const id = setTimeout(() => setUnveiling(false), 1600);
+    return () => clearTimeout(id);
   }, [masked, unveil]);
   return (
     <section
@@ -209,6 +214,17 @@ export default function Guess() {
           {isSettled && s.outcome === 'correct' && <i className="guess-win-glow" aria-hidden="true" />}
         </m.div>
         {isSettled && s.outcome === 'correct' && motion && <i className="guess-win-flash" aria-hidden="true" />}
+        {unveiling && motion && (
+          <>
+            <i className="secret-unveil-flash" aria-hidden="true" />
+            <Burst color="#c9a8ff" count={40} />
+          </>
+        )}
+        {isViewer && masked && (
+          <m.span className="secret-pill" initial={motion ? { opacity: 0, y: -10 } : false} animate={{ opacity: 1, y: 0 }}>
+            <i aria-hidden="true">🔒</i> {t('SECRET HERO', 'СЕКРЕТНЫЙ ГЕРОЙ')}
+          </m.span>
+        )}
         {isSettled && (
           <m.div
             className="answer-feedback metallic-title"

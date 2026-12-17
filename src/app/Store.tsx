@@ -35,7 +35,7 @@ import { hostEnabled, isViewer, publishState, startHost, startViewer, viewerLowQ
 import { syncChat } from './chat';
 import { secretHeroes, syncSecret } from './secret';
 import { useShared } from './useShared';
-import { hideHeroes } from '../domain/mystery';
+import { announce, hideHeroes, isHidden } from '../domain/mystery';
 import { getRevealBg, setRevealBg } from '../components/RevealFx';
 import { getCrystalSound, setCrystalSound } from '../fx/sound';
 import type { CrystalSoundId } from '../fx/sound';
@@ -291,8 +291,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [hideIds] = useShared<string[]>('hide.ids', []),
     [hideOpen] = useShared<string[]>('hide.open', []),
     [hideNext] = useShared('hide.next', false);
+  const seenRecords = useRef({ id: '', n: 0 });
   const shownSession = useMemo(() => {
     if (!isViewer) return session;
+    // a secret hero whose round just ended unseen (not guessed, skipped): tell the stream who it was
+    const recs = session?.records ?? [],
+      last = recs[recs.length - 1];
+    if (session && session.sessionId === seenRecords.current.id && recs.length > seenRecords.current.n && last && last.outcome !== 'correct' && isHidden(last.character))
+      announce(last.character, last.outcome);
+    seenRecords.current = { id: session?.sessionId ?? '', n: recs.length };
     hideHeroes(secretHeroes(session, chatOn));
     // a new object: screens re-render and pick up the mask change
     return session ? { ...session } : session;

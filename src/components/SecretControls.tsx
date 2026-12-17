@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { motion as m, AnimatePresence } from 'motion/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
 import { useShared } from '../app/useShared';
 import { getLinkStatus, hostEnabled, isViewer, subscribeStatus } from '../app/obs';
 import { armNext, isSecret, showToViewers } from '../app/secret';
@@ -19,14 +19,20 @@ export default function SecretControls({ session, t, compact = false, arm = true
   useShared<string[]>('hide.ids', []);
   useShared<string[]>('hide.open', []);
   useSyncExternalStore(subscribeStatus, getLinkStatus);
+  const [justShown, setJustShown] = useState<string | null>(null);
+  useEffect(() => {
+    if (!justShown) return;
+    const id = setTimeout(() => setJustShown(null), 2600);
+    return () => clearTimeout(id);
+  }, [justShown]);
   if (isViewer || !hostEnabled()) return null;
   const hero = session?.character ?? null,
     secret = !compact && isSecret(hero, session, chatOn);
   return (
     <div className={`secret-controls ${compact ? 'compact' : ''} ${className}`}>
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="wait">
         {secret && hero && (
-          <m.div className="secret-live" initial={{ opacity: 0, y: -8, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -8, height: 0 }}>
+          <m.div key="live" className="secret-live" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}>
             <span className="secret-state">
               <EyeOff size={16} /> {t('HIDDEN FROM VIEWERS', 'ЗРИТЕЛИ НЕ ВИДЯТ ГЕРОЯ')}
             </span>
@@ -36,10 +42,16 @@ export default function SecretControls({ session, t, compact = false, arm = true
               onClick={() => {
                 sfx.click();
                 showToViewers(hero.id);
+                setJustShown(hero.id);
               }}
             >
               <Eye size={18} /> {t('SHOW TO VIEWERS', 'ПОКАЗАТЬ ЗРИТЕЛЯМ')}
             </button>
+          </m.div>
+        )}
+        {!secret && hero && justShown === hero.id && (
+          <m.div key="done" className="secret-done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+            <Check size={16} /> {t('VIEWERS SEE THE HERO NOW', 'ЗРИТЕЛИ ВИДЯТ ГЕРОЯ')}
           </m.div>
         )}
       </AnimatePresence>
