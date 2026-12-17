@@ -1,11 +1,11 @@
+import { sideFade } from '../domain/fullBody';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Character, Language } from '../domain/game';
 import { characterName } from '../domain/game';
 import { asset, identity } from '../domain/identity';
 import { CLASS_INFO, heroClass } from '../domain/heroClass';
-import { sfx } from '../fx/sound';
-import { playCrystalReveal } from '../fx/cinematic';
+import { playCrystalReveal } from '../fx/sound';
 
 /**
  * Hero reveal. The scene (nebula, volumetric rays, hero materialising with burning edges, rim light,
@@ -26,11 +26,11 @@ export const LAND_S: Record<RevealId, number> = { impact: 0.25, portal: 0.45, do
 /** real seconds the slow-motion after the shatter adds to the timeline */
 export const REVEAL_LAG = 0.14;
 /** how long the hero stays on screen after landing (tap closes earlier) */
-export const HOLD_S = 5.2;
+export const HOLD_S = 6.5;
 const LAND: Record<RevealId, number> = Object.fromEntries(
   Object.entries(LAND_S).map(([k, v]) => [k, CRYSTAL_S + v + REVEAL_LAG]),
 ) as Record<RevealId, number>;
-export const REVEAL_MS = 5200; // upper bound; each reveal uses LAND + HOLD
+export const REVEAL_MS = 8200; // upper bound; each reveal uses LAND + HOLD
 
 export const CRYSTAL_INTROS = [
   { id: 'shatter', en: 'Shatter', ru: 'Взрыв' },
@@ -46,29 +46,37 @@ export const CRYSTAL_SRCS = ['crystals/basic.webp', 'crystals/titan.webp'];
 export const REVEAL_BGS = [
   { id: 'temple', en: 'Temple', ru: 'Храм' },
   { id: 'colosseum', en: 'Colosseum', ru: 'Колизей' },
-  { id: 'arena', en: 'Arena 3D', ru: 'Арена 3D' },
-  { id: 'vault', en: 'Vault', ru: 'Хранилище' },
   { id: 'studio', en: 'Studio', ru: 'Студия' },
-  { id: 'comic', en: 'Comic VS', ru: 'Комикс' },
   { id: 'energy', en: 'Energy', ru: 'Энергия' },
 ] as const;
 export type RevealBg = (typeof REVEAL_BGS)[number]['id'];
-const BG_KEY = 'roulette.revealBg.v2';
-export function getRevealBg(): RevealBg {
+/** a fixed background, or 'random': a different one each reveal */
+export type RevealBgPref = RevealBg | 'random';
+const BG_KEY = 'roulette.revealBg.v3';
+export function getRevealBg(): RevealBgPref {
   try {
     const v = localStorage.getItem(BG_KEY);
-    if (v === 'temple' || v === 'colosseum' || v === 'arena' || v === 'vault' || v === 'studio' || v === 'comic' || v === 'energy') return v;
+    if (REVEAL_BGS.some((b) => b.id === v)) return v as RevealBg;
   } catch {
     /* optional */
   }
-  return 'temple';
+  return 'random';
 }
-export function setRevealBg(v: RevealBg) {
+export function setRevealBg(v: RevealBgPref) {
   try {
     localStorage.setItem(BG_KEY, v);
   } catch {
     /* optional */
   }
+}
+let lastBg: RevealBg | null = null;
+/** The background for the next reveal: the fixed one, or a random one never repeated twice in a row. */
+export function pickRevealBg(): RevealBg {
+  const pref = getRevealBg();
+  if (pref !== 'random') return pref;
+  const pool = REVEAL_BGS.filter((b) => b.id !== lastBg);
+  lastBg = pool[Math.floor(Math.random() * pool.length)].id;
+  return lastBg;
 }
 
 let last: RevealId | null = null;
@@ -100,6 +108,7 @@ export function RevealFx({
   const host = useRef<HTMLDivElement>(null);
   const id = identity(character);
   const [intro] = useState<CrystalIntroId>(() => forcedIntro ?? randomIntro());
+  const [bgUsed] = useState<RevealBg>(() => bg ?? pickRevealBg());
 
   useEffect(() => {
     let alive = true,
@@ -120,7 +129,7 @@ export function RevealFx({
         if (!alive || !host.current) return;
         const low = document.documentElement.dataset.quality === 'low';
         dispose = gl.webglAvailable()
-          ? gl.playRevealGL(host.current, heroPic, variant, id, low, { intro, bg })
+          ? gl.playRevealGL(host.current, heroPic, variant, id, low, { intro, bg: bg ?? bgUsed, sideFade: sideFade(character.imagePath), onStart: (t) => playCrystalReveal(CRYSTAL_S, LAND[variant], intro, undefined, t) })
           : null;
         setState(dispose ? 'gl' : 'css');
       })
@@ -133,12 +142,9 @@ export function RevealFx({
   }, [img, variant, bg]);
 
   useEffect(() => {
-    if (state === 'loading') return;
-    playCrystalReveal(CRYSTAL_S, LAND[variant]);
-    if (intro === 'slam') {
-      const k = setTimeout(() => sfx.thunk(), 400);
-      return () => clearTimeout(k);
-    }
+    // the WebGL reveal starts its own sound on its first frame; the CSS fallback starts it here
+    if (state !== 'css') return;
+    playCrystalReveal(CRYSTAL_S, LAND[variant], intro);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
   useEffect(() => {

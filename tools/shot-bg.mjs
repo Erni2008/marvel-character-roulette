@@ -6,7 +6,7 @@ const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '-
 const p = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
 for (const bg of (process.argv[4] ?? 'temple,colosseum').split(',')) {
   await p.goto('http://localhost:5180/');
-  await p.evaluate((bg) => { localStorage.setItem('roulette.revealBg.v2', bg); }, bg);
+  await p.evaluate((bg) => { localStorage.setItem('roulette.revealBg.v3', bg); }, bg);
   await p.goto('http://localhost:5180/');
   await p.waitForTimeout(800);
   await p.getByRole('button', { name: /^(SETTINGS|НАСТРОЙКИ)$/ }).first().click();

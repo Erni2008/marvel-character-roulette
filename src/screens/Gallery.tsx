@@ -8,11 +8,12 @@ import { builtInCharacters, characterName } from '../domain/game';
 import { CLASS_INFO, heroClass } from '../domain/heroClass';
 import type { ChampionClass } from '../domain/mcoc/champions';
 import { CharacterCard, MetallicButton } from '../components/Cinematic';
-import { CRYSTAL_INTROS, CRYSTAL_SRCS, REVEAL_BGS, REVEALS, RevealFx, getRevealBg, randomReveal } from '../components/RevealFx';
+import { CRYSTAL_INTROS, CRYSTAL_SRCS, REVEAL_BGS, REVEALS, RevealFx, pickRevealBg, randomReveal } from '../components/RevealFx';
 import type { CrystalIntroId, RevealBg, RevealId } from '../components/RevealFx';
 import { isFullBody } from '../domain/fullBody';
 import { asset } from '../domain/identity';
-import { sfx } from '../fx/sound';
+import { CRYSTAL_SOUNDS, getCrystalSound, setCrystalSound, sfx } from '../fx/sound';
+import type { CrystalSoundId } from '../fx/sound';
 
 const ru = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'герой' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'героя' : 'героев');
 type Filter = ChampionClass | 'all' | 'none';
@@ -41,7 +42,8 @@ export default function Gallery() {
   // animation preview: the reveal exactly as the game plays it for this hero
   const [fx, setFx] = useState<{ v: RevealId; intro?: CrystalIntroId; bg: RevealBg; n: number } | null>(null),
     [pickIntro, setPickIntro] = useState<CrystalIntroId | null>(null),
-    [pickBg, setPickBg] = useState<RevealBg>(getRevealBg),
+    [crystalSound, setCs] = useState<CrystalSoundId>(getCrystalSound),
+    [pickBg, setPickBg] = useState<RevealBg>(pickRevealBg),
     [flipN, setFlipN] = useState(0);
   const play = (v: RevealId, intro?: CrystalIntroId, bg: RevealBg = pickBg) => setFx((f) => ({ v, intro, bg, n: (f?.n ?? 0) + 1 }));
   const flipCard = () => {
@@ -236,7 +238,7 @@ export default function Gallery() {
                     </span>
                     {full ? (
                       <>
-                        <button className="gv-play" onClick={() => play(randomReveal(), undefined, getRevealBg())}>
+                        <button className="gv-play" onClick={() => play(randomReveal(), undefined, pickRevealBg())}>
                           <Play size={16} fill="currentColor" /> {t('Play as in the game', 'Показать как в игре')}
                         </button>
                         <div className="gv-chips">
@@ -246,6 +248,22 @@ export default function Gallery() {
                           </button>
                           {CRYSTAL_INTROS.map((c) => (
                             <button key={c.id} className={pickIntro === c.id ? 'on' : ''} onClick={() => setPickIntro(c.id)}>
+                              {t(c.en, c.ru)}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="gv-chips">
+                          <small>{t('CRYSTAL SOUND', 'ЗВУК КРИСТАЛЛА')}</small>
+                          {CRYSTAL_SOUNDS.map((c) => (
+                            <button
+                              key={c.id}
+                              className={crystalSound === c.id ? 'on' : ''}
+                              onClick={() => {
+                                setCrystalSound(c.id);
+                                setCs(c.id);
+                                play(randomReveal(), pickIntro ?? undefined);
+                              }}
+                            >
                               {t(c.en, c.ru)}
                             </button>
                           ))}

@@ -22,7 +22,7 @@ const CROPPED = new Set([
   'hero-222', 'hero-223', 'hero-224', 'hero-228', 'hero-231', 'hero-234', 'hero-237', 'hero-239', 'hero-241',
   'hero-245', 'hero-251', 'hero-252', 'hero-254', 'hero-257',
   // cut at the sides or the top (wings, cape, board, staff, glow run off the image)
-  'wasp-dark', 'hulkling', 'black-panther-dark', 'screen-robot', 'hero-125', 'mordo', 'hero-127',
+  'wasp-dark', 'hulkling', 'screen-robot', 'hero-125', 'mordo', 'hero-127',
   // wrong art (a sword / an anvil instead of the hero) — never put them on the big stage
   'hero-170', 'hero-255',
 ]);
@@ -32,4 +32,14 @@ export function isFullBody(imagePath: string | undefined | null): boolean {
   if (!imagePath || isMcocImage(imagePath)) return false;
   const m = /(?:^|\/)characters\/([^/]+)\.webp$/.exec(imagePath);
   return !!m && !CROPPED.has(m[1]);
+}
+
+/** Arts cut at the left/right edges that still go on the big stage: the width (share of the art)
+ *  over which the cut-off cape is faded out so no straight edge shows. */
+const SIDE_FADE: Record<string, number> = {
+  'black-panther-dark': 0.09, // Supreme Symbiote: cape tendrils run off both sides
+};
+export function sideFade(imagePath: string | undefined | null): number {
+  const m = imagePath && /(?:^|\/)characters\/([^/]+)\.webp$/.exec(imagePath);
+  return (m && SIDE_FADE[m[1]]) || 0;
 }

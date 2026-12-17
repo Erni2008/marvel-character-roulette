@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CRYSTAL_INTROS, REVEALS, REVEAL_BGS, RevealFx, getRevealBg, randomReveal, setRevealBg } from '../components/RevealFx';
-import type { CrystalIntroId, RevealBg, RevealId } from '../components/RevealFx';
+import type { CrystalIntroId, RevealBgPref, RevealId } from '../components/RevealFx';
 import type { CSSProperties } from 'react';
 import { ArrowLeft, Download, Maximize, Upload } from 'lucide-react';
 import { isFullBody } from '../domain/fullBody';
+import { CRYSTAL_SOUNDS, getCrystalSound, setCrystalSound, soundCheck } from '../fx/sound';
+import type { CrystalSoundId } from '../fx/sound';
 import { useGame } from '../app/Store';
 import { CinematicPanel, MetallicButton } from '../components/Cinematic';
 import type { Settings as SettingsType } from '../domain/settings';
@@ -12,7 +14,8 @@ export default function Settings() {
     input = useRef<HTMLInputElement>(null),
     [demo, setDemo] = useState<{ v: RevealId; n: number; intro?: CrystalIntroId } | null>(null),
     demoHero = useRef(characters[0]),
-    [revealBg, setBg] = useState<RevealBg>(getRevealBg);
+    [revealBg, setBg] = useState<RevealBgPref>(getRevealBg),
+    [crystalSound, setCs] = useState<CrystalSoundId>(getCrystalSound);
   useEffect(() => {
     void import('../components/revealGL').then((m) => m.warmupRevealGL(['crystals/basic.webp', 'crystals/titan.webp'].map((x) => import.meta.env.BASE_URL + x)));
   }, []);
@@ -165,7 +168,7 @@ export default function Settings() {
           <p>{t('A random one plays every time a hero is revealed. Tap to preview:', 'При раскрытии героя каждый раз играет случайная. Нажми, чтобы проверить:')}</p>
           <div className="reveal-bg-pick" role="radiogroup" aria-label={t('Reveal background', 'Фон раскрытия')}>
             <span>{t('BACKGROUND', 'ФОН')}</span>
-            {REVEAL_BGS.map((b) => (
+            {[{ id: 'random', en: 'Random', ru: 'Случайно' } as const, ...REVEAL_BGS].map((b) => (
               <button
                 key={b.id}
                 role="radio"
@@ -185,6 +188,24 @@ export default function Settings() {
             <span>{t('CRYSTAL', 'КРИСТАЛЛ')}</span>
             {CRYSTAL_INTROS.map((c) => (
               <button key={c.id} onClick={() => playDemo(randomReveal(), c.id)}>
+                {t(c.en, c.ru)}
+              </button>
+            ))}
+          </div>
+          <div className="reveal-bg-pick" role="radiogroup" aria-label={t('Crystal sound', 'Звук кристалла')}>
+            <span>{t('CRYSTAL SOUND', 'ЗВУК КРИСТАЛЛА')}</span>
+            {CRYSTAL_SOUNDS.map((c) => (
+              <button
+                key={c.id}
+                role="radio"
+                aria-checked={crystalSound === c.id}
+                className={crystalSound === c.id ? 'on' : ''}
+                onClick={() => {
+                  setCrystalSound(c.id);
+                  setCs(c.id);
+                  playDemo(randomReveal());
+                }}
+              >
                 {t(c.en, c.ru)}
               </button>
             ))}
@@ -213,6 +234,14 @@ export default function Settings() {
           </p>
           {range(t('Master volume', 'Общая громкость'), 'master')}
           {range(t('Sound effects', 'Эффекты'), 'effects')}
+          <h3 className="sound-check-title">{t('Sound check', 'Прослушать звуки')}</h3>
+          <div className="reveal-test-grid">
+            {soundCheck.map((x) => (
+              <button key={x.id} className="reveal-test-btn" onClick={x.play}>
+                ▶ {t(x.en, x.ru)}
+              </button>
+            ))}
+          </div>
         </CinematicPanel>
       </div>
       <div className="preference-actions">

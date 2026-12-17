@@ -11,7 +11,7 @@
  */
 import * as THREE from 'three';
 import type { RevealBg, RevealId } from './RevealFx';
-import { CRYSTAL_S, LAND_S, REVEAL_LAG, getRevealBg } from './RevealFx';
+import { CRYSTAL_S, LAND_S, REVEAL_LAG, pickRevealBg } from './RevealFx';
 import { buildSet } from './revealSets';
 
 const NOISE = /* glsl */ `
@@ -65,24 +65,7 @@ void main(){
       col += uB * 0.35 * refl;
     }
     col += uGlow * 0.18 * exp(-h * h * 9000.0) * exp(-pow((p.x - c.x) / 0.8, 2.0));
-  } else if (uBg < 1.5) {
-    // ---- COMIC VS: hard diagonal slabs in hero colours, halftone, speed lines
-    vec2 q = mat2(0.94, -0.34, 0.34, 0.94) * p;
-    float band = floor(q.x * 3.2 + uTime * 0.15);
-    float shade = fract(sin(band * 12.9898) * 43758.5);
-    col = mix(uB * 0.5, uA * 0.75, step(0.5, shade)) * (0.5 + 0.2 * shade);
-    // big hero-colour slash behind the figure
-    float slash = smoothstep(0.004, 0.0, abs(q.x - (c.x * 0.94 + c.y * 0.34)) - 0.22);
-    col = mix(col, uGlow * 0.6, slash);
-    // halftone dots growing towards the edges
-    vec2 g = fract(p * 70.0) - 0.5;
-    float rad = 0.12 + 0.3 * smoothstep(0.2, 1.0, length(p));
-    col = mix(col, col * 0.35, smoothstep(rad, rad - 0.06, length(g)));
-    // speed lines out of the hero
-    float lines = step(0.86, noise(vec2(atan(d.y, d.x) * 40.0 / 6.2832 * 6.0, 0.0) + vec2(floor(uTime * 12.0) * 3.1, 0.0)));
-    col = mix(col, vec3(1.0), lines * smoothstep(0.25, 0.9, r) * 0.35);
-    col += uGlow * 0.25 * exp(-r * r * 6.0);
-  } else if (uBg < 2.5) {
+  } else {
     // ---- ENERGY: nebula + volumetric rays
     float neb = fbm(p * 2.2 + vec2(uTime * 0.04, -uTime * 0.02));
     float neb2 = fbm(p * 5.0 - vec2(uTime * 0.03, 0.0));
@@ -92,48 +75,6 @@ void main(){
     rays = pow(smoothstep(0.35, 0.95, rays), 2.0) * (1.0 - smoothstep(0.05, 1.2, r));
     col += uGlow * rays * 0.45;
     col += uGlow * 0.32 * exp(-r * r * 7.0);
-  } else {
-    // ---- VAULT: dark chamber, glowing emblem ring on the wall, light shafts, hex platform
-    float h = p.y - fl;
-    col = mix(vec3(0.012, 0.012, 0.018), vec3(0.03, 0.03, 0.042), smoothstep(0.7, 0.0, abs(h - 0.2)));
-    // wall panels
-    float panel = smoothstep(0.004, 0.0, abs(fract(p.x * 4.0 + 0.5) - 0.5) - 0.002) * step(0.0, h);
-    col += vec3(0.05, 0.05, 0.07) * panel * (1.0 - smoothstep(0.0, 0.7, h));
-    col += uB * 0.25 * exp(-d.x * d.x * 2.0) * step(0.0, h);
-    // emblem ring behind the hero, slowly turning, with tick marks
-    float R = 0.36;
-    float ang = atan(d.y, d.x) + uTime * 0.12;
-    float ticks = step(0.75, fract(ang * 36.0 / 6.2832)) ;
-    float ring1 = exp(-pow((r - R) * 160.0, 2.0));
-    float ring2 = exp(-pow((r - R * 1.12) * 260.0, 2.0)) * ticks;
-    float ring3 = exp(-pow((r - R * 0.82) * 300.0, 2.0)) * step(0.5, fract(ang * 3.0 / 6.2832 + 0.25));
-    col += uGlow * (ring1 * 1.1 + ring2 * 0.7 + ring3 * 0.5) * step(fl, p.y);
-    col += uGlow * 0.22 * exp(-r * r * 9.0);
-    // light shafts from above-left/right with dust
-    for (int i = 0; i < 3; i++) {
-      float fi = float(i);
-      float x0 = c.x + (fi - 1.0) * 0.55;
-      float sx = p.x - x0 - (0.62 - p.y) * (fi - 1.0) * 0.35;
-      float shaft = exp(-pow(sx / (0.05 + (0.62 - p.y) * 0.08), 2.0)) * step(fl, p.y);
-      float dust = fbm(vec2(p.x * 16.0, p.y * 5.0 + uTime * 0.2 + fi));
-      col += mix(vec3(0.9, 0.95, 1.0), uGlow, 0.3) * shaft * (0.05 + dust * 0.1) * (fi == 1.0 ? 1.6 : 1.0);
-    }
-    // floor + platform
-    if (h < 0.0) {
-      col = vec3(0.008, 0.008, 0.012);
-      vec2 e = vec2((p.x - c.x) / 0.6, h / 0.075);
-      float er = length(e);
-      // hex tiles inside the platform
-      vec2 hp = vec2(p.x * 22.0, h * 90.0);
-      vec2 hq = vec2(hp.x + 0.5 * mod(floor(hp.y), 2.0), hp.y);
-      float hex = smoothstep(0.08, 0.0, min(abs(fract(hq.x) - 0.5), abs(fract(hq.y) - 0.5)) - 0.42);
-      col += uGlow * hex * 0.08 * (1.0 - smoothstep(0.6, 1.0, er));
-      col += mix(vec3(1.0), uGlow, 0.4) * 0.45 * exp(-er * er * 2.5);
-      col += uGlow * 1.3 * exp(-pow((er - 1.0) * 22.0, 2.0));
-      col += uGlow * 0.5 * exp(-pow((er - 1.22) * 40.0, 2.0)) * step(0.5, fract(atan(e.y, e.x) * 12.0 / 6.2832 + uTime * 0.2));
-      col += uB * 0.25 * exp(-pow((p.x - c.x) / 0.9, 2.0)) * exp(h * 12.0);
-    }
-    col += uGlow * 0.12 * exp(-h * h * 6000.0);
   }
 
   if (uRing > 0.0) {
@@ -164,7 +105,7 @@ const HERO_FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D map;
-uniform float uProg, uTime, uMode, uFlash, uPad, uAb, uReflect, uLight, uAura, uLit, uRim, uGround;
+uniform float uProg, uTime, uMode, uFlash, uPad, uAb, uReflect, uLight, uAura, uLit, uRim, uGround, uSideFade;
 uniform vec3 uGlow, uRimL, uRimR, uRimT;
 ${NOISE}
 vec4 tex(vec2 uv, float bias){
@@ -181,6 +122,8 @@ void main(){
   c *= smoothstep(0.015, 0.05, c.a);
   // and a hair of the art's border (sub-texel filtering there drew the image rectangle into the light-shaft mask)
   c *= step(0.004, uv.x) * step(0.004, 1.0 - uv.x) * step(0.004, uv.y) * step(0.004, 1.0 - uv.y);
+  // arts whose cape / tendrils run off the left and right edges: melt them away instead of a straight cut
+  if (uSideFade > 0.0) c *= smoothstep(0.0, uSideFade, uv.x) * smoothstep(0.0, uSideFade, 1.0 - uv.x);
   if (uAb > 0.001) { c.r = tex(uv + vec2(uAb, 0.0), 0.0).r; c.b = tex(uv - vec2(uAb, 0.0), 0.0).b; }
   vec3 base = c.rgb / max(c.a, 0.004);
   float n = fbm(uv * 9.0 + uTime * 0.05);
@@ -411,87 +354,6 @@ void main(){
   gl_FragColor = vec4(c.rgb * (1.25 + vSplit * 0.6) + uCrackCol * (0.25 + vSplit * 0.5), a);
 }`;
 
-/* ------------------------------------------------------------------ arena set */
-const SKY_FRAG = /* glsl */ `
-precision highp float;
-varying vec2 vUv;
-uniform float uTime, uAspect, uIn;
-uniform vec3 uA, uB, uGlow;
-${NOISE}
-void main(){
-  vec2 p = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.5);
-  float r = length(p - vec2(0.0, 0.02));
-  vec3 col = mix(uB * 0.18, vec3(0.006, 0.006, 0.01), smoothstep(0.0, 0.75, r));
-  float neb = fbm(p * 3.0 + vec2(uTime * 0.02, 0.0));
-  col += uA * 0.16 * smoothstep(0.5, 1.0, neb) * (1.0 - smoothstep(0.1, 0.9, r));
-  col += uGlow * 0.22 * exp(-r * r * 10.0);
-  // distant stars
-  vec2 g = floor(vUv * vec2(260.0 * uAspect, 260.0));
-  float st = step(0.996, hash(g)) * (0.5 + 0.5 * sin(uTime * 2.0 + hash(g + 3.1) * 30.0));
-  col += vec3(0.8, 0.85, 1.0) * st * 0.5;
-  gl_FragColor = vec4(col * uIn, 1.0);
-}`;
-const FLOOR_VERT = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const FLOOR_FRAG = /* glsl */ `
-precision highp float;
-varying vec3 vW;
-uniform float uTime, uIn, uRad, uShock;
-uniform vec3 uGlow, uB;
-${NOISE}
-void main(){
-  vec2 q = vW.xz;
-  float r = length(q), ang = atan(q.y, q.x);
-  vec3 col = vec3(0.022, 0.022, 0.03);
-  // hex tiles
-  vec2 h = q * 1.6; h.x += 0.5 * mod(floor(h.y), 2.0);
-  vec2 f = abs(fract(h) - 0.5);
-  float tile = smoothstep(0.47, 0.5, max(f.x, f.y));
-  col += uGlow * tile * 0.2 * exp(-r * 0.1);
-  // platform glow + engraved rings, the outer one slowly running
-  col += mix(vec3(1.0), uGlow, 0.4) * 0.3 * exp(-pow(r / (uRad * 0.8), 2.0));
-  col += uGlow * 1.4 * exp(-pow((r - uRad) * 18.0, 2.0));
-  col += uGlow * 0.7 * exp(-pow((r - uRad * 1.3) * 40.0, 2.0)) * step(0.5, fract(ang * 16.0 / 6.2832 + uTime * 0.15));
-  col += uGlow * 0.4 * exp(-pow((r - uRad * 2.1) * 25.0, 2.0));
-  // radial light lines
-  col += uGlow * 0.12 * pow(abs(sin(ang * 12.0)), 80.0) * exp(-abs(r - uRad * 1.7) * 1.2);
-  // glossy sheen from the back light
-  col += uB * 0.35 * exp(-pow(q.x / 4.0, 2.0)) * smoothstep(-2.0, -14.0, q.y);
-  // glossy reflection of the light beam / back ring on the floor
-  col += uGlow * 0.28 * exp(-pow(q.x / 2.2, 2.0)) * exp(-abs(q.y + 5.0) * 0.25);
-  col += uGlow * 0.2 * exp(-pow((abs(q.x) - 4.5) * 1.5, 2.0)) * smoothstep(-1.0, -10.0, q.y);
-  // shockwave racing over the floor at the shatter
-  if (uShock > 0.0) { float sr = uShock * 14.0; col += mix(uGlow, vec3(1.0), 0.4) * exp(-pow((r - sr) * 3.0, 2.0)) * exp(-uShock * 2.2) * 2.0; }
-  col *= 1.0 - smoothstep(9.0, 22.0, r);
-  gl_FragColor = vec4(col * uIn, 1.0);
-}`;
-const BEAM_VERT = /* glsl */ `varying vec3 vN, vV; varying vec2 vUv; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
-const BEAM_FRAG = /* glsl */ `
-precision highp float;
-varying vec3 vN, vV; varying vec2 vUv;
-uniform float uTime, uI;
-uniform vec3 uGlow;
-${NOISE}
-void main(){
-  float core = pow(abs(dot(normalize(vN), normalize(vV))), 2.0);
-  float dust = 0.6 + 0.4 * fbm(vec2(vUv.x * 10.0, vUv.y * 3.0 - uTime * 0.35));
-  float a = core * dust * smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y)) * uI;
-  gl_FragColor = vec4(mix(vec3(1.0, 0.97, 0.92), uGlow, 0.3) * a * 0.35, 1.0);
-}`;
-const PILLAR_VERT = /* glsl */ `varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const PILLAR_FRAG = /* glsl */ `
-precision highp float;
-varying vec2 vUv; varying vec3 vN;
-uniform float uTime, uI;
-uniform vec3 uGlow;
-void main(){
-  float side = abs(vN.x) > 0.5 ? 0.55 : 1.0;
-  vec3 c = vec3(0.03, 0.03, 0.04) * side;
-  float edge = smoothstep(0.1, 0.0, min(vUv.x, 1.0 - vUv.x));
-  float fade = smoothstep(0.0, 0.15, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
-  float pulse = 0.6 + 0.4 * sin(vUv.y * 30.0 - uTime * 3.0);
-  c += uGlow * edge * fade * (0.9 + 0.5 * pulse) * uI * (vN.z > 0.5 ? 1.0 : 0.25);
-  gl_FragColor = vec4(c, 1.0);
-}`;
 const STREAK_VERT = /* glsl */ `
 attribute vec3 aVel; attribute vec2 aLife; attribute float aEnd;
 uniform float uTime, uStart;
@@ -508,16 +370,6 @@ const STREAK_FRAG = /* glsl */ `
 precision highp float;
 uniform vec3 uGlow; varying float vA;
 void main(){ gl_FragColor = vec4(mix(uGlow, vec3(1.0, 0.96, 0.88), 0.55) * vA * 2.2, vA); }`;
-const RING_FRAG = /* glsl */ `
-precision highp float;
-varying vec2 vUv;
-uniform float uTime, uI, uDash;
-uniform vec3 uGlow;
-void main(){
-  float on = uDash > 0.5 ? step(0.35, fract(vUv.x * uDash + uTime * 0.05)) : 1.0;
-  gl_FragColor = vec4(uGlow * 1.6 * on * uI, 1.0);
-}`;
-
 /* ------------------------------------------------------------------ overlay: flare, pillar, fog, flash */
 const FX_FRAG = /* glsl */ `
 precision highp float;
@@ -762,7 +614,7 @@ export function warmupRevealGL(crystalSrcs?: string[]) {
   c.width = c.height = 4;
   img.src = c.toDataURL();
   // one background at a time, each compiled asynchronously, in idle time — never a frame hitch
-  const bgs: RevealBg[] = ['temple', 'colosseum', 'arena', 'vault'];
+  const bgs: RevealBg[] = ['temple', 'colosseum', 'studio', 'energy'];
   const idle = (cb: () => void) => {
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
     if (ric) ric(cb, { timeout: 1500 });
@@ -794,7 +646,7 @@ const STYLES: CrystalStyle[] = ['original', 'original', 'crimson', 'gold', 'emer
 /** hue rotation (turns) applied to the crystal artwork per style */
 /** target hue (0..1) for each colour variant of the crystal artwork; `original` keeps the art as is */
 const ART_HUE: Partial<Record<CrystalStyle, number>> = { crimson: 0.985, gold: 0.115, emerald: 0.38, ice: 0.6 };
-const BG_INDEX: Record<RevealBg, number> = { studio: 0, comic: 1, energy: 2, vault: 3, arena: 3, temple: 3, colosseum: 3 };
+const BG_INDEX: Record<RevealBg, number> = { studio: 0, energy: 2, temple: 2, colosseum: 2 }; // the sets draw their own background
 const MODE: Record<RevealId, number> = { impact: 0, portal: 1, doors: 2, depth: 3, scan: 4 };
 
 /** Any CSS colour (hsl with spaces, hex, rgb…) → THREE.Color, parsed by the browser itself. */
@@ -822,7 +674,7 @@ export function playRevealGL(
   variant: RevealId,
   colors: { a: string; b: string; glow: string },
   lowQuality: boolean,
-  opts: { intro?: CrystalIntro; style?: CrystalStyle; bg?: RevealBg; warm?: () => void } = {},
+  opts: { intro?: CrystalIntro; style?: CrystalStyle; bg?: RevealBg; sideFade?: number; warm?: () => void; onStart?: (now: number) => void } = {},
 ): (() => void) | null {
   const intro: CrystalIntro = opts.intro ?? 'shatter',
     style: CrystalStyle =
@@ -854,7 +706,8 @@ export function playRevealGL(
     A = tame(col(colors.a), 0.35, 0.6),
     B = tame(col(colors.b), 0.22, 0.5);
 
-  const onLocation = (opts.bg ?? getRevealBg()) === 'temple' || (opts.bg ?? getRevealBg()) === 'colosseum';
+  const bgId: RevealBg = opts.bg ?? pickRevealBg(),
+    onLocation = bgId === 'temple' || bgId === 'colosseum';
   const visH = 2 * 10 * Math.tan(THREE.MathUtils.degToRad(17.5)),
     visW = visH * aspect,
     imgAspect = image ? ('pic' in image ? image.w / image.h : image.naturalWidth / image.naturalHeight || 0.75) : 0.75,
@@ -889,19 +742,11 @@ export function playRevealGL(
       uGlow: { value: glow },
       uCenter: { value: new THREE.Vector2(0.5 + heroX / (visH * aspect) / BGS, 0.5 + (heroY + heroH * 0.1) / visH / BGS) },
       uFloorY: { value: 0.5 + feetY / visH / BGS },
-      uBg: { value: BG_INDEX[opts.bg ?? getRevealBg()] },
+      uBg: { value: BG_INDEX[bgId] },
     },
   });
-  const bgId = opts.bg ?? getRevealBg(),
-    arena = bgId === 'arena';
-  const skyMat = new THREE.ShaderMaterial({
-    vertexShader: VERT,
-    fragmentShader: SKY_FRAG,
-    depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uIn: { value: 0 }, uRing: { value: 0 }, uAspect: { value: aspect }, uA: { value: A }, uB: { value: B }, uGlow: { value: glow } },
-  });
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(bgH * aspect, bgH), arena ? skyMat : bgMat);
-  const bgU = (arena ? skyMat : bgMat).uniforms;
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(bgH * aspect, bgH), bgMat);
+  const bgU = bgMat.uniforms;
   bg.position.z = -bgDist;
   const setId = bgId === 'temple' || bgId === 'colosseum' ? bgId : null;
   if (!setId) scene.add(bg);
@@ -938,6 +783,7 @@ export function playRevealGL(
       uLit: { value: 1 },
       uRim: { value: 0 },
       uGround: { value: 0 },
+      uSideFade: { value: opts.sideFade ?? 0 },
       uRimL: { value: new THREE.Color(1, 0.55, 0.24) },
       uRimR: { value: new THREE.Color(1, 0.55, 0.24) },
       uRimT: { value: new THREE.Color(0.55, 0.68, 1) },
@@ -1182,87 +1028,6 @@ export function playRevealGL(
   // ---------------------------------------------------------------- 3D battle sets (temple / colosseum)
   const battleSet = setId ? buildSet(setId, scene, { visH, visW, feetY, heroY, heroH, glow, lowQuality }) : null;
 
-  // ---------------------------------------------------------------- arena set (real 3D: floor, platform, rings, light beam, debris)
-  const R = Math.max(heroW * 0.55, crysH * 0.9);
-  let floorMat: THREE.ShaderMaterial | null = null,
-    beamMat: THREE.ShaderMaterial | null = null,
-    ring2: THREE.Mesh | null = null,
-    debris: THREE.InstancedMesh | null = null;
-  const ringMats: THREE.ShaderMaterial[] = [];
-  const pillarMats: THREE.ShaderMaterial[] = [];
-  const debrisData: { p: THREE.Vector3; ax: THREE.Vector3; w: number; s: number; ph: number }[] = [];
-  if (arena) {
-    floorMat = new THREE.ShaderMaterial({
-      vertexShader: FLOOR_VERT,
-      fragmentShader: FLOOR_FRAG,
-      depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uIn: { value: 0 }, uRad: { value: R }, uShock: { value: 0 }, uGlow: { value: glow }, uB: { value: B } },
-    });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = feetY - 0.16;
-    scene.add(floor);
-    const plat = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.05, 0.16, 72), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.03, 0.03, 0.04) }));
-    plat.position.y = feetY - 0.08;
-    scene.add(plat);
-    const mkRing = (rad: number, tube: number, dash: number) => {
-      const m = new THREE.ShaderMaterial({
-        vertexShader: VERT,
-        fragmentShader: RING_FRAG,
-        uniforms: { uTime: { value: 0 }, uI: { value: 0 }, uDash: { value: dash }, uGlow: { value: glow } },
-      });
-      ringMats.push(m);
-      const mesh = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 8, 220), m);
-      mesh.position.set(0, heroY + heroH * 0.06, -7);
-      scene.add(mesh);
-      return mesh;
-    };
-    const ringR = visH * 0.62;
-    mkRing(ringR, 0.03, 0);
-    ring2 = mkRing(ringR * 1.1, 0.02, 30);
-    mkRing(ringR * 0.84, 0.012, 0);
-    beamMat = new THREE.ShaderMaterial({
-      vertexShader: BEAM_VERT,
-      fragmentShader: BEAM_FRAG,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uI: { value: 0 }, uGlow: { value: glow } },
-    });
-    const beamH = visH * 1.4;
-    const beam = new THREE.Mesh(new THREE.ConeGeometry(R * 1.15, beamH, 48, 1, true), beamMat);
-    beam.position.set(0, feetY + beamH / 2, -0.3);
-    scene.add(beam);
-    // architecture: glowing monoliths receding on both sides
-    for (const sx of [-1, 1])
-      for (let i = 0; i < 3; i++) {
-        const pm = new THREE.ShaderMaterial({ vertexShader: PILLAR_VERT, fragmentShader: PILLAR_FRAG, uniforms: { uTime: { value: 0 }, uI: { value: 0 }, uGlow: { value: glow } } });
-        pillarMats.push(pm);
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.7, visH * 2.4, 0.7), pm);
-        pil.position.set(sx * (visW * 0.5 + 1.2 + i * 2.6), feetY + visH * 1.2 - 0.16, -3 - i * 5);
-        scene.add(pil);
-      }
-    // floating crystal debris far behind the hero
-    const N = lowQuality ? 14 : 34;
-    const dMat = crysMat.clone();
-    dMat.uniforms.uGain.value = 0.55;
-    dMat.uniforms.uColor.value = crysColor;
-    dMat.uniforms.uCrackCol.value = crackCol;
-    const dGeo = new THREE.OctahedronGeometry(1).toNonIndexed();
-    dGeo.computeVertexNormals();
-    debris = new THREE.InstancedMesh(dGeo, dMat, N);
-    debris.frustumCulled = false;
-    for (let i = 0; i < N; i++)
-      debrisData.push({
-        p: new THREE.Vector3((Math.random() - 0.5) * 22, feetY + 0.6 + Math.random() * visH * 1.1, -4 - Math.random() * 12),
-        ax: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
-        w: 0.2 + Math.random() * 0.6,
-        s: 0.06 + Math.random() * 0.18,
-        ph: Math.random() * 6.28,
-      });
-    scene.add(debris);
-  }
 
   // overlay: flare, pillar, fog, flash
   const fxDist = 0.6,
@@ -1505,7 +1270,11 @@ export function playRevealGL(
     t0 = 0,
     slamHit = 0;
   const frame = (now: number) => {
-    if (!t0) t0 = now;
+    if (!t0) {
+      t0 = now;
+      // the reveal clock starts on this frame: sound is scheduled from here, so it lands on the picture
+      opts.onStart?.(now);
+    }
     if (lastNow) {
       // adaptive quality in two steps: 1) lighter background + bloom, 2) lower output resolution
       slowFrames = now - lastNow > 21 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
@@ -1614,38 +1383,6 @@ export function playRevealGL(
       }
     }
     if (battleSet) battleSet.update(t, ease((t - burstT + 0.2) / 0.8), sinceB);
-    if (arena) {
-      const on = ease((t - burstT + 0.2) / 0.8);
-      if (floorMat) {
-        floorMat.uniforms.uTime.value = t;
-        floorMat.uniforms.uIn.value = 0.35 + 0.65 * on;
-      }
-      for (const m of ringMats) {
-        m.uniforms.uTime.value = t;
-        m.uniforms.uI.value = 0.15 + 0.85 * on;
-      }
-      if (ring2) ring2.rotation.z = t * 0.08;
-      for (const m of pillarMats) {
-        m.uniforms.uTime.value = t;
-        m.uniforms.uI.value = 0.2 + 0.8 * on;
-      }
-      if (floorMat) floorMat.uniforms.uShock.value = Math.max(0, sinceB);
-      if (beamMat) {
-        beamMat.uniforms.uTime.value = t;
-        beamMat.uniforms.uI.value = 0.25 + 0.75 * on + Math.max(0, 1 - Math.abs(sinceB) / 0.4) * 1.2;
-      }
-      if (debris) {
-        for (let i = 0; i < debrisData.length; i++) {
-          const d = debrisData[i];
-          tmpP.set(d.p.x, d.p.y + Math.sin(t * 0.6 + d.ph) * 0.15, d.p.z);
-          tmpQ.setFromAxisAngle(d.ax, t * d.w + d.ph);
-          tmpS.setScalar(d.s);
-          debris.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, tmpS));
-        }
-        debris.instanceMatrix.needsUpdate = true;
-        (debris.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
-      }
-    }
 
     // hero
     hero.visible = t >= start - 0.02;

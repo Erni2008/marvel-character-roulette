@@ -302,3 +302,4 @@
 .gv-chips.entrances button:hover { background: #e6242940; border-color: #e62429; }
 .gv-chips.entrances i { font-style: normal; color: #ff6b72; margin-right: 4px; }
 @media (max-width: 760px) { .gv-anim { padding: 10px; } .gv-chips button { padding: 7px 9px; font-size: 12px; } }
+.sound-check-title { margin: 18px 0 0; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
