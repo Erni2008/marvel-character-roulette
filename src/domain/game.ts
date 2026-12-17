@@ -1,4 +1,5 @@
 import catalog from '../../public/characters/manifest.json';
+import { isHidden, MYSTERY_NAME } from './mystery';
 export type Language = 'en' | 'ru';
 export type SelectionMethod = 'card' | 'roulette';
 export type Screen = 'home' | 'modes' | 'draw' | 'guess' | 'settings' | 'stats' | 'summary' | 'gallery' | 'custom' | 'crystals';
@@ -54,8 +55,13 @@ export function parseCharacters(raw: unknown): Character[] {
   if (!result.some((c) => c.enabled)) throw new Error('Enable at least one character.');
   return result;
 }
+/** the English name under a Russian one (nothing when it would repeat it, or the hero is hidden) */
+export function characterSubName(character: Character | null | undefined, language: Language): string {
+  return character && language === 'ru' && character.nameRu && !isHidden(character) ? character.name : '';
+}
 export const builtInCharacters: Character[] = parseCharacters(catalog);
 export function characterName(character: Character, language: Language): string {
+  if (isHidden(character)) return MYSTERY_NAME;
   return language === 'ru' ? character.nameRu || character.name : character.name;
 }
 export function chooseCharacter(

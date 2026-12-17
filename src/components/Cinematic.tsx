@@ -1,4 +1,5 @@
 import { artScale } from '../domain/artScale';
+import { isHidden } from '../domain/mystery';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { motion as m } from 'motion/react';
@@ -138,7 +139,7 @@ export function CharacterCard({
           </div>
         )}
       </div>
-      <span className="cc-number">№ {character.id.replace(/\D/g, '').padStart(3, '0')}</span>
+      <span className="cc-number">№ {isHidden(character) ? '???' : character.id.replace(/\D/g, '').padStart(3, '0')}</span>
       {showName && (
         <div className="character-name" title={name} style={{ '--fit': Math.min(1, 12 / Math.max(...lines.map((l) => l.length), 1)) } as CSSProperties}>
           <span>

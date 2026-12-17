@@ -1,3 +1,4 @@
+import { isHidden, maskPath } from './mystery';
 import type { Character } from './game';
 /** Original colour identities for the text catalogue. No third-party artwork is bundled. */
 export interface Identity {
@@ -125,7 +126,7 @@ const table: Record<string, [string, string, string, Identity['pattern']]> = {
 };
 const fallback: Identity['pattern'][] = ['rays', 'rings', 'grid', 'diamond', 'bolt', 'web'];
 export function identity(c?: Character | null): Identity {
-  if (!c) return { a: '#c8102e', b: '#1a1f2e', glow: '#ff3b4f', pattern: 'rays' };
+  if (!c || isHidden(c)) return { a: '#c8102e', b: '#1a1f2e', glow: '#ff3b4f', pattern: 'rays' };
   const row = table[c.id.slice(-3)];
   if (row) return { a: row[0], b: row[1], glow: row[2], pattern: row[3] };
   let h = 0;
@@ -149,5 +150,5 @@ export function monogram(name: string) {
 export function asset(path: string) {
   // remote / in-memory images (MCoC portraits) pass through untouched
   if (/^(https?:|blob:|data:)/.test(path)) return path;
-  return import.meta.env.BASE_URL + path.replace(/^\//, '');
+  return import.meta.env.BASE_URL + maskPath(path).replace(/^\//, '');
 }

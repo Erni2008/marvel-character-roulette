@@ -32,6 +32,9 @@ import type {
 } from '../domain/game';
 import { defaults, loadSettings, SETTINGS_KEY, validateSettings } from '../domain/settings';
 import { hostEnabled, isViewer, publishState, startHost, startViewer, viewerLowQuality } from './obs';
+import { syncChat } from './chat';
+import { useShared } from './useShared';
+import { hideHeroes } from '../domain/mystery';
 import { getRevealBg, setRevealBg } from '../components/RevealFx';
 import { getCrystalSound, setCrystalSound } from '../fx/sound';
 import type { CrystalSoundId } from '../fx/sound';
@@ -275,6 +278,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isViewer && hostEnabled()) void startHost();
   }, []);
+  // chat guesses: the tablet opens/closes the chat's round with the game's
+  useEffect(() => {
+    if (!isViewer) syncChat(session, screen);
+  }, [session, screen]);
+  // OBS mirror with chat guesses on: the open round's hero (and the held ones) stay a mystery on
+  // stream until the round is decided. Set while rendering, so no frame ever shows the real hero.
+  const [chatOn] = useShared('chat.on', false);
+  const shownSession = useMemo(() => {
+    if (!isViewer) return session;
+    const open = !!session && (session.phase === 'selecting' || session.phase === 'revealed' || session.phase === 'guessing');
+    hideHeroes(chatOn && session && session.phase !== 'finished' ? [open ? session.character : null, ...(session.held ?? []).map((h) => h.character)] : []);
+    // a new object: screens re-render and pick up the mask change
+    return session ? { ...session } : session;
+  }, [session, chatOn]);
   useEffect(() => {
     if (isViewer) return;
     const id = setTimeout(
@@ -483,7 +500,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
   const value = useMemo<Store>(
-    () => (isViewer ? { ...mirrorActions, settings, session, statistics, characters: pool, catalogReady, screen, modal, toast: null, setToast, motion, active: true, t, prepare: () => sessionRef.current?.character ?? pool[0] } : {
+    () => (isViewer ? { ...mirrorActions, settings, session: shownSession, statistics, characters: pool, catalogReady, screen, modal, toast: null, setToast, motion, active: true, t, prepare: () => sessionRef.current?.character ?? pool[0] } : {
       settings,
       update,
       importSettings,
@@ -520,6 +537,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       update,
       importSettings,
       session,
+      shownSession,
       statistics,
       pool,
       catalogReady,

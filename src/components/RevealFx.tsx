@@ -3,7 +3,7 @@ import { sideFade } from '../domain/fullBody';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Character, Language } from '../domain/game';
-import { characterName } from '../domain/game';
+import { characterName, characterSubName } from '../domain/game';
 import { asset, identity } from '../domain/identity';
 import { CLASS_INFO, heroClass } from '../domain/heroClass';
 import { playCrystalReveal } from '../fx/sound';
@@ -159,7 +159,7 @@ export function RevealFx({
 
   const cls = heroClass(character),
     name = characterName(character, language),
-    sub = language === 'ru' && character.nameRu ? character.name : '',
+    sub = characterSubName(character, language),
     ru = language === 'ru';
   return (
     <div

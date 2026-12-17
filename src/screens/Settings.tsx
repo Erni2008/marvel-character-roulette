@@ -9,6 +9,7 @@ import type { CrystalSoundId } from '../fx/sound';
 import { useGame } from '../app/Store';
 import { CinematicPanel, MetallicButton } from '../components/Cinematic';
 import ObsPanel from '../components/ObsPanel';
+import ChatPanel from '../components/ChatPanel';
 import type { Settings as SettingsType } from '../domain/settings';
 export default function Settings() {
   const { settings: s, update, t, back, setModal, importSettings, setToast, characters } = useGame(),
@@ -153,6 +154,16 @@ export default function Settings() {
             )}
           </p>
           <ObsPanel t={t} />
+        </CinematicPanel>
+        <CinematicPanel>
+          <h2 className="metallic-title">{t('CHAT GUESSES', 'ИГРА С ЧАТОМ')}</h2>
+          <p>
+            {t(
+              'Viewers guess the hero in the YouTube chat, against the streamer. Needs OBS mode.',
+              'Зрители угадывают героя в чате YouTube наперегонки со стримером. Работает вместе с режимом OBS.',
+            )}
+          </p>
+          <ChatPanel t={t} />
         </CinematicPanel>
         <CinematicPanel>
           <h2 className="metallic-title">{t('PRESENTATION', 'ПРЕЗЕНТАЦИЯ')}</h2>

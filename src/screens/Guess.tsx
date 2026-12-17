@@ -5,7 +5,7 @@ import { HOLD_SLOTS } from '../domain/game';
 import { ArrowRight, Check, Clock3, Flag, Pause, Play, Settings2, X } from 'lucide-react';
 import { motion as m } from 'motion/react';
 import { useGame } from '../app/Store';
-import { characterName, deckRemaining, roundKey } from '../domain/game';
+import { characterName, characterSubName, deckRemaining, roundKey } from '../domain/game';
 import { useCountdown } from '../hooks/useCountdown';
 import type { CSSProperties } from 'react';
 import { Burst, CharacterCard, MetallicButton } from '../components/Cinematic';
@@ -13,6 +13,9 @@ import { identity } from '../domain/identity';
 import { sfx } from '../fx/sound';
 import { useShared } from '../app/useShared';
 import { hostNow, isViewer } from '../app/obs';
+import ChatHud from '../components/ChatHud';
+import ChatChip from '../components/ChatChip';
+import { isHidden } from '../domain/mystery';
 const rise = {
   hide: { opacity: 0, y: 22 },
   show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 170, damping: 20 } },
@@ -133,9 +136,18 @@ export default function Guess() {
         ? t('TIME’S UP', 'ВРЕМЯ ВЫШЛО')
         : t('ROUND COMPLETE', 'РАУНД ЗАВЕРШЁН');
   const name = s.character ? characterName(s.character, settings.language) : '';
+  // chat guesses on stream: the hero stays a mystery until the round is decided, then flips open
+  const [chatOn] = useShared('chat.on', false);
+  const masked = isHidden(s.character),
+    wasMasked = useRef(masked);
+  const unveil = wasMasked.current && !masked;
+  useEffect(() => {
+    if (unveil) sfx.flip();
+    wasMasked.current = masked;
+  }, [masked, unveil]);
   return (
     <section
-      className={`guess-screen reference-screen ${isSettled ? `outcome-${s.outcome}` : ''} `}
+      className={`guess-screen reference-screen ${isSettled ? `outcome-${s.outcome}` : ''} ${isViewer && chatOn ? 'with-chat' : ''}`}
       style={{ '--a': id.a, '--b': id.b, '--glow': id.glow } as CSSProperties}
       aria-labelledby="selected-name"
     >
@@ -156,6 +168,7 @@ export default function Guess() {
           </span>
         </button>
         <div className="score-hud" aria-label={t('Score', 'Счёт')}>
+          {!isViewer && <ChatChip roundKey={key} t={t} />}
           <span className="sc-hit"><Check size={15} /> {s.records.filter((r) => r.outcome === 'correct').length}</span>
           <span className="sc-miss"><X size={15} /> {s.records.filter((r) => r.outcome !== 'correct').length}</span>
           <span className="sc-deck">{t('LEFT IN DECK', 'ОСТАЛОСЬ')} {deckRemaining(game.characters, s.used ?? [])}</span>
@@ -182,7 +195,15 @@ export default function Guess() {
           transition={exit === 'later' ? { duration: 0.55, ease: [0.6, 0, 0.8, 0.4] } : exit === 'miss' ? { duration: 0.45 } : { type: 'spring', stiffness: 110, damping: 16 }}
         >
           <div className={`guess-card-float ${motion && !isSettled && !exit ? 'on' : ''}`}>
-            <CharacterCard front character={s.character} />
+            <m.div
+              key={masked ? 'mystery' : 'hero'}
+              className="guess-unveil"
+              initial={motion && unveil ? { rotateY: -90, scale: 1.08 } : false}
+              animate={{ rotateY: 0, scale: 1 }}
+              transition={{ duration: 0.55, ease: [0.2, 0.9, 0.3, 1.2] }}
+            >
+              <CharacterCard front character={s.character} />
+            </m.div>
           </div>
           {isSettled && s.outcome === 'correct' && <i className="guess-win-glow" aria-hidden="true" />}
         </m.div>
@@ -200,6 +221,7 @@ export default function Guess() {
         )}
         {isSettled && s.outcome === 'correct' && motion && <Burst color="#2fe38a" count={36} />}
       </div>
+      {isViewer && <ChatHud roundKey={key} settled={isSettled} t={t} motion={motion} />}
       <m.div className="guess-panel hud-panel" initial={motion ? "hide" : false} animate="show" variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } } }}>
         <i className="hud-corner tl" /><i className="hud-corner tr" /><i className="hud-corner bl" /><i className="hud-corner br" />
         <m.div variants={rise} className="answer-nameplate" aria-label={t('Answer for verification', 'Ответ для проверки')}>
@@ -207,7 +229,7 @@ export default function Guess() {
           <m.strong id="selected-name" initial={motion ? { opacity: 0, x: 40 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}>
             {name}
           </m.strong>
-          {settings.language === 'ru' && s.character?.nameRu && <small>{s.character.name}</small>}
+          {characterSubName(s.character, settings.language) && <small>{characterSubName(s.character, settings.language)}</small>}
         </m.div>
         {cls && (
           <m.button

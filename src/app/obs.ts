@@ -46,10 +46,13 @@ export function getUi<T>(k: string, fallback: T): T {
 /** host: set and send a UI value; viewer: ignored (the host owns everything) */
 export function setUi(k: string, v: unknown) {
   if (isViewer) return;
+  // re-insert so the newest keys sit at the end; keep the table small by dropping keys of finished
+  // rounds (the oldest), never the long-lived ones (chat.*)
+  ui.delete(k);
   ui.set(k, v);
   notifyUi();
-  // keep the table small: drop keys of finished rounds
-  if (ui.size > 60) for (const key of [...ui.keys()].slice(0, ui.size - 60)) ui.delete(key);
+  if (ui.size > 60)
+    for (const key of [...ui.keys()].filter((x) => !x.startsWith('chat.')).slice(0, ui.size - 60)) ui.delete(key);
   send({ t: 'ui', k, v, now: Date.now() });
 }
 

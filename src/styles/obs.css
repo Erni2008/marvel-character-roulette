@@ -33,3 +33,40 @@
 .obs-badge i { width: 7px; height: 7px; border-radius: 50%; background: #f3c56b; }
 .obs-badge.live i { background: #2fe38a; box-shadow: 0 0 8px #2fe38a; }
 .obs-badge.wait i { animation: obs-pulse 1.2s ease-in-out infinite; }
+/* chat guesses: the chat's panel on stream (Guess screen) */
+.guess-unveil { transform-style: preserve-3d; }
+.chat-hud { position: fixed; left: clamp(14px, 2vw, 36px); bottom: clamp(14px, 3vh, 40px); z-index: 5; width: clamp(240px, 19vw, 340px); display: grid; gap: 10px;
+  padding: 14px 16px 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(24, 10, 16, 0.88), rgba(8, 6, 14, 0.9)); border: 1px solid rgba(243, 197, 107, 0.28);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06); color: #fff; }
+.chat-hud header { display: flex; align-items: center; gap: 8px; font: 800 13px var(--cond, 'Roboto Condensed'), sans-serif; letter-spacing: 0.2em; color: var(--gold, #f3c56b); }
+.chat-hud header span { flex: 1; }
+.chat-hud .chat-count { letter-spacing: 0.06em; color: #fff; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: rgba(47, 227, 138, 0.16); border: 1px solid rgba(47, 227, 138, 0.4); }
+.chat-hud .chat-how { margin: 0; font: 600 15px/1.35 var(--cond, 'Roboto Condensed'), sans-serif; color: rgba(255, 255, 255, 0.82); }
+.chat-hud kbd { font: 800 15px ui-monospace, Menlo, monospace; padding: 2px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; white-space: nowrap; }
+.chat-hud .chat-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.chat-hud .chat-names li { display: flex; align-items: center; gap: 8px; font: 700 15px var(--cond, 'Roboto Condensed'), sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.chat-hud .chat-names i { font-style: normal; width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #2fe38a; color: #04160c; font-size: 12px; font-weight: 900; }
+.chat-hud .chat-first { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(243, 197, 107, 0.22), rgba(230, 36, 41, 0.18)); border: 1px solid rgba(243, 197, 107, 0.55); }
+.chat-hud .chat-first span { font: 800 11px var(--cond, 'Roboto Condensed'), sans-serif; letter-spacing: 0.24em; color: var(--gold, #f3c56b); }
+.chat-hud .chat-first strong { font: italic 900 24px/1.1 var(--display, Impact), sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-hud .chat-first small { font: 700 13px var(--cond, 'Roboto Condensed'), sans-serif; color: rgba(255, 255, 255, 0.8); }
+.chat-hud .chat-board { list-style: none; margin: 2px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.1); display: grid; gap: 4px; font: 700 14px var(--cond, 'Roboto Condensed'), sans-serif; }
+.chat-hud .chat-board li { display: flex; align-items: center; gap: 8px; }
+.chat-hud .chat-board .cb-title { font-size: 11px; letter-spacing: 0.24em; color: var(--gold, #f3c56b); }
+.chat-hud .cb-place { width: 18px; text-align: center; color: rgba(255, 255, 255, 0.55); }
+.chat-hud .cb-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-hud .chat-board b { color: var(--gold, #f3c56b); }
+.sc-chat { display: inline-flex; align-items: center; gap: 5px; color: rgba(255, 255, 255, 0.6); }
+.sc-chat.has { color: #2fe38a; }
+/* settings: chat panel */
+.chat-setup { display: grid; gap: 10px; margin-top: 10px; }
+.chat-setup label.field { display: grid; gap: 4px; font-size: 0.85rem; opacity: 0.95; }
+.chat-setup input[type='text'], .chat-setup input[type='password'] { font: 600 0.9rem ui-monospace, Menlo, monospace; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: #fff; min-width: 0; }
+.chat-setup .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chat-setup .row input { flex: 1; }
+.chat-setup details { font-size: 0.88rem; opacity: 0.92; }
+.chat-setup details ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 5px; }
+.chat-setup .hint { font-size: 0.8rem; opacity: 0.7; margin: 0; }
+.chat-setup button.small { padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-weight: 700; }
+/* stream with the chat panel: the scene keeps its proportions and slides right; the panel gets the left edge */
+.obs-viewer .guess-screen.with-chat { max-width: min(1500px, calc(100vw - 390px)); margin-left: auto; margin-right: clamp(0px, 1.5vw, 32px); }
