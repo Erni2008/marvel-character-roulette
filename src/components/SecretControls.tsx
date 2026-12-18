@@ -28,6 +28,8 @@ export default function SecretControls({ session, t, compact = false, arm = true
   if (isViewer || !hostEnabled()) return null;
   const hero = session?.character ?? null,
     secret = !compact && isSecret(hero, session, chatOn);
+  // without the arm switch (draw screen) there is nothing to show unless this card is secret
+  if (!arm && !secret && justShown !== hero?.id) return null;
   return (
     <div className={`secret-controls ${compact ? 'compact' : ''} ${className}`}>
       <AnimatePresence initial={false} mode="wait">

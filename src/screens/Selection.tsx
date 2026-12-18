@@ -64,6 +64,11 @@ export default function Selection() {
   useEffect(() => {
     if (isViewer && skips > 0) seq.skip();
   }, [skips, seq.skip]);
+  useEffect(() => {
+    if (!isWheel) return;
+    document.documentElement.classList.add('wheel-drawing');
+    return () => document.documentElement.classList.remove('wheel-drawing');
+  }, [isWheel]);
   const progressBar = useRef<HTMLDivElement>(null),
     pointer = useRef<HTMLDivElement>(null),
     liveImg = useRef<HTMLImageElement>(null),
@@ -115,7 +120,8 @@ export default function Selection() {
       lastV = 0,
       lastT = performance.now(),
       stopped = false,
-      pointerEl: HTMLElement | null = null;
+      pointerEl: HTMLElement | null = null,
+      flick: Animation | null = null;
     return seq.rotation.on('change', (v) => {
       const now = performance.now(),
         vel = Math.abs(v - lastV) / Math.max(1, now - lastT); // deg per ms
@@ -138,10 +144,13 @@ export default function Selection() {
       }
       // flick the pointer without forcing a layout per peg
       pointerEl ??= pointer.current?.querySelector<HTMLElement>('.wheel-pointer') ?? null;
-      pointerEl?.animate(
-        [{ rotate: '0deg' }, { rotate: `${-6 - Math.min(12, vel * 10)}deg`, offset: 0.3 }, { rotate: '0deg' }],
-        { duration: 140, easing: 'ease-out' },
-      );
+      // one flick at a time: at top speed pegs come faster than a flick lasts
+      flick?.cancel();
+      flick =
+        pointerEl?.animate(
+          [{ rotate: '0deg' }, { rotate: `${-6 - Math.min(12, vel * 10)}deg`, offset: 0.3 }, { rotate: '0deg' }],
+          { duration: 140, easing: 'ease-out' },
+        ) ?? null;
     });
   }, [isWheel, seq.rotation, seq.wheelEntries.length, seq.progress]);
   // Lock the readout to the winner once the wheel has settled (also covers skip).

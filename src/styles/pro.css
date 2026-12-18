@@ -340,7 +340,9 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; background: #
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
 }
-.app-shell:has(.drawing-wheel) .bg-beam, .app-shell:has(.drawing-wheel) .bg-embers i { animation-play-state: paused !important; }
+/* while the wheel spins the background holds still (a class on <html>, not :has(): :has() re-checked
+ * the whole background on every text change under the pointer) */
+.wheel-drawing .bg-beam, .wheel-drawing .bg-embers i { animation-play-state: paused !important; }
 .bg-grain { mix-blend-mode: normal !important; opacity: 0.035 !important; }
 .bg-floor { filter: none !important; }
 

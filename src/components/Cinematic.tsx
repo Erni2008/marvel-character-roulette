@@ -22,8 +22,21 @@ const hues: Record<Tone, string> = {
 };
 
 /** Kept for API compatibility: a thin luminous corner frame. */
-export function IlluminatedFrame({ tone = 'red', className = '' }: { tone?: Tone; shape?: string; className?: string }) {
-  return <span className={`lux-frame ${className}`} style={{ '--accent': hues[tone] } as CSSProperties} aria-hidden="true" />;
+export function IlluminatedFrame({
+  tone = 'red',
+  className = '',
+}: {
+  tone?: Tone;
+  shape?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`lux-frame ${className}`}
+      style={{ '--accent': hues[tone] } as CSSProperties}
+      aria-hidden="true"
+    />
+  );
 }
 
 export function MetallicButton({
@@ -33,7 +46,11 @@ export function MetallicButton({
   className = '',
   onClick,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; shape?: 'button' | 'tile'; children: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: Tone;
+  shape?: 'button' | 'tile';
+  children: ReactNode;
+}) {
   const { motion } = useGame();
   const { onAnimationStart: _a, onDrag: _b, onDragStart: _c, onDragEnd: _d, ...props } = rest;
   return (
@@ -56,7 +73,13 @@ export function MetallicButton({
   );
 }
 
-export function BrandEmblem({ className = '', silver = false }: { className?: string; silver?: boolean }) {
+export function BrandEmblem({
+  className = '',
+  silver = false,
+}: {
+  className?: string;
+  silver?: boolean;
+}) {
   const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 200 200" className={`brand-emblem ${className}`} aria-hidden="true">
@@ -74,18 +97,41 @@ export function BrandEmblem({ className = '', silver = false }: { className?: st
           <stop offset="1" stopColor={silver ? '#07070b' : '#3a020a'} />
         </radialGradient>
       </defs>
-      <circle cx="100" cy="100" r="92" fill={`url(#${id}-c)`} stroke={`url(#${id}-g)`} strokeWidth="7" />
-      <circle cx="100" cy="100" r="78" fill="none" stroke="#ffd98a" strokeOpacity=".35" strokeWidth="1.5" strokeDasharray="2 5" />
-      <path d="M100 26 L117 79 L173 79 L128 111 L145 165 L100 132 L55 165 L72 111 L27 79 L83 79 Z" fill={`url(#${id}-g)`} stroke="#3a0208" strokeWidth="3" />
+      <circle
+        cx="100"
+        cy="100"
+        r="92"
+        fill={`url(#${id}-c)`}
+        stroke={`url(#${id}-g)`}
+        strokeWidth="7"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="78"
+        fill="none"
+        stroke="#ffd98a"
+        strokeOpacity=".35"
+        strokeWidth="1.5"
+        strokeDasharray="2 5"
+      />
+      <path
+        d="M100 26 L117 79 L173 79 L128 111 L145 165 L100 132 L55 165 L72 111 L27 79 L83 79 Z"
+        fill={`url(#${id}-g)`}
+        stroke="#3a0208"
+        strokeWidth="3"
+      />
     </svg>
   );
 }
 
-
 function artStyle(imagePath: string): CSSProperties | undefined {
   const a = artScale(imagePath);
   return a
-    ? { transform: `${a.y ? `translateY(${a.y}%) ` : ''}scale(${(1.06 * a.scale).toFixed(3)})`, transformOrigin: `50% ${a.origin}%` }
+    ? {
+        transform: `${a.y ? `translateY(${a.y}%) ` : ''}scale(${(1.06 * a.scale).toFixed(3)})`,
+        transformOrigin: `50% ${a.origin}%`,
+      }
     : undefined;
 }
 
@@ -121,30 +167,65 @@ export function CharacterCard({
     mid = (() => {
       // split a long multi-word name at the space closest to its middle
       let best = -1;
-      for (let i = 0; i < name.length; i++) if (name[i] === ' ' && (best < 0 || Math.abs(i - name.length / 2) < Math.abs(best - name.length / 2))) best = i;
+      for (let i = 0; i < name.length; i++)
+        if (
+          name[i] === ' ' &&
+          (best < 0 || Math.abs(i - name.length / 2) < Math.abs(best - name.length / 2))
+        )
+          best = i;
       return best;
     })(),
-    lines = name.length > 20 && cut > 0 ? [name.slice(0, cut), name.slice(cut + 1)] : name.length > 17 && mid > 0 ? [name.slice(0, mid), name.slice(mid + 1)] : [name],
+    lines =
+      name.length > 20 && cut > 0
+        ? [name.slice(0, cut), name.slice(cut + 1)]
+        : name.length > 17 && mid > 0
+          ? [name.slice(0, mid), name.slice(mid + 1)]
+          : [name],
     two = showName && lines.length > 1;
   return (
-    <div className={`character-card card-front real-card ${art ? 'has-art' : 'no-art'}${two ? ' two-line' : ''} ${className}`} style={style} data-character-id={character.id}>
+    <div
+      className={`character-card card-front real-card ${art ? 'has-art' : 'no-art'}${two ? ' two-line' : ''} ${className}`}
+      style={style}
+      data-character-id={character.id}
+    >
       <img className="rc-face" src={asset('art/card-front-neon.webp')} alt="" draggable={false} />
       <div className="rc-window">
         <div className="rc-tint" />
         {art ? (
-          <img className="character-art" src={asset(character.imagePath)} alt={name} decoding="async" loading={lazy ? "lazy" : "eager"} onError={() => setBroken(true)} draggable={false} style={artStyle(character.imagePath)} />
+          <img
+            className="character-art"
+            src={asset(character.imagePath)}
+            alt={name}
+            decoding="async"
+            loading={lazy ? 'lazy' : 'eager'}
+            onError={() => setBroken(true)}
+            draggable={false}
+            style={artStyle(character.imagePath)}
+          />
         ) : (
           <div className="cc-mono neutral-silhouette" aria-hidden="true">
             <span className="cc-mono-fill">{monogram(character.name)}</span>
           </div>
         )}
       </div>
-      <span className="cc-number">№ {isHidden(character) ? '???' : character.id.replace(/\D/g, '').padStart(3, '0')}</span>
+      <span className="cc-number">
+        № {isHidden(character) ? '???' : character.id.replace(/\D/g, '').padStart(3, '0')}
+      </span>
       {showName && (
-        <div className="character-name" title={name} style={{ '--fit': Math.min(1, 12 / Math.max(...lines.map((l) => l.length), 1)) } as CSSProperties}>
+        <div
+          className="character-name"
+          title={name}
+          style={
+            {
+              '--fit': Math.min(1, 12 / Math.max(...lines.map((l) => l.length), 1)),
+            } as CSSProperties
+          }
+        >
           <span>
             {lines.map((l, i) => (
-              <span key={i} className={`cn-line${l.startsWith('(') ? ' cn-sub' : ''}`}>{l}</span>
+              <span key={i} className={`cn-line${l.startsWith('(') ? ' cn-sub' : ''}`}>
+                {l}
+              </span>
             ))}
           </span>
         </div>
@@ -167,7 +248,10 @@ export function CardFan() {
 }
 
 const C = 500;
-const polar = (r: number, a: number) => [C + r * Math.cos(((a - 90) * Math.PI) / 180), C + r * Math.sin(((a - 90) * Math.PI) / 180)];
+const polar = (r: number, a: number) => [
+  C + r * Math.cos(((a - 90) * Math.PI) / 180),
+  C + r * Math.sin(((a - 90) * Math.PI) / 180),
+];
 function arc(r1: number, r2: number, a1: number, a2: number) {
   const big = a2 - a1 > 180 ? 1 : 0,
     p = polar(r2, a1),
@@ -216,7 +300,10 @@ export function RouletteWheel({
     R_SPLIT = dense ? R_IN + 18 : 318; // portrait window outside, name plate inside
   // portrait medallion: as big as the slice allows near the rim
   const medC0 = R_IN + (R_OUT - R_IN) * 0.7,
-    medR = Math.max(26, Math.min((R_OUT - R_IN) * 0.24, medC0 * Math.sin(((step / 2) * Math.PI) / 180) - 10)),
+    medR = Math.max(
+      26,
+      Math.min((R_OUT - R_IN) * 0.24, medC0 * Math.sin(((step / 2) * Math.PI) / 180) - 10),
+    ),
     medC = Math.min(R_OUT - medR - 18, medC0);
   const wedge = arc(R_IN, R_OUT, -step / 2, step / 2),
     portraitWindow = arc(R_SPLIT, R_OUT - 6, -step / 2, step / 2),
@@ -225,7 +312,10 @@ export function RouletteWheel({
     () =>
       Array.from({ length: n }, (_, i) => {
         const c = entries?.[i];
-        return { c, ident: identity(c ?? { id: `x-${i}`, name: '', imagePath: '', enabled: true }) };
+        return {
+          c,
+          ident: identity(c ?? { id: `x-${i}`, name: '', imagePath: '', enabled: true }),
+        };
       }),
     [n, entries],
   );
@@ -241,7 +331,9 @@ export function RouletteWheel({
     const paint = () => {
       if (cancelled) return;
       const css = canvas.parentElement?.clientWidth || 700,
-        S = Math.round(Math.min(2048, Math.max(600, css * Math.min(2, window.devicePixelRatio || 1))));
+        S = Math.round(
+          Math.min(2048, Math.max(600, css * Math.min(2, window.devicePixelRatio || 1))),
+        );
       canvas.width = S;
       canvas.height = S;
       const ctx = canvas.getContext('2d');
@@ -324,7 +416,9 @@ export function RouletteWheel({
     if (!canvas) return;
     let alive = true;
     const css = canvas.parentElement?.clientWidth || 700,
-      S = Math.round(Math.min(2048, Math.max(700, css * Math.min(2, window.devicePixelRatio || 1))));
+      S = Math.round(
+        Math.min(2048, Math.max(700, css * Math.min(2, window.devicePixelRatio || 1))),
+      );
     canvas.width = canvas.height = S;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -334,7 +428,7 @@ export function RouletteWheel({
       imagePath: c?.imagePath ?? '',
       src: c?.imagePath ? asset(c.imagePath) : '',
     }));
-    const flipAt = (i: number) => (((((i + 0.5) * step + restRotation) % 360) + 360) % 360) > 180;
+    const flipAt = (i: number) => ((((i + 0.5) * step + restRotation) % 360) + 360) % 360 > 180;
     slices.forEach((sl, i) => paintSlice(ctx, S, geom, i, sl, null, flipAt(i)));
     slices.forEach((sl, i) => {
       if (!sl.src) return;
@@ -349,7 +443,9 @@ export function RouletteWheel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painted, segments, settings.language, restRotation]);
   return (
-    <div className={`roulette-wheel ${custom ? 'wheel-custom' : ''} ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}>
+    <div
+      className={`roulette-wheel ${custom ? 'wheel-custom' : ''} ${decorative ? 'wheel-decorative' : ''} ${won ? 'wheel-won' : ''}`}
+    >
       <div className="wheel-shadow" />
       <svg className="wheel-frame" viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
@@ -382,16 +478,37 @@ export function RouletteWheel({
               </filter>
               {/* brushed grain + a lit bevel: real metal instead of a flat gradient (static layer, rendered once) */}
               <filter id={`${id}-metal`} x="-2%" y="-2%" width="104%" height="104%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.9 0.012" numOctaves="2" seed="7" result="n" />
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.9 0.012"
+                  numOctaves="2"
+                  seed="7"
+                  result="n"
+                />
                 <feColorMatrix in="n" type="saturate" values="0" result="g" />
                 <feComposite in="g" in2="SourceAlpha" operator="in" result="gn" />
                 <feBlend in="SourceGraphic" in2="gn" mode="soft-light" result="brushed" />
                 <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b" />
-                <feSpecularLighting in="b" surfaceScale="5" specularConstant="1" specularExponent="26" lightingColor="#ffffff" result="sp">
+                <feSpecularLighting
+                  in="b"
+                  surfaceScale="5"
+                  specularConstant="1"
+                  specularExponent="26"
+                  lightingColor="#ffffff"
+                  result="sp"
+                >
                   <fePointLight x="220" y="60" z="420" />
                 </feSpecularLighting>
                 <feComposite in="sp" in2="SourceAlpha" operator="in" result="spc" />
-                <feComposite in="brushed" in2="spc" operator="arithmetic" k1="0" k2="1" k3=".75" k4="0" />
+                <feComposite
+                  in="brushed"
+                  in2="spc"
+                  operator="arithmetic"
+                  k1="0"
+                  k2="1"
+                  k3=".75"
+                  k4="0"
+                />
               </filter>
             </defs>
             {/* steel outer bevel, dark channel, red neon tube, steel inner lip — the card frame language */}
@@ -405,21 +522,52 @@ export function RouletteWheel({
               <path d={arc(453, 462, 0, 359.99)} fill={`url(#${id}-steel)`} />
             </g>
             <path d={arc(462, 487, 0, 359.99)} fill={`url(#${id}-lacq)`} />
-            <path d={arc(462, 487, 0, 359.99)} fill="none" stroke="#2a0108" strokeOpacity=".6" strokeWidth="1.5" />
+            <path
+              d={arc(462, 487, 0, 359.99)}
+              fill="none"
+              stroke="#2a0108"
+              strokeOpacity=".6"
+              strokeWidth="1.5"
+            />
             {/* soft shadow the rim casts onto the face */}
-            <circle cx={C} cy={C} r="452" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="10" filter={`url(#${id}-neon)`} />
+            <circle
+              cx={C}
+              cy={C}
+              r="452"
+              fill="none"
+              stroke="#000"
+              strokeOpacity=".5"
+              strokeWidth="10"
+              filter={`url(#${id}-neon)`}
+            />
             {/* top-left specular streak on the gold rim */}
-            <path d={arc(484, 497, -70, -20)} fill="#fff" opacity=".22" filter={`url(#${id}-neon)`} />
+            <path
+              d={arc(484, 497, -70, -20)}
+              fill="#fff"
+              opacity=".22"
+              filter={`url(#${id}-neon)`}
+            />
           </>
         ) : (
           <>
             <circle cx={C} cy={C} r="499" fill={`url(#${id}-gold)`} />
             <circle cx={C} cy={C} r="490" fill={`url(#${id}-bezel)`} />
-            <circle cx={C} cy={C} r="462" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="10" />
+            <circle
+              cx={C}
+              cy={C}
+              r="462"
+              fill="none"
+              stroke={`url(#${id}-gold)`}
+              strokeWidth="10"
+            />
           </>
         )}
       </svg>
-      <div className="wheel-spin" ref={spin} style={typeof rotation === 'number' ? { transform: `rotate(${rotation}deg)` } : undefined}>
+      <div
+        className="wheel-spin"
+        ref={spin}
+        style={typeof rotation === 'number' ? { transform: `rotate(${rotation}deg)` } : undefined}
+      >
         {dense && <canvas ref={disc} className="wheel-disc" aria-hidden="true" />}
         {painted && <canvas ref={face} className="wheel-disc wheel-face" aria-hidden="true" />}
         <svg viewBox="0 0 1000 1000" aria-hidden="true">
@@ -427,26 +575,52 @@ export function RouletteWheel({
             <clipPath id={`${id}-win`} clipPathUnits="userSpaceOnUse">
               <path d={portraitWindow} />
             </clipPath>
-            <linearGradient id={`${id}-fade`} x1="0" y1={C - R_OUT} x2="0" y2={C - R_SPLIT} gradientUnits="userSpaceOnUse">
+            <linearGradient
+              id={`${id}-fade`}
+              x1="0"
+              y1={C - R_OUT}
+              x2="0"
+              y2={C - R_SPLIT}
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset="0" stopColor="#000" stopOpacity="0" />
               <stop offset=".55" stopColor="#000" stopOpacity=".1" />
               <stop offset="1" stopColor="#000" stopOpacity=".85" />
             </linearGradient>
             {/* custom slices: dark toward the hub so the name reads over the photo */}
-            <linearGradient id={`${id}-cfade`} x1="0" y1={C - R_IN} x2="0" y2={C - R_OUT} gradientUnits="userSpaceOnUse">
+            <linearGradient
+              id={`${id}-cfade`}
+              x1="0"
+              y1={C - R_IN}
+              x2="0"
+              y2={C - R_OUT}
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset="0" stopColor="#05020a" stopOpacity=".92" />
               <stop offset=".42" stopColor="#05020a" stopOpacity=".55" />
               <stop offset=".75" stopColor="#05020a" stopOpacity=".05" />
               <stop offset="1" stopColor="#05020a" stopOpacity="0" />
             </linearGradient>
             {/* custom slices: jewel-tone radial fills, dark at the hub, lit at the rim */}
-            <radialGradient id={`${id}-crimson`} cx={C} cy={C} r={R_OUT} gradientUnits="userSpaceOnUse">
+            <radialGradient
+              id={`${id}-crimson`}
+              cx={C}
+              cy={C}
+              r={R_OUT}
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset={R_IN / R_OUT} stopColor="#2a030b" />
               <stop offset=".62" stopColor="#7d0b1f" />
               <stop offset=".9" stopColor="#a8142c" />
               <stop offset="1" stopColor="#c11f37" />
             </radialGradient>
-            <radialGradient id={`${id}-graphite`} cx={C} cy={C} r={R_OUT} gradientUnits="userSpaceOnUse">
+            <radialGradient
+              id={`${id}-graphite`}
+              cx={C}
+              cy={C}
+              r={R_OUT}
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset={R_IN / R_OUT} stopColor="#07060b" />
               <stop offset=".62" stopColor="#17151e" />
               <stop offset=".9" stopColor="#2a2633" />
@@ -459,7 +633,14 @@ export function RouletteWheel({
               <stop offset=".78" stopColor="#05020a" stopOpacity="0" />
               <stop offset="1" stopColor="#05020a" stopOpacity=".75" />
             </linearGradient>
-            <linearGradient id={`${id}-divider`} x1="0" y1={C - R_OUT} x2="0" y2={C - R_IN} gradientUnits="userSpaceOnUse">
+            <linearGradient
+              id={`${id}-divider`}
+              x1="0"
+              y1={C - R_OUT}
+              x2="0"
+              y2={C - R_IN}
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset="0" stopColor={custom ? '#f2f4f8' : '#ffe9b0'} />
               <stop offset=".45" stopColor={custom ? '#9aa1ad' : '#d9a441'} />
               <stop offset="1" stopColor={custom ? '#3a3f49' : '#6e4610'} stopOpacity=".6" />
@@ -513,8 +694,24 @@ export function RouletteWheel({
                     className={`seg-group seg-custom ${i === selectedIndex ? 'seg-win' : ''}`}
                   >
                     {/* the slice is painted into the face bitmap; this path only marks it (tests, winner state) */}
-                    <path d={wedge} className="seg" fill="transparent" data-wheel-index={i} data-selected={i === selectedIndex ? true : undefined} />
-                    {i === selectedIndex && <path d={wedge} className="seg-win-glow" fill="#ffd27a" fillOpacity=".1" stroke="#ffe3a0" strokeWidth="4" strokeLinejoin="round" />}
+                    <path
+                      d={wedge}
+                      className="seg"
+                      fill="transparent"
+                      data-wheel-index={i}
+                      data-selected={i === selectedIndex ? true : undefined}
+                    />
+                    {i === selectedIndex && (
+                      <path
+                        d={wedge}
+                        className="seg-win-glow"
+                        fill="#ffd27a"
+                        fillOpacity=".1"
+                        stroke="#ffe3a0"
+                        strokeWidth="4"
+                        strokeLinejoin="round"
+                      />
+                    )}
                   </g>
                 );
               }
@@ -528,7 +725,15 @@ export function RouletteWheel({
                   <path
                     d={wedge}
                     className="seg"
-                    fill={dense ? (i === selectedIndex ? ident.glow : 'transparent') : i % 2 ? '#8e0f22' : '#161a26'}
+                    fill={
+                      dense
+                        ? i === selectedIndex
+                          ? ident.glow
+                          : 'transparent'
+                        : i % 2
+                          ? '#8e0f22'
+                          : '#161a26'
+                    }
                     fillOpacity={dense && i === selectedIndex ? 0.35 : undefined}
                     stroke={dense && i === selectedIndex ? '#ffe3a0' : undefined}
                     strokeWidth={dense && i === selectedIndex ? 3 : undefined}
@@ -537,7 +742,14 @@ export function RouletteWheel({
                   />
                   {!dense && c?.imagePath && (
                     <g clipPath={`url(#${id}-win)`}>
-                      <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={ident.a} opacity=".55" />
+                      <rect
+                        x={C - chord / 2}
+                        y={C - R_OUT}
+                        width={chord}
+                        height={R_OUT - R_SPLIT}
+                        fill={ident.a}
+                        opacity=".55"
+                      />
                       <image
                         href={asset(c.imagePath)}
                         x={dense ? C - 75 : C - chord * 0.62}
@@ -546,10 +758,22 @@ export function RouletteWheel({
                         height={dense ? 380 : chord * 2.6}
                         preserveAspectRatio="xMidYMin slice"
                       />
-                      <rect x={C - chord / 2} y={C - R_OUT} width={chord} height={R_OUT - R_SPLIT} fill={`url(#${id}-fade)`} />
+                      <rect
+                        x={C - chord / 2}
+                        y={C - R_OUT}
+                        width={chord}
+                        height={R_OUT - R_SPLIT}
+                        fill={`url(#${id}-fade)`}
+                      />
                     </g>
                   )}
-                  {!dense && <path d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)} fill="#e7b85a" opacity=".85" />}
+                  {!dense && (
+                    <path
+                      d={arc(R_SPLIT - 3, R_SPLIT + 3, -step / 2, step / 2)}
+                      fill="#e7b85a"
+                      opacity=".85"
+                    />
+                  )}
                   {!decorative && !dense && label && (
                     <text
                       x={C}
@@ -567,30 +791,90 @@ export function RouletteWheel({
                 </g>
               );
             })}
-            {!dense && Array.from({ length: n }, (_, i) => {
-              const [x1, y1] = polar(R_OUT, i * step),
-                [x2, y2] = polar(R_IN, i * step);
-              if (custom)
+            {!dense &&
+              Array.from({ length: n }, (_, i) => {
+                const [x1, y1] = polar(R_OUT, i * step),
+                  [x2, y2] = polar(R_IN, i * step);
+                if (custom)
+                  return (
+                    <g key={`l${i}`}>
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke="#000"
+                        strokeOpacity=".55"
+                        strokeWidth="7"
+                      />
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke={`url(#${id}-divider)`}
+                        strokeWidth="2.6"
+                      />
+                    </g>
+                  );
                 return (
-                  <g key={`l${i}`}>
-                    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#000" strokeOpacity=".55" strokeWidth="7" />
-                    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={`url(#${id}-divider)`} strokeWidth="2.6" />
-                  </g>
+                  <line
+                    key={`l${i}`}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    className={dense ? 'seg-divider seg-divider-thin' : 'seg-divider'}
+                  />
                 );
-              return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className={dense ? 'seg-divider seg-divider-thin' : 'seg-divider'} />;
-            })}
-            {!dense && !custom && <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />}
+              })}
+            {!dense && !custom && (
+              <circle cx={C} cy={C} r={R_OUT} fill={`url(#${id}-depth)`} pointerEvents="none" />
+            )}
             {!dense && custom && (
               <g pointerEvents="none">
-                <circle cx={C} cy={C} r={R_OUT - 7} fill="none" stroke="#000" strokeOpacity=".45" strokeWidth="14" />
-                <circle cx={C} cy={C} r={R_OUT - 1.5} fill="none" stroke="#e9edf3" strokeOpacity=".5" strokeWidth="2" />
-                <circle cx={C} cy={C} r={R_IN + 9} fill="none" stroke="#000" strokeOpacity=".55" strokeWidth="18" />
+                <circle
+                  cx={C}
+                  cy={C}
+                  r={R_OUT - 7}
+                  fill="none"
+                  stroke="#000"
+                  strokeOpacity=".45"
+                  strokeWidth="14"
+                />
+                <circle
+                  cx={C}
+                  cy={C}
+                  r={R_OUT - 1.5}
+                  fill="none"
+                  stroke="#e9edf3"
+                  strokeOpacity=".5"
+                  strokeWidth="2"
+                />
+                <circle
+                  cx={C}
+                  cy={C}
+                  r={R_IN + 9}
+                  fill="none"
+                  stroke="#000"
+                  strokeOpacity=".55"
+                  strokeWidth="18"
+                />
               </g>
             )}
-            {!dense && Array.from({ length: n }, (_, i) => {
-              const [x, y] = polar(R_OUT - 10, i * step);
-              return <circle key={`s${i}`} cx={x} cy={y} r="6" className={custom ? 'seg-stud seg-stud-steel' : 'seg-stud'} />;
-            })}
+            {!dense &&
+              Array.from({ length: n }, (_, i) => {
+                const [x, y] = polar(R_OUT - 10, i * step);
+                return (
+                  <circle
+                    key={`s${i}`}
+                    cx={x}
+                    cy={y}
+                    r="6"
+                    className={custom ? 'seg-stud seg-stud-steel' : 'seg-stud'}
+                  />
+                );
+              })}
           </g>
         </svg>
       </div>
@@ -602,7 +886,13 @@ export function RouletteWheel({
             fill="#05020a"
             opacity=".42"
           />
-          <path d={arc(R_IN, R_OUT + 4, -Math.max(step, 3) / 2, Math.max(step, 3) / 2)} fill="none" stroke="#ffe3a0" strokeWidth="3.5" strokeLinejoin="round" />
+          <path
+            d={arc(R_IN, R_OUT + 4, -Math.max(step, 3) / 2, Math.max(step, 3) / 2)}
+            fill="none"
+            stroke="#ffe3a0"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
         </svg>
       )}
       <svg className="wheel-hub" viewBox="0 0 1000 1000" aria-hidden="true">
@@ -633,7 +923,18 @@ export function RouletteWheel({
         <circle cx={C} cy={C} r={R_IN + 4} fill="#050203" opacity=".6" />
         <circle cx={C} cy={C} r={R_IN} fill={`url(#${id}-hub)`} />
         <circle cx={C} cy={C} r={R_IN - 12} fill={`url(#${id}-core)`} />
-        {!custom && <circle cx={C} cy={C} r={R_IN - 24} fill="none" stroke="#f3c56b" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 10" />}
+        {!custom && (
+          <circle
+            cx={C}
+            cy={C}
+            r={R_IN - 24}
+            fill="none"
+            stroke="#f3c56b"
+            strokeOpacity=".35"
+            strokeWidth="2"
+            strokeDasharray="2 10"
+          />
+        )}
         {custom && (
           <>
             <defs>
@@ -656,39 +957,61 @@ export function RouletteWheel({
             <circle cx={C} cy={C} r={R_IN + 6} fill="#000" opacity=".5" />
             <circle cx={C} cy={C} r={R_IN} fill={`url(#${id}-steelh)`} />
             <circle cx={C} cy={C} r={R_IN - 9} fill={`url(#${id}-dome)`} />
-            <ellipse cx={C} cy={C - (R_IN - 12) * 0.45} rx={(R_IN - 12) * 0.62} ry={(R_IN - 12) * 0.36} fill={`url(#${id}-glint)`} />
+            <ellipse
+              cx={C}
+              cy={C - (R_IN - 12) * 0.45}
+              rx={(R_IN - 12) * 0.62}
+              ry={(R_IN - 12) * 0.36}
+              fill={`url(#${id}-glint)`}
+            />
           </>
         )}
       </svg>
-      <svg className="wheel-bulbs" viewBox="0 0 1000 1000" aria-hidden="true">
-        <defs>
-          <radialGradient id={`${id}-bulbBody`} cx="40%" cy="35%" r="70%">
-            <stop stopColor="#ffffff" />
-            <stop offset=".45" stopColor="#ffd9dd" />
-            <stop offset="1" stopColor="#e62429" />
-          </radialGradient>
-          <radialGradient id={`${id}-bulb`}>
-            <stop stopColor="#fffbe8" />
-            <stop offset=".35" stopColor="#ffd77a" />
-            <stop offset="1" stopColor="#ff9a2e" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        {Array.from({ length: bulbs }, (_, i) => {
-          const [x, y] = polar(custom ? 474.5 : 476, (360 / bulbs) * (i + 0.5));
-          return custom ? (
-            <g key={i} className={`bulb bulb-${i % 2}`}>
-              <circle cx={x} cy={y} r="17" fill={`url(#${id}-bulb)`} opacity=".45" />
-              <circle cx={x} cy={y} r="7" fill={`url(#${id}-bulbBody)`} stroke="#1a1a1f" strokeWidth="1.4" />
-              <circle cx={x - 2} cy={y - 2.2} r="1.9" fill="#fff" opacity=".85" />
-            </g>
-          ) : (
-            <g key={i} className={`bulb bulb-${i % 2}`}>
-              <circle cx={x} cy={y} r="18" fill={`url(#${id}-bulb)`} opacity=".6" />
-              <circle cx={x} cy={y} r="5.5" fill="#fff6d8" />
-            </g>
-          );
-        })}
-      </svg>
+      {/* Two sets of bulbs (even / odd), each blinking as a whole layer: the GPU just fades the layer.
+          32 separately animated SVG bulbs made the CPU repaint the rim several times a second. */}
+      {[0, 1].map((set) => (
+        <div key={set} className={`wheel-bulbs bulb bulb-${set}`} aria-hidden="true">
+          <svg viewBox="0 0 1000 1000">
+            {set === 0 && (
+              <defs>
+                <radialGradient id={`${id}-bulbBody`} cx="40%" cy="35%" r="70%">
+                  <stop stopColor="#ffffff" />
+                  <stop offset=".45" stopColor="#ffd9dd" />
+                  <stop offset="1" stopColor="#e62429" />
+                </radialGradient>
+                <radialGradient id={`${id}-bulb`}>
+                  <stop stopColor="#fffbe8" />
+                  <stop offset=".35" stopColor="#ffd77a" />
+                  <stop offset="1" stopColor="#ff9a2e" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+            )}
+            {Array.from({ length: bulbs }, (_, i) => {
+              if (i % 2 !== set) return null;
+              const [x, y] = polar(custom ? 474.5 : 476, (360 / bulbs) * (i + 0.5));
+              return custom ? (
+                <g key={i}>
+                  <circle cx={x} cy={y} r="17" fill={`url(#${id}-bulb)`} opacity=".45" />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="7"
+                    fill={`url(#${id}-bulbBody)`}
+                    stroke="#1a1a1f"
+                    strokeWidth="1.4"
+                  />
+                  <circle cx={x - 2} cy={y - 2.2} r="1.9" fill="#fff" opacity=".85" />
+                </g>
+              ) : (
+                <g key={i}>
+                  <circle cx={x} cy={y} r="18" fill={`url(#${id}-bulb)`} opacity=".6" />
+                  <circle cx={x} cy={y} r="5.5" fill="#fff6d8" />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      ))}
       {!custom ? (
         <div className="wheel-center">
           <BrandEmblem />
@@ -724,14 +1047,39 @@ export function RouletteWheel({
                 <stop offset=".35" stopColor="#ff2a45" />
                 <stop offset="1" stopColor="#6a0012" />
               </radialGradient>
-              <path d="M40 118 L6 38 A36 36 0 1 1 74 38 Z" fill={`url(#${id}-ptrs)`} stroke="#0b0a0f" strokeWidth="3" strokeLinejoin="round" />
-              <path d="M40 104 L16 42 A26 26 0 1 1 64 42 Z" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth="2" />
-              <circle cx="40" cy="34" r="15" fill={`url(#${id}-gem)`} stroke="#1a1a1f" strokeWidth="2" />
+              <path
+                d="M40 118 L6 38 A36 36 0 1 1 74 38 Z"
+                fill={`url(#${id}-ptrs)`}
+                stroke="#0b0a0f"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M40 104 L16 42 A26 26 0 1 1 64 42 Z"
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity=".35"
+                strokeWidth="2"
+              />
+              <circle
+                cx="40"
+                cy="34"
+                r="15"
+                fill={`url(#${id}-gem)`}
+                stroke="#1a1a1f"
+                strokeWidth="2"
+              />
               <ellipse cx="35" cy="28" rx="6" ry="4" fill="#fff" opacity=".75" />
             </>
           ) : (
             <>
-              <path d="M40 116 L10 34 A32 32 0 1 1 70 34 Z" fill={`url(#${id}-ptr)`} stroke="#2a0106" strokeWidth="3" strokeLinejoin="round" />
+              <path
+                d="M40 116 L10 34 A32 32 0 1 1 70 34 Z"
+                fill={`url(#${id}-ptr)`}
+                stroke="#2a0106"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
               <path d="M40 104 L20 40 L60 40 Z" fill="#000" opacity=".18" />
               <circle cx="40" cy="34" r="12" fill="#c8102e" stroke="#fff1c9" strokeWidth="3" />
             </>
@@ -768,7 +1116,13 @@ export function CircularTimer({
       className={`circular-timer ${running ? 'is-running' : ''} ${urgent ? 'urgent' : ''} ${settled ? 'is-settled' : ''}`}
       onClick={toggle}
       disabled={settled}
-      aria-label={settled ? t('Round complete', 'Раунд завершён') : running ? t('Pause timer', 'Приостановить таймер') : t('Resume timer', 'Продолжить таймер')}
+      aria-label={
+        settled
+          ? t('Round complete', 'Раунд завершён')
+          : running
+            ? t('Pause timer', 'Приостановить таймер')
+            : t('Resume timer', 'Продолжить таймер')
+      }
     >
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <defs>
@@ -781,18 +1135,69 @@ export function CircularTimer({
           </filter>
         </defs>
         <circle cx="100" cy="100" r="98" className="tm-plate" />
-        <circle cx="100" cy="100" r={R} fill="none" stroke="#ffffff" strokeOpacity=".07" strokeWidth="9" />
+        <circle
+          cx="100"
+          cy="100"
+          r={R}
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity=".07"
+          strokeWidth="9"
+        />
         {Array.from({ length: 60 }, (_, i) => (
-          <line key={i} x1="100" y1="22" x2="100" y2={i % 5 ? 26 : 30} stroke="#fff" strokeOpacity={i % 5 ? 0.15 : 0.4} strokeWidth={i % 5 ? 0.8 : 1.4} transform={`rotate(${i * 6} 100 100)`} />
+          <line
+            key={i}
+            x1="100"
+            y1="22"
+            x2="100"
+            y2={i % 5 ? 26 : 30}
+            stroke="#fff"
+            strokeOpacity={i % 5 ? 0.15 : 0.4}
+            strokeWidth={i % 5 ? 0.8 : 1.4}
+            transform={`rotate(${i * 6} 100 100)`}
+          />
         ))}
-        <circle cx="100" cy="100" r={R} fill="none" stroke={`url(#${id}-arc)`} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${L * ratio} ${L}`} transform="rotate(-90 100 100)" filter={`url(#${id}-blur)`} opacity=".8" className="tm-arc" />
-        <circle cx="100" cy="100" r={R} fill="none" stroke={`url(#${id}-arc)`} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${L * ratio} ${L}`} transform="rotate(-90 100 100)" className="tm-arc" />
+        <circle
+          cx="100"
+          cy="100"
+          r={R}
+          fill="none"
+          stroke={`url(#${id}-arc)`}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={`${L * ratio} ${L}`}
+          transform="rotate(-90 100 100)"
+          filter={`url(#${id}-blur)`}
+          opacity=".8"
+          className="tm-arc"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r={R}
+          fill="none"
+          stroke={`url(#${id}-arc)`}
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeDasharray={`${L * ratio} ${L}`}
+          transform="rotate(-90 100 100)"
+          className="tm-arc"
+        />
         {ratio > 0 && <circle cx={x} cy={y} r="6" fill="#fff" className="tm-head" />}
       </svg>
-      <span role="timer" aria-label={t(`${remaining} seconds remaining`, `${remaining} секунд осталось`)}>
+      <span
+        role="timer"
+        aria-label={t(`${remaining} seconds remaining`, `${remaining} секунд осталось`)}
+      >
         {time}
       </span>
-      <small>{settled ? t('DONE', 'ГОТОВО') : running ? t('TAP TO PAUSE', 'ПАУЗА — ТАП') : t('PAUSED', 'ПАУЗА')}</small>
+      <small>
+        {settled
+          ? t('DONE', 'ГОТОВО')
+          : running
+            ? t('TAP TO PAUSE', 'ПАУЗА — ТАП')
+            : t('PAUSED', 'ПАУЗА')}
+      </small>
     </button>
   );
 }
@@ -807,7 +1212,17 @@ export function AtmosphericBackground({ city = false }: { city?: boolean }) {
       <div className="bg-floor" />
       <div className="bg-embers">
         {Array.from({ length: 16 }, (_, n) => (
-          <i key={n} style={{ '--i': n, '--x': `${(n * 61) % 100}%`, '--d': `${9 + ((n * 7) % 9)}s`, '--delay': `${-((n * 13) % 17)}s` } as CSSProperties} />
+          <i
+            key={n}
+            style={
+              {
+                '--i': n,
+                '--x': `${(n * 61) % 100}%`,
+                '--d': `${9 + ((n * 7) % 9)}s`,
+                '--delay': `${-((n * 13) % 17)}s`,
+              } as CSSProperties
+            }
+          />
         ))}
       </div>
       <div className="bg-grain" />
@@ -816,9 +1231,20 @@ export function AtmosphericBackground({ city = false }: { city?: boolean }) {
   );
 }
 
-export function CinematicPanel({ children, tone = 'blue', className = '' }: { children: ReactNode; tone?: Tone; className?: string }) {
+export function CinematicPanel({
+  children,
+  tone = 'blue',
+  className = '',
+}: {
+  children: ReactNode;
+  tone?: Tone;
+  className?: string;
+}) {
   return (
-    <section className={`cinematic-panel tone-${tone} ${className}`} style={{ '--accent': hues[tone] } as CSSProperties}>
+    <section
+      className={`cinematic-panel tone-${tone} ${className}`}
+      style={{ '--accent': hues[tone] } as CSSProperties}
+    >
       <div className="cinematic-panel-content">{children}</div>
     </section>
   );
@@ -841,7 +1267,11 @@ export function Burst({ color = '#f3c56b', count = 28 }: { color?: string; count
       <i className="burst-ring" />
       <i className="burst-ring r2" />
       {parts.map((p, i) => (
-        <b key={i} className={`bp h${p.h}`} style={{ '--a': `${p.a}deg`, '--d': `${p.d}px`, '--s': `${p.s}px` } as CSSProperties} />
+        <b
+          key={i}
+          className={`bp h${p.h}`}
+          style={{ '--a': `${p.a}deg`, '--d': `${p.d}px`, '--s': `${p.s}px` } as CSSProperties}
+        />
       ))}
     </div>
   );

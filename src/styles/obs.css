@@ -100,7 +100,6 @@
 .secret-arm.on .secret-switch { background: #8a5cff; }
 .secret-arm.on .secret-switch::after { transform: translateX(14px); }
 .secret-controls.on-draw { position: fixed; width: min(330px, 30vw); bottom: max(48px, calc(env(safe-area-inset-bottom) + 40px)); right: max(14px, env(safe-area-inset-right)); z-index: 60; }
-.secret-controls.on-draw:empty, .secret-controls.on-draw:not(:has(.secret-live)) { display: none; }
 .secret-controls.on-modes { position: fixed; top: max(28px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 20; width: min(270px, 23vw); }
 .secret-controls.on-modes .secret-arm { padding: 7px 10px; font-size: 12px; }
 .secret-controls.on-draw .secret-live { grid-template-columns: 1fr; gap: 8px; }

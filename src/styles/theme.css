@@ -2,10 +2,23 @@
    CHARACTER ROULETTE — broadcast theme
    Crimson + gold, deep stage black. GPU-friendly: transforms/opacity only.
    ========================================================================== */
+/* Fonts: the weights the UI actually uses come as fixed (static) files. A variable font makes the
+ * browser rebuild the glyph outlines for the requested weight on layout, and that cost showed up
+ * as 30–100 ms hitches whenever a screen appeared. The variable files only cover the rest. */
 @font-face { font-family: Exo; src: url('/fonts/Exo2.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: Exo; src: url('/fonts/Exo2-Italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
-@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Manrope; src: url('/fonts/Manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Exo; src: url('/fonts/Exo2-Italic.woff2') format('woff2'); font-weight: 100 800; font-style: italic; font-display: swap; }
+@font-face { font-family: Exo; src: url('/fonts/Exo2-Italic-900.woff2') format('woff2'); font-weight: 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Cond; src: url('/fonts/RobotoCondensed-900.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope.woff2') format('woff2'); font-weight: 200 300; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Manrope; src: url('/fonts/Manrope-800.woff2') format('woff2'); font-weight: 800 900; font-display: swap; }
 
 :root {
   --ink: #05040a;
@@ -308,11 +321,12 @@ main { position: relative; z-index: 2; min-height: 100svh; outline: none; }
 @keyframes seg-win { to { filter: brightness(1.5) saturate(1.25) drop-shadow(0 0 30px var(--glow)); } }
 .wheel-metal { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
 .wheel-bulbs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
-.wheel-bulbs .bulb { animation: bulb 0.9s steps(1) infinite; }
-.wheel-bulbs .bulb-1 { animation-delay: -0.45s; }
+.wheel-bulbs > svg { display: block; width: 100%; height: 100%; }
+.wheel-bulbs.bulb { animation: bulb 0.9s steps(1) infinite; will-change: opacity; }
+.wheel-bulbs.bulb-1 { animation-delay: -0.45s; }
 @keyframes bulb { 0% { opacity: 1; } 50% { opacity: 0.18; } }
-.drawing-wheel.stage-1 .wheel-bulbs .bulb { animation-duration: 0.25s; }
-.drawing-wheel.stage-1 .wheel-bulbs .bulb-1 { animation-delay: -0.125s; }
+.drawing-wheel.stage-1 .wheel-bulbs.bulb { animation-duration: 0.25s; }
+.drawing-wheel.stage-1 .wheel-bulbs.bulb-1 { animation-delay: -0.125s; }
 .wheel-center { position: absolute; inset: 39%; }
 .wheel-gloss { position: absolute; inset: 3%; border-radius: 50%; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), transparent 38%, transparent 70%, rgba(255, 255, 255, 0.05)); }
 .wheel-pointer { position: absolute; left: 50%; top: -3.5%; width: 9%; transform: translateX(-50%); transform-origin: 50% 30%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); z-index: 3; }
@@ -320,7 +334,7 @@ main { position: relative; z-index: 2; min-height: 100svh; outline: none; }
 .wheel-pointer.flick { animation: flick 0.14s ease-out; }
 @keyframes flick { 0% { transform: translateX(-50%) rotate(0); } 35% { transform: translateX(-50%) rotate(-16deg); } 100% { transform: translateX(-50%) rotate(0); } }
 .wheel-decorative .wheel-pointer { width: 11%; }
-[data-quality='low'] .wheel-bulbs .bulb { animation: none; }
+[data-quality='low'] .wheel-bulbs.bulb { animation: none; }
 
 /* ---------------------------------------------------------------- SELECTION */
 .drawing-screen { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; overflow: hidden; }
@@ -561,7 +575,7 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
   30%, 50%, 70% { transform: translate3d(-6px, 2px, 0); }
   40%, 60% { transform: translate3d(6px, -1px, 0); }
 }
-.drawing-wheel.stage-3 .wheel-bulbs .bulb, .selection-ready .wheel-bulbs .bulb { animation: bulb 0.16s steps(1) infinite; }
+.drawing-wheel.stage-3 .wheel-bulbs.bulb, .selection-ready .wheel-bulbs.bulb { animation: bulb 0.16s steps(1) infinite; }
 /* god rays behind the reveal */
 .reveal-rays { position: absolute; width: min(150vmin, 1300px); aspect-ratio: 1; opacity: 0; transform: scale(0.3) rotate(0); pointer-events: none; mix-blend-mode: screen; z-index: 4; transition: opacity 0.8s, transform 1.2s var(--ease-out); }
 .reveal-rays.on { opacity: 0.85; transform: scale(1); animation: rays-spin 40s linear infinite; }

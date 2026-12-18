@@ -264,7 +264,7 @@
 }
 
 /* flat wheel in the card style: red neon LEDs, steel studs, emblem in the hub */
-.wheel-custom .wheel-bulbs .bulb { filter: none; }
+.wheel-custom .wheel-bulbs.bulb { filter: none; }
 .wheel-custom .seg-stud-steel { fill: #e3e7ee; stroke: #22262e; stroke-width: 2; }
 .selection-wheel-wrap .wheel-center.wheel-center-custom, .wheel-center.wheel-center-custom { display: block; position: absolute; inset: 41%; pointer-events: none; z-index: 2; }
 .wheel-center-custom .brand-emblem { width: 100%; height: 100%; filter: drop-shadow(0 0 6px #ff2a4580); }
