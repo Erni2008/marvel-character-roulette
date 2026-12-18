@@ -35,6 +35,12 @@ const OVERRIDES: Record<string, ChampionClass> = {
   jabari: 'skill',
   overseer: 'science',
   sentinel: 'tech',
+  // added with their own art (checked by the streamer)
+  wasp: 'science',
+  electro: 'science',
+  'squirrel girl': 'skill',
+  'moon knight': 'skill',
+  'negasonic teenage warhead': 'mutant',
 };
 const cache = new Map<string, ChampionClass | null>();
 /** MCoC class of a roulette hero, matched by its English name (exact match only). */

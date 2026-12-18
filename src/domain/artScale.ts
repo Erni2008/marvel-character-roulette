@@ -8,7 +8,6 @@ const table: Record<string, { scale: number; origin: number; y?: number }> = {
   'hero-137.webp': { scale: 1.6, origin: 75 }, // Annihilus: wide wings
   'spider-woman.webp': { scale: 1.18, origin: 100, y: 29 }, // #042 Black Widow (Claire Voyant): small figure
   'hero-140.webp': { scale: 1.2, origin: 100 }, // Serpent: hammer + cloak
-  'hero-150.webp': { scale: 2.15, origin: 14 }, // Warhead
   'hero-151.webp': { scale: 1.18, origin: 10 }, // Gentle
   'hero-166.webp': { scale: 1.2, origin: 100 }, // Omega Red: wide pose
   'hero-185.webp': { scale: 1.35, origin: 0, y: 8 }, // Black Panther (Civil War): grows downward so the cut legs leave the frame

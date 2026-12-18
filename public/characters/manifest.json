@@ -1538,5 +1538,33 @@
     "nameRu": "Тигра",
     "imagePath": "/characters/hero-258.webp",
     "enabled": true
+  },
+  {
+    "id": "champion-259",
+    "name": "Wasp",
+    "nameRu": "Оса",
+    "imagePath": "/characters/wasp.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-260",
+    "name": "Electro",
+    "nameRu": "Электро",
+    "imagePath": "/characters/electro.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-261",
+    "name": "Squirrel Girl",
+    "nameRu": "Девушка-Белка",
+    "imagePath": "/characters/squirrel-girl.webp",
+    "enabled": true
+  },
+  {
+    "id": "champion-262",
+    "name": "Moon Knight",
+    "nameRu": "Лунный рыцарь",
+    "imagePath": "/characters/moon-knight.webp",
+    "enabled": true
   }
 ]

@@ -14,7 +14,7 @@ const CROPPED = new Set([
   'nebula', 'nimrod', 'prowler', 'punisher', 'red-skull', 'sentinel', 'shocker', 'spiral', 'swordsman',
   'the-hood', 'wong',
   // legs faded out inside the art itself (soft alpha fade instead of a hard cut)
-  'hero-122', 'hero-133', 'hero-135', 'hero-143', 'hero-144', 'hero-145', 'hero-149', 'hero-150', 'hero-151',
+  'hero-122', 'hero-133', 'hero-135', 'hero-143', 'hero-144', 'hero-145', 'hero-149', 'hero-151',
   'hero-152', 'hero-153', 'hero-154', 'hero-155', 'hero-157', 'hero-159', 'hero-160', 'hero-161', 'hero-162',
   'hero-163', 'hero-164', 'hero-165', 'hero-169', 'hero-171', 'hero-172', 'hero-173', 'hero-174', 'hero-177',
   'hero-178', 'hero-181', 'hero-183', 'hero-185', 'hero-188', 'hero-189', 'hero-190', 'hero-191', 'hero-194',
@@ -22,6 +22,7 @@ const CROPPED = new Set([
   'hero-222', 'hero-223', 'hero-224', 'hero-228', 'hero-231', 'hero-234', 'hero-237', 'hero-239', 'hero-241',
   'hero-245', 'hero-251', 'hero-252', 'hero-254', 'hero-257',
   // cut at the sides or the top (wings, cape, board, staff, glow run off the image)
+  'squirrel-girl', // waist-up art
   'wasp-dark', 'hulkling', 'screen-robot', 'hero-125', 'mordo', 'hero-127',
   // wrong art (a sword / an anvil instead of the hero) — never put them on the big stage
   'hero-170', 'hero-255',
@@ -38,6 +39,7 @@ export function isFullBody(imagePath: string | undefined | null): boolean {
  *  over which the cut-off cape is faded out so no straight edge shows. */
 const SIDE_FADE: Record<string, number> = {
   'black-panther-dark': 0.09, // Supreme Symbiote: cape tendrils run off both sides
+  'moon-knight': 0.05, // the staff runs off both sides
 };
 export function sideFade(imagePath: string | undefined | null): number {
   const m = imagePath && /(?:^|\/)characters\/([^/]+)\.webp$/.exec(imagePath);
