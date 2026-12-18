@@ -56,8 +56,10 @@ export function validateSettings(input: unknown): Settings {
   s.quality = ['auto', 'high', 'low'].includes(m.quality as string)
     ? (m.quality as Settings['quality'])
     : 'auto';
-  for (const k of ['reducedMotion', 'highContrast', 'largerText', 'stream'] as const)
+  for (const k of ['reducedMotion', 'highContrast', 'largerText'] as const)
     if (typeof m[k] === 'boolean') s[k] = m[k];
+  // the old "stream presentation" mode is gone (OBS mode replaced it): never on, even if saved
+  s.stream = false;
   s.safeMargin = num('safeMargin', 0, 8);
   s.scale = num('scale', 0.85, 1.2);
   s.intensity = num('intensity', 0, 1);

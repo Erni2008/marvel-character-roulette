@@ -125,7 +125,8 @@ describe('preferences', () => {
       language: 'ru',
       duration: 3600,
       reducedMotion: true,
-      stream: true,
+      // the old "stream presentation" mode was removed: a saved `true` is ignored
+      stream: false,
     });
     expect(
       loadSettings({ getItem: (key) => (key === SETTINGS_KEY ? 'bad' : null) }).error,

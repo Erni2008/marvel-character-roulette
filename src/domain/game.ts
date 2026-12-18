@@ -120,6 +120,7 @@ export function postponeRound(s: GameSession, duration: number, elapsed = s.elap
   return {
     ...s,
     held: [...(s.held ?? []), { character: s.character, elapsed }],
+    draw: (s.draw ?? 0) + 1,
     phase: 'selecting',
     character: null,
     outcome: null,
@@ -172,6 +173,9 @@ export interface GameSession {
   held?: { character: Character; elapsed: number }[];
   /** ids drawn from the deck so far (no repeats until the deck is empty) */
   used?: string[];
+  /** how many times this round's card was put aside ("Later") and a new one drawn: a redraw is a
+   *  new draw for everything keyed to it (animations, the OBS mirror), though the round is the same */
+  draw?: number;
 }
 export function createSession(
   method: SelectionMethod,

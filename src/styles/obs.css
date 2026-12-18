@@ -1,5 +1,5 @@
-/* OBS mirror (?obs=…): a picture only — nothing to click, no cursor, no app chrome */
-.obs-viewer, .obs-viewer * { cursor: none !important; }
+/* OBS mirror (?obs=…): a picture only — the game itself is not clickable here (the tablet drives it),
+ * but the mouse stays visible and any click turns the sound on */
 .obs-viewer main, .obs-viewer .dialog-backdrop, .obs-viewer .held-modal-shade { pointer-events: none !important; }
 .obs-viewer .skip-link { display: none; }
 .obs-standby {
@@ -225,3 +225,35 @@
 .chat-pop .cp-answer { margin: 0 0 2px; padding: 7px 9px; border-radius: 9px; background: rgba(47, 227, 138, 0.1); border: 1px solid rgba(47, 227, 138, 0.35); font-size: 13px; }
 .chat-pop .cp-answer b { color: #b9ffd9; }
 @media (max-height: 500px) and (orientation: landscape) { .secret-hide { padding: 6px 10px; font-size: 12px; } }
+/* tablet: one switch for what viewers see of this hero (tap as often as needed) */
+.secret-vis, .secret-mode { flex: none; display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 124px; padding: 5px 12px; border-radius: 11px; cursor: pointer; line-height: 1.1; }
+.secret-vis .sv-state, .secret-mode .sv-state { display: inline-flex; align-items: center; gap: 4px; font: 700 10.5px var(--cond, 'Roboto Condensed'), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+.secret-vis .sv-action, .secret-mode .sv-action { display: inline-flex; align-items: center; gap: 5px; font: italic 900 14px var(--display, Impact), sans-serif; letter-spacing: 0.04em; }
+.secret-vis.is-hidden { color: #12051f; background: linear-gradient(180deg, #f2e9ff, #b99cff); border: 0; box-shadow: 0 0 0 1px rgba(185, 156, 255, 0.6), 0 6px 18px rgba(120, 70, 255, 0.45), inset 0 1px 0 #fff; }
+.secret-vis.is-shown { color: #e9ddff; background: rgba(60, 30, 110, 0.35); border: 1px solid rgba(185, 156, 255, 0.55); }
+.secret-vis.is-shown .sv-state { color: #2fe38a; }
+.secret-mode { color: #fff; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(243, 197, 107, 0.45); min-width: 118px; }
+.secret-mode .sv-state { color: var(--gold, #f3c56b); }
+.secret-mode.first .sv-action { color: #ffe27a; }
+.secret-vis:active, .secret-mode:active { transform: translateY(1px) scale(0.98); }
+.secret-controls.on-draw { width: auto; }
+.secret-controls.on-draw .secret-vis { min-width: 150px; padding: 8px 16px; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .secret-vis, .secret-mode { min-width: 0; padding: 5px 8px; }
+  .secret-vis .sv-action, .secret-mode .sv-action { font-size: 12px; }
+  .secret-vis .sv-state, .secret-mode .sv-state { font-size: 9px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .secret-vis, .secret-mode { min-width: 0; padding: 4px 8px; }
+  .secret-vis .sv-action, .secret-mode .sv-action { font-size: 12px; }
+}
+@media (max-width: 380px) { .secret-controls.row .secret-vis, .secret-controls.row .secret-mode { flex: 1 1 40%; } }
+.secret-controls.row { flex-wrap: wrap; }
+.secret-controls.row .secret-arm { flex: 1 1 210px; }
+.secret-controls.row .secret-vis, .secret-controls.row .secret-mode { flex: 1 0 auto; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .secret-controls.row { flex-wrap: nowrap; }
+  .secret-controls.row .secret-arm { flex: 1 1 auto; }
+  .secret-arm .sa-long { display: none; }
+  .secret-arm .sa-short { display: inline; }
+}

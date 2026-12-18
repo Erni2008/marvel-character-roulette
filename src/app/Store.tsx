@@ -40,6 +40,13 @@ import { getRevealBg, setRevealBg } from '../components/RevealFx';
 import { getCrystalSound, setCrystalSound } from '../fx/sound';
 import type { CrystalSoundId } from '../fx/sound';
 import type { Settings } from '../domain/settings';
+/** set when the settings were opened over a running hero clock: the Guess screen restarts it */
+let resumeClock = false;
+export function takeResumeClock() {
+  const r = resumeClock;
+  resumeClock = false;
+  return r;
+}
 const SESSION_KEY = 'roulette.session.v3',
   STATS_KEY = 'roulette.stats.v3';
 function recoverSession(): GameSession | null {
@@ -362,6 +369,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
   const openSettings = useCallback(() => {
     if (screen === 'settings') return;
+    // the hero's clock stops while the host is in the settings and picks up again on the way back
+    resumeClock = screen === 'guess' && !!sessionRef.current?.runningAt && sessionRef.current.phase === 'guessing';
     window.dispatchEvent(new Event('roulette:pause'));
     setSettingsReturn(screen);
     navigate('settings');
@@ -372,6 +381,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (screen === 'settings') {
+      if (settingsReturn !== 'guess') resumeClock = false;
       navigate(settingsReturn);
       return;
     }

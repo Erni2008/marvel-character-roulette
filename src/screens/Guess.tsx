@@ -4,7 +4,7 @@ import HeldTray from '../components/HeldTray';
 import { HOLD_SLOTS } from '../domain/game';
 import { ArrowRight, Check, Clock3, Flag, Pause, Play, Settings2, X } from 'lucide-react';
 import { motion as m } from 'motion/react';
-import { useGame } from '../app/Store';
+import { takeResumeClock, useGame } from '../app/Store';
 import { characterName, characterSubName, deckRemaining, roundKey } from '../domain/game';
 import { useCountdown } from '../hooks/useCountdown';
 import type { CSSProperties } from 'react';
@@ -44,7 +44,9 @@ export default function Guess() {
     timer.pause();
     settle('correct', remaining(), key);
   }, [timer, settle, key]);
-  const [exit, setExit] = useShared<null | 'miss' | 'later'>(`guess.exit:${key}`, null);
+  // per hero, not per round: after "Later" the next hero has the same round number
+  const uiKey = `${key}:${s.character?.id ?? ''}`;
+  const [exit, setExit] = useShared<null | 'miss' | 'later'>(`guess.exit:${uiKey}`, null);
   // OBS mirror: the 'not guessed' sound is played by the tablet's action, so play it here on the mirrored exit
   useEffect(() => {
     if (isViewer && exit === 'miss') sfx.fail();
@@ -71,6 +73,11 @@ export default function Guess() {
     timer.pause();
     advance('passed', remaining());
   }, [timer, advance]);
+  // back from the settings: the clock was running before, so it runs again right away
+  useEffect(() => {
+    if (!isViewer && takeResumeClock() && !isSettled && !timer.running) timer.toggle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const autoStarted = useRef(false);
   useEffect(() => {
     if (game.modal) {
@@ -129,7 +136,7 @@ export default function Guess() {
   }, [isSettled, s.outcome]);
   const id = identity(s.character);
   const cls = heroClass(s.character),
-    [hintOpen, setHintOpen] = useShared(`guess.hint:${key}`, false);
+    [hintOpen, setHintOpen] = useShared(`guess.hint:${uiKey}`, false);
   const outcomeText =
     s.outcome === 'correct'
       ? t('CORRECT!', 'ВЕРНО!')

@@ -22,7 +22,10 @@ export default function Selection() {
     entries = useRef(characters.filter((c) => c.enabled)).current;
   // the tablet stamps when its draw animation started; the OBS mirror starts that far in, so both
   // show the same moment even when OBS joins late or the network adds a delay
-  const startKey = `sel.start:${snapshot.sessionId}:${snapshot.round}:${snapshot.method}`,
+  // a redraw after "Later" keeps the round number: the draw counter tells the draws apart
+  const drawNo = snapshot.draw ?? 0,
+    drawTag = drawNo ? `:${drawNo}` : '';
+  const startKey = `sel.start:${snapshot.sessionId}:${snapshot.round}:${snapshot.method}${drawTag}`,
     startOffset = useRef(isViewer ? Math.max(0, hostNow() - getUi<number>(startKey, hostNow())) : 0).current;
   useEffect(() => {
     if (!isViewer) setUi(startKey, Date.now());
@@ -36,7 +39,7 @@ export default function Selection() {
       motion,
       restored: snapshot.phase === 'revealed',
       // not the hero: on the tablet it is drawn only after this mounts
-      seed: `${snapshot.sessionId}:${snapshot.round}:${snapshot.method}`,
+      seed: `${snapshot.sessionId}:${snapshot.round}:${snapshot.method}${drawTag}`,
       startOffset,
     }),
     isWheel = snapshot.method === 'roulette';
@@ -49,14 +52,14 @@ export default function Selection() {
     choice = useMemo(() => {
       const pref = getRevealBg();
       return {
-        reveal: pickNoRepeat(REVEALS.map((r) => r.id), sid, rnd, 'reveal') as RevealId,
-        intro: pickNoRepeat(CRYSTAL_INTROS.map((c) => c.id), sid, rnd, 'intro'),
-        bg: (pref === 'random' ? pickNoRepeat(REVEAL_BGS.map((b) => b.id), sid, rnd, 'bg') : pref) as RevealBg,
-        shuffle: (pickNoRepeat([0, 1, 2], sid, rnd, 'shuffle') + 0.5) / 3,
+        reveal: pickNoRepeat(REVEALS.map((r) => r.id), sid, rnd, 'reveal' + drawTag) as RevealId,
+        intro: pickNoRepeat(CRYSTAL_INTROS.map((c) => c.id), sid, rnd, 'intro' + drawTag),
+        bg: (pref === 'random' ? pickNoRepeat(REVEAL_BGS.map((b) => b.id), sid, rnd, 'bg' + drawTag) : pref) as RevealBg,
+        shuffle: (pickNoRepeat([0, 1, 2], sid, rnd, 'shuffle' + drawTag) + 0.5) / 3,
       };
-    }, [sid, rnd]);
+    }, [sid, rnd, drawTag]);
   // "Skip animation" pressed on the tablet skips in OBS too
-  const [skips, setSkips] = useShared(`sel.skip:${sid}:${rnd}:${snapshot.method}`, 0),
+  const [skips, setSkips] = useShared(`sel.skip:${sid}:${rnd}:${snapshot.method}${drawTag}`, 0),
     skip = useCallback(() => {
       setSkips((n) => n + 1);
       seq.skip();

@@ -44,9 +44,18 @@ export default function ViewerHud({ standby, t }: { standby: boolean; t: (en: st
     };
     raf = requestAnimationFrame(loop);
     const poll = setInterval(() => setSound(audioRunning()), 1000);
+    // a browser keeps sound locked until the page is clicked: any click anywhere unlocks it
+    const unlock = () => {
+      startAudioNow();
+      setTimeout(() => setSound(audioRunning()), 200);
+    };
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
     return () => {
       cancelAnimationFrame(raf);
       clearInterval(poll);
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
     };
   }, []);
   return (
@@ -59,7 +68,7 @@ export default function ViewerHud({ standby, t }: { standby: boolean; t: (en: st
             setTimeout(() => setSound(audioRunning()), 200);
           }}
         >
-          🔊 {t('Click to turn the sound on', 'Нажми, чтобы включить звук')}
+          🔊 {t('Click anywhere to turn the sound on', 'Кликни в любом месте, чтобы включить звук')}
         </button>
       )}
       {(diag || standby) && (

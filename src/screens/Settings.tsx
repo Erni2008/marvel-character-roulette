@@ -166,26 +166,6 @@ export default function Settings() {
           <ChatPanel t={t} />
         </CinematicPanel>
         <CinematicPanel>
-          <h2 className="metallic-title">{t('PRESENTATION', 'ПРЕЗЕНТАЦИЯ')}</h2>
-          {toggle(t('Stream presentation', 'Режим трансляции'), 'stream')}
-          {range(t('Stream-safe margins', 'Безопасные поля'), 'safeMargin', 0, 8, 1)}
-          <p>
-            {t(
-              'The guesser looks away. Everyone else and OBS see the same character and its name.',
-              'Угадывающий не смотрит на экран. Остальные участники и OBS видят персонажа и его имя.',
-            )}
-          </p>
-          <button className="quiet-link" onClick={() => setModal('camera')}>
-            {t('Camera composition preview', 'Макет композиции камеры')}
-          </button>
-          <button className="quiet-link" onClick={() => setModal('help')}>
-            {t('How to play & controls', 'Правила и управление')}
-          </button>
-          <button className="quiet-link" onClick={() => setModal('install')}>
-            {t('Install on iPhone / iPad', 'Установка на iPhone / iPad')}
-          </button>
-        </CinematicPanel>
-        <CinematicPanel>
           <h2 className="metallic-title">{t('REVEAL ANIMATIONS', 'АНИМАЦИИ РАСКРЫТИЯ')}</h2>
           <p>{t('A random one plays every time a hero is revealed. Tap to preview:', 'При раскрытии героя каждый раз играет случайная. Нажми, чтобы проверить:')}</p>
           <div className="reveal-bg-pick" role="radiogroup" aria-label={t('Reveal background', 'Фон раскрытия')}>
