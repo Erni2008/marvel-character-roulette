@@ -59,7 +59,19 @@ export function setUi(k: string, v: unknown) {
 
 /* ------------------------------------------------------------------ status (both sides) */
 /** what OBS reports about itself: lets the tablet warn when the stream can't run smoothly */
-export type ViewerDiag = { fps: number; gpu: string; software: boolean; lite: boolean; inObs: boolean; at?: number };
+export type ViewerDiag = {
+  fps: number;
+  gpu: string;
+  software: boolean;
+  lite: boolean;
+  inObs: boolean;
+  /** browser engine major version (OBS 30 and older ship Chromium 103) */
+  chrome?: number;
+  /** the CSS this game relies on is all there (old OBS browsers lack some of it) */
+  modern?: boolean;
+  os?: string;
+  at?: number;
+};
 export type LinkStatus = { state: 'off' | 'connecting' | 'ready' | 'error'; viewers: number; detail?: string; diag?: ViewerDiag };
 let status: LinkStatus = { state: 'off', viewers: 0 };
 const statusListeners = new Set<() => void>();
@@ -291,7 +303,9 @@ export async function startViewer(onState: (s: Snapshot) => void) {
   let p: Peer | null = null;
   const connect = () => {
     if (!p || p.destroyed || p.disconnected) return;
-    const c = p.connect(peerId(viewerRoom), { reliable: true });
+    // plain JSON over the data channel: far cheaper to pack/unpack than PeerJS's default binary
+    // encoding for the game state, which is sent on every change
+    const c = p.connect(peerId(viewerRoom), { reliable: true, serialization: 'json' });
     let alive = false;
     const timer = setTimeout(() => {
       if (!alive) {

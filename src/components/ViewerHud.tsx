@@ -4,6 +4,15 @@ import { audioRunning, startAudioNow } from '../fx/sound';
 
 const diag = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fps');
 const gpu = typeof document !== 'undefined' ? gpuInfo() : { name: '', software: false };
+/** what this browser is: OBS on Windows embeds its own Chromium, older OBS versions an old one */
+const engine = (() => {
+  if (typeof navigator === 'undefined') return { chrome: 0, modern: true, os: '' };
+  const chrome = +(/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent)?.[1] ?? 0);
+  const supports = (q: string) => typeof CSS !== 'undefined' && CSS.supports(q);
+  const modern = supports('color: color-mix(in srgb, red, blue)') && supports('height: 1svh') && supports('width: 1cqw') && supports('selector(:has(a))');
+  const os = /Windows/.test(navigator.userAgent) ? 'Windows' : /Mac OS X/.test(navigator.userAgent) ? 'macOS' : /Linux/.test(navigator.userAgent) ? 'Linux' : '';
+  return { chrome, modern, os };
+})();
 
 /**
  * OBS mirror helpers: keeps the frame rate up (switches to the light graphics if this PC can't hold
@@ -30,7 +39,7 @@ export default function ViewerHud({ standby, t }: { standby: boolean; t: (en: st
       if (now - from >= 2000) {
         const f = (frames * 1000) / (now - from);
         setFps(Math.round(f));
-        reportDiag({ fps: Math.round(f), gpu: gpu.name, software: gpu.software, lite: viewerLowQuality(), inObs });
+        reportDiag({ fps: Math.round(f), gpu: gpu.name, software: gpu.software, lite: viewerLowQuality(), inObs, ...engine });
         // two slow windows in a row (after start-up settles): lighter graphics for the rest
         slow = f < 45 && now - started > 5000 ? slow + 1 : 0;
         if (slow >= 2 && !viewerLowQuality()) {

@@ -49,7 +49,7 @@ export default function ObsPanel({ t }: { t: (en: string, ru: string) => string 
         <i /> {label}
       </span>
       {on && status.viewers > 0 && status.diag && (
-        <div className={`obs-perf ${status.diag.software || status.diag.fps < 45 ? 'bad' : 'good'}`}>
+        <div className={`obs-perf ${status.diag.software || status.diag.fps < 45 || status.diag.modern === false ? 'bad' : 'good'}`}>
           <b>
             {t('OBS runs at', 'OBS работает на')} {status.diag.fps} FPS
           </b>
@@ -79,9 +79,23 @@ export default function ObsPanel({ t }: { t: (en: string, ru: string) => string 
           ) : status.diag.fps < 45 ? (
             <p>{t('The stream PC is busy: close heavy programs or lower OBS output to 1080p 60.', 'Компьютер стрима перегружен: закрой тяжёлые программы или поставь в OBS вывод 1080p 60.')}</p>
           ) : (
-            <p>{t('Graphics card in use — smooth.', 'Видеокарта работает — всё плавно.')}</p>
+            <p>{status.diag.modern === false ? t('Graphics card in use.', 'Видеокарта работает.') : t('Graphics card in use — smooth.', 'Видеокарта работает — всё плавно.')}</p>
           )}
-          <small>{status.diag.gpu}</small>
+          {status.diag.modern === false && (
+            <p className="obs-old">
+              {status.diag.inObs
+                ? t(
+                    'This OBS is too old for the game (its built-in browser lacks features the game uses: colours, sizes and layout may look wrong). Update OBS to version 31 or newer: obsproject.com.',
+                    'Этот OBS слишком старый для игры (во встроенном браузере нет нужных возможностей: цвета, размеры и раскладка могут отображаться неправильно). Обнови OBS до версии 31 или новее: obsproject.com.',
+                  )
+                : t('This browser is too old for the game: update Chrome / Edge.', 'Этот браузер слишком старый для игры: обнови Chrome / Edge.')}
+            </p>
+          )}
+          <small>
+            {status.diag.gpu}
+            {status.diag.chrome ? ` · Chromium ${status.diag.chrome}` : ''}
+            {status.diag.os ? ` · ${status.diag.os}` : ''}
+          </small>
         </div>
       )}
       {on && (

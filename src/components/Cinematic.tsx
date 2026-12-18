@@ -1,11 +1,11 @@
 import { artScale } from '../domain/artScale';
 import { isHidden } from '../domain/mystery';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { motion as m } from 'motion/react';
 import type { MotionValue } from 'motion/react';
 import { characterName } from '../domain/game';
-import type { Character } from '../domain/game';
+import type { Character, Language } from '../domain/game';
 import { asset, identity, monogram } from '../domain/identity';
 import { useGame } from '../app/Store';
 import { sfx } from '../fx/sound';
@@ -261,15 +261,7 @@ function arc(r1: number, r2: number, a1: number, a2: number) {
   return `M${p.join(' ')}A${r2} ${r2} 0 ${big} 1 ${q.join(' ')}L${s.join(' ')}A${r1} ${r1} 0 ${big} 0 ${t.join(' ')}Z`;
 }
 
-export function RouletteWheel({
-  rotation = 0,
-  count = 16,
-  entries,
-  selectedIndex = -1,
-  decorative = false,
-  restRotation = 0,
-  variant = 'game',
-}: {
+type WheelProps = {
   /** 'custom': photo fills each slice with the name on it, small empty hub (user-made wheels). */
   variant?: 'game' | 'custom';
   restRotation?: number;
@@ -278,10 +270,30 @@ export function RouletteWheel({
   entries?: Character[];
   selectedIndex?: number;
   decorative?: boolean;
-}) {
+};
+/**
+ * The wheel is a big SVG: it re-renders only when its own inputs change (entries, the winner, the
+ * language) — not on every store update or every stage of the draw animation around it.
+ */
+export function RouletteWheel(props: WheelProps) {
+  const { settings } = useGame();
+  return <WheelBody {...props} language={settings.language} />;
+}
+// eslint-disable-next-line @typescript-eslint/no-use-before-define
+const WheelBody = memo(WheelImpl);
+function WheelImpl({
+  rotation = 0,
+  count = 16,
+  entries,
+  selectedIndex = -1,
+  decorative = false,
+  restRotation = 0,
+  variant = 'game',
+  language,
+}: WheelProps & { language: Language }) {
   const id = useId().replace(/:/g, '');
   const spin = useRef<HTMLDivElement>(null);
-  const { settings } = useGame();
+  const settings = { language };
   const n = entries?.length || count;
   useEffect(() => {
     if (typeof rotation === 'number') return;
