@@ -298,3 +298,19 @@
 .obs-perf .obs-old { padding: 8px 10px; border-radius: 9px; background: rgba(255, 90, 95, 0.16); color: #ffd2d4; font-weight: 700; }
 
 .obs-perf .obs-linkinfo { display: block; margin-top: 4px; opacity: 0.8; font-size: 0.78rem; letter-spacing: 0.02em; }
+
+.stream-check { margin: 10px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
+.stream-check.ok { border-color: rgba(52,211,153,0.55); background: rgba(16,185,129,0.10); }
+.stream-check.warn { border-color: rgba(251,191,36,0.55); background: rgba(245,158,11,0.10); }
+.stream-check.bad { border-color: rgba(248,113,113,0.55); background: rgba(239,68,68,0.10); }
+.stream-check .sc-title { display: flex; align-items: center; gap: 6px; font-size: 1rem; letter-spacing: 0.03em; }
+.stream-check.ok .sc-title { color: #34d399; } .stream-check.warn .sc-title { color: #fbbf24; } .stream-check.bad .sc-title { color: #f87171; }
+.stream-check ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+.stream-check li { display: flex; gap: 6px; align-items: flex-start; font-size: 0.85rem; line-height: 1.35; }
+.stream-check li svg { flex: none; margin-top: 2px; }
+.stream-check li.ok svg { color: #34d399; } .stream-check li.warn svg { color: #fbbf24; } .stream-check li.bad svg { color: #f87171; }
+.stream-check details { margin-top: 10px; font-size: 0.82rem; }
+.stream-check summary { cursor: pointer; font-weight: 700; opacity: 0.9; }
+.stream-check details b { display: block; margin-top: 8px; }
+.stream-check details ol { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+.stream-check details p { margin: 4px 0 0; }

@@ -79,6 +79,8 @@ export type ViewerDiag = {
   via?: 'direct' | 'relay' | 'both';
   rtt?: number;
   drops?: number;
+  /** the longest silence from the tablet in the last minute, ms (a freeze on stream if long) */
+  gap?: number;
   at?: number;
 };
 export type LinkStatus = {
@@ -349,7 +351,7 @@ let viewerConn: DataConnection | null = null,
   viewerRelay: Relay | null = null,
   lastDiag: ViewerDiag | null = null;
 /** OBS: tell the tablet how this page runs (frame rate, graphics card) */
-let linkInfo: Pick<ViewerDiag, 'via' | 'rtt' | 'drops'> = {};
+let linkInfo: Pick<ViewerDiag, 'via' | 'rtt' | 'drops' | 'gap'> = {};
 export function reportDiag(d: ViewerDiag) {
   lastDiag = d;
   const msg = { t: 'diag', d: { ...d, ...linkInfo } } satisfies Msg;
@@ -374,7 +376,21 @@ export async function startViewer(onState: (s: Snapshot) => void) {
     lastQ = 0,
     synced = false,
     drops = 0;
+  // silences: the tablet pings back on both paths every 2 s, so anything much longer is a stall
+  let lastRx = 0;
+  const gaps: [number, number][] = [];
+  const heardNow = () => {
+    const now = Date.now();
+    if (lastRx && now - lastRx > 1500) gaps.push([now, now - lastRx]);
+    lastRx = now;
+  };
+  const worstGap = () => {
+    const now = Date.now();
+    while (gaps.length && now - gaps[0][0] > 60000) gaps.shift();
+    return Math.max(0, ...gaps.map((g) => g[1]), lastRx ? now - lastRx : 0);
+  };
   const handle = (m: Msg) => {
+    if (m && (m.t === 'pong' || m.t === 'state' || m.t === 'ui' || m.t === 'hello')) heardNow();
     if (m?.t === 'pong') {
       const now = Date.now(),
         rtt = now - m.c;
@@ -439,7 +455,12 @@ export async function startViewer(onState: (s: Snapshot) => void) {
         ? { state: 'ready', viewers: 1, via: d ? 'direct' : 'relay', hint: undefined }
         : { state: 'connecting', viewers: 0, via: undefined, hint: knocking >= 4 ? 'no-tablet' : undefined },
     );
-    linkInfo = { via: d && r ? 'both' : d ? 'direct' : r ? 'relay' : undefined, rtt: Number.isFinite(bestRtt) ? Math.round(bestRtt) : undefined, drops };
+    linkInfo = {
+      via: d && r ? 'both' : d ? 'direct' : r ? 'relay' : undefined,
+      rtt: Number.isFinite(bestRtt) ? Math.round(bestRtt) : undefined,
+      drops,
+      gap: synced ? worstGap() : undefined,
+    };
   };
   void joinRelay(room, 'viewer', (raw) => {
     const m = raw as Msg;
@@ -462,6 +483,27 @@ export async function startViewer(onState: (s: Snapshot) => void) {
     relay.send({ t: 'ping', c: Date.now() } satisfies Msg);
     update();
   }, 2000);
+
+  /* ---- self-heal: a page that had the game and then lost it for a minute reloads itself (a
+   * browser's network stack can wedge after sleep / network changes; a fresh page always recovers).
+   * At most once every 3 minutes, so a tablet that is simply off does not cause a reload loop. */
+  let liveOnce = false,
+    downSince = 0;
+  setInterval(() => {
+    if (status.state === 'ready') {
+      liveOnce = true;
+      downSince = 0;
+      return;
+    }
+    if (!liveOnce) return;
+    downSince ||= Date.now();
+    if (Date.now() - downSince < 60000) return;
+    const KEY = 'roulette.obs.healAt',
+      last = Number(sessionStorage.getItem(KEY) || 0);
+    if (Date.now() - last < 180000) return;
+    sessionStorage.setItem(KEY, String(Date.now()));
+    location.reload();
+  }, 5000);
 
   /* ---- the direct link */
   const { Peer } = await import('peerjs');

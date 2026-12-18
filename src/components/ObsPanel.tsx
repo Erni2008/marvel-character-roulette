@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Copy, RefreshCw } from 'lucide-react';
+import StreamCheck from './StreamCheck';
 import { getLinkStatus, hostEnabled, newHostRoom, obsLink, startHost, stopHost, subscribeStatus } from '../app/obs';
 
 /**
@@ -50,6 +51,7 @@ export default function ObsPanel({ t }: { t: (en: string, ru: string) => string 
       <span className={`obs-state ${state}`}>
         <i /> {label}
       </span>
+      {on && <StreamCheck t={t} />}
       {on && status.viewers > 0 && status.diag && (
         <div className={`obs-perf ${status.diag.software || status.diag.fps < 45 || status.diag.modern === false ? 'bad' : 'good'}`}>
           <b>
