@@ -30,7 +30,9 @@ export default function ObsPanel({ t }: { t: (en: string, ru: string) => string 
   const state = !on ? 'off' : status.viewers > 0 ? 'live' : status.state;
   const label =
     state === 'live'
-      ? t('OBS connected — streaming', 'OBS подключён — идёт трансляция')
+      ? status.via === 'relay'
+        ? t('OBS connected through the internet relay — streaming', 'OBS подключён через интернет-ретранслятор — идёт трансляция')
+        : t('OBS connected — streaming', 'OBS подключён — идёт трансляция')
       : state === 'ready'
         ? t('Ready — waiting for OBS', 'Готово — ждём OBS')
         : state === 'connecting'

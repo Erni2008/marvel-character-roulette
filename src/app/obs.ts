@@ -6,6 +6,7 @@
  * Nothing of the game shows on the streamer's monitors: the mirror lives inside OBS.
  */
 import type { DataConnection, Peer } from 'peerjs';
+import { joinRelay, type Relay } from './relay';
 import type { GameSession, Screen, Statistics } from '../domain/game';
 import type { Settings } from '../domain/settings';
 import type { Modal } from './Store';
@@ -24,6 +25,7 @@ type Msg =
   | { t: 'ui'; k: string; v: unknown; now: number }
   | { t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number }
   | { t: 'ping'; c: number }
+  | { t: 'hi' }
   | { t: 'diag'; d: ViewerDiag }
   | { t: 'pong'; c: number; h: number; now?: number };
 
@@ -72,7 +74,16 @@ export type ViewerDiag = {
   os?: string;
   at?: number;
 };
-export type LinkStatus = { state: 'off' | 'connecting' | 'ready' | 'error'; viewers: number; detail?: string; diag?: ViewerDiag };
+export type LinkStatus = {
+  state: 'off' | 'connecting' | 'ready' | 'error';
+  viewers: number;
+  detail?: string;
+  diag?: ViewerDiag;
+  /** how OBS is linked: straight to the tablet, or through the internet relay */
+  via?: 'direct' | 'relay';
+  /** OBS: why it is still waiting (no tablet answers on this link) */
+  hint?: 'no-tablet';
+};
 let status: LinkStatus = { state: 'off', viewers: 0 };
 const statusListeners = new Set<() => void>();
 function setStatus(s: Partial<LinkStatus>) {
@@ -131,8 +142,28 @@ let peer: Peer | null = null,
   lastState: Snapshot | null = null,
   retry: ReturnType<typeof setTimeout> | null = null;
 const heard = new Map<DataConnection, number>();
+/* the internet relay: OBS falls back to it when the direct link can't be made */
+let relay: Relay | null = null,
+  relayJoining = false,
+  relayHeard = 0;
+const relayAlive = () => !!relay && Date.now() - relayHeard < 15000;
+function countViewers() {
+  const r = relayAlive();
+  setStatus({ viewers: conns.length + (r ? 1 : 0), via: conns.length ? 'direct' : r ? 'relay' : undefined });
+}
 function send(m: Msg) {
   for (const c of conns) if (c.open) c.send(m);
+  if (relayAlive()) relay!.send(m);
+}
+function onRelay(raw: unknown) {
+  const m = raw as Msg;
+  if (!m || typeof m !== 'object') return;
+  const fresh = !relayAlive();
+  relayHeard = Date.now();
+  if (m.t === 'hi') relay?.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
+  else if (m.t === 'ping') relay?.send({ t: 'pong', c: m.c, h: Date.now() } satisfies Msg);
+  else if (m.t === 'diag') setStatus({ diag: { ...m.d, at: Date.now() } });
+  if (fresh) countViewers();
 }
 export function publishState(s: Snapshot) {
   if (isViewer) return;
@@ -153,6 +184,19 @@ export async function startHost() {
   const p = new Peer(peerId(hostRoom()), { debug: 0 });
   peer = p;
   keepAwake(true);
+  if (!relay && !relayJoining) {
+    const room = hostRoom();
+    relayJoining = true;
+    void joinRelay(room, 'host', onRelay)
+      .then((r) => {
+        // OBS mode was switched off (or the room changed) while connecting
+        if (!r) return;
+        if (!peer || relay || hostRoom() !== room) r.close();
+        else relay = r;
+      })
+      .catch(() => {})
+      .finally(() => (relayJoining = false));
+  }
   if (!heartbeat)
     heartbeat = setInterval(() => {
       const now = Date.now();
@@ -161,14 +205,14 @@ export async function startHost() {
           c.close();
           conns = conns.filter((x) => x !== c);
           heard.delete(c);
-          setStatus({ viewers: conns.length });
         }
+      countViewers();
     }, 5000);
   p.on('open', () => setStatus({ state: 'ready' }));
   p.on('connection', (c) => {
     c.on('open', () => {
       conns.push(c);
-      setStatus({ viewers: conns.length });
+      countViewers();
       c.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
     });
     // clock sync: the mirror measures the round trip and sets its clock to the tablet's; the pings
@@ -183,7 +227,7 @@ export async function startHost() {
     const drop = () => {
       conns = conns.filter((x) => x !== c);
       heard.delete(c);
-      setStatus({ viewers: conns.length });
+      countViewers();
     };
     c.on('close', drop);
     c.on('error', drop);
@@ -217,9 +261,12 @@ export function stopHost() {
   keepAwake(false);
   peer?.destroy();
   peer = null;
+  relay?.close();
+  relay = null;
+  relayHeard = 0;
   conns = [];
   heard.clear();
-  setStatus({ state: 'off', viewers: 0, detail: undefined });
+  setStatus({ state: 'off', viewers: 0, detail: undefined, via: undefined });
 }
 /* The tablet must not dim or sleep while it feeds the stream (Screen Wake Lock: iOS 16.4+, Chrome).
  * The lock is dropped by the system whenever the page is hidden, so it is taken again on return. */
@@ -284,11 +331,13 @@ export function gpuInfo(): { name: string; software: boolean } {
   }
 }
 let viewerConn: DataConnection | null = null,
+  viewerRelay: Relay | null = null,
   lastDiag: ViewerDiag | null = null;
 /** OBS: tell the tablet how this page runs (frame rate, graphics card) */
 export function reportDiag(d: ViewerDiag) {
   lastDiag = d;
   if (viewerConn?.open) viewerConn.send({ t: 'diag', d } satisfies Msg);
+  else viewerRelay?.send({ t: 'diag', d } satisfies Msg);
 }
 let clockOffset = 0,
   bestRtt = Infinity,
@@ -298,30 +347,106 @@ let clockOffset = 0,
 export const hostNow = () => Date.now() + clockOffset;
 export async function startViewer(onState: (s: Snapshot) => void) {
   if (!viewerRoom) return;
+  const room = viewerRoom;
   setStatus({ state: 'connecting' });
+  // test switch: `&p2p=0` skips the direct link (checks the relay path on a network where both work)
+  const noP2P = new URLSearchParams(location.search).get('p2p') === '0';
+  const handle = (m: Msg) => {
+    if (m?.t === 'pong') {
+      const now = Date.now(),
+        rtt = now - m.c;
+      // a better sample, or the old best is stale (clocks drift, networks change)
+      if (rtt <= bestRtt || now - rttAt > 60000) {
+        bestRtt = rtt;
+        rttAt = now;
+        clockOffset = m.h + rtt / 2 - now;
+      }
+      return;
+    }
+    // until the first pong: a rough offset from the message stamp
+    if (bestRtt === Infinity && 'now' in m && typeof m.now === 'number') clockOffset = m.now - Date.now();
+    if (m.t === 'hello') {
+      ui.clear();
+      for (const [k, v] of m.ui) ui.set(k, v);
+      notifyUi();
+      if (m.s) onState(m.s);
+    } else if (m.t === 'state') onState(m.s);
+    else if (m.t === 'ui') {
+      ui.set(m.k, m.v);
+      notifyUi();
+    }
+  };
+  const direct = () => !!viewerConn?.open;
+
+  /* ---- the relay: used while there is no direct link */
+  let relay: Relay | null = null,
+    relayRx = 0,
+    relayHello = false,
+    directLostAt = Date.now(),
+    knocking = 0;
+  const relayLive = () => !direct() && relayHello && Date.now() - relayRx < 7000;
+  const update = () => {
+    if (direct()) setStatus({ state: 'ready', viewers: 1, via: 'direct', hint: undefined });
+    else if (relayLive()) setStatus({ state: 'ready', viewers: 1, via: 'relay', hint: undefined });
+    else setStatus({ state: 'connecting', viewers: 0, via: undefined, hint: knocking >= 4 ? 'no-tablet' : undefined });
+  };
+  void joinRelay(room, 'viewer', (raw) => {
+    const m = raw as Msg;
+    // the direct link carries everything while it is up
+    if (!m || typeof m !== 'object' || direct()) return;
+    relayRx = Date.now();
+    if (m.t === 'hello') {
+      if (!relayHello) bestRtt = Infinity;
+      relayHello = true;
+    }
+    if (!relayHello) return;
+    handle(m);
+    if (m.t === 'hello' || m.t === 'pong') update();
+  })
+    .then((r) => (relay = viewerRelay = r))
+    .catch(() => {});
+  setInterval(() => {
+    if (!relay || direct()) {
+      relayHello = false;
+      return;
+    }
+    // give the direct link a head start; then ask the tablet through the relay
+    if (!noP2P && Date.now() - directLostAt < 4000) return;
+    if (!relayHello || Date.now() - relayRx > 7000) {
+      relayHello = false;
+      relay.send({ t: 'hi' } satisfies Msg);
+      knocking++;
+      if (lastDiag) relay.send({ t: 'diag', d: lastDiag } satisfies Msg);
+    } else knocking = 0;
+    relay.send({ t: 'ping', c: Date.now() } satisfies Msg);
+    update();
+  }, 2000);
+
+  /* ---- the direct link */
   const { Peer } = await import('peerjs');
   let p: Peer | null = null;
   const connect = () => {
-    if (!p || p.destroyed || p.disconnected) return;
+    if (noP2P || !p || p.destroyed || p.disconnected) return;
     // plain JSON over the data channel: far cheaper to pack/unpack than PeerJS's default binary
     // encoding for the game state, which is sent on every change
-    const c = p.connect(peerId(viewerRoom), { reliable: true, serialization: 'json' });
+    const c = p.connect(peerId(room), { reliable: true, serialization: 'json' });
     let alive = false;
     const timer = setTimeout(() => {
       if (!alive) {
         c.close();
         connect();
       }
-    }, 6000);
+    }, 10000);
     let pinger: ReturnType<typeof setInterval> | null = null,
       lastRx = Date.now();
     c.on('open', () => {
       alive = true;
       clearTimeout(timer);
       viewerConn = c;
+      knocking = 0;
       if (lastDiag) c.send({ t: 'diag', d: lastDiag } satisfies Msg);
-      setStatus({ state: 'ready', viewers: 1 });
       bestRtt = Infinity;
+      update();
       const ping = () => c.open && c.send({ t: 'ping', c: Date.now() } satisfies Msg);
       // a quick burst for a precise start, then a keep-alive that also detects a dead link: a
       // connection can die without any 'close' (tablet asleep, Wi-Fi switch) and OBS would freeze
@@ -339,53 +464,33 @@ export async function startViewer(onState: (s: Snapshot) => void) {
     c.on('data', (raw) => {
       // test hook: simulate a link that died without a 'close'
       if (import.meta.env.DEV && (window as unknown as { __obsDeaf?: boolean }).__obsDeaf) return;
-      const m = raw as Msg;
       lastRx = Date.now();
-      if (m?.t === 'pong') {
-        const now = Date.now(),
-          rtt = now - m.c;
-        // a better sample, or the old best is stale (clocks drift, networks change)
-        if (rtt <= bestRtt || now - rttAt > 60000) {
-          bestRtt = rtt;
-          rttAt = now;
-          clockOffset = m.h + rtt / 2 - now;
-        }
-        return;
-      }
-      // until the first pong: a rough offset from the message stamp
-      if (bestRtt === Infinity && 'now' in m && typeof m.now === 'number') clockOffset = m.now - Date.now();
-      if (m.t === 'hello') {
-        ui.clear();
-        for (const [k, v] of m.ui) ui.set(k, v);
-        notifyUi();
-        if (m.s) onState(m.s);
-      } else if (m.t === 'state') onState(m.s);
-      else if (m.t === 'ui') {
-        ui.set(m.k, m.v);
-        notifyUi();
-      }
+      handle(raw as Msg);
     });
     const lost = () => {
       clearTimeout(timer);
       if (pinger) clearInterval(pinger);
       if (!alive) return;
       alive = false;
-      setStatus({ state: 'connecting', viewers: 0 });
+      if (viewerConn === c) viewerConn = null;
+      directLostAt = Date.now();
+      update();
       setTimeout(connect, 1500);
     };
     c.on('close', lost);
     c.on('error', lost);
   };
   const boot = () => {
+    if (noP2P) return;
     p = new Peer({ debug: 0 });
     p.on('open', connect);
     // the tablet is not there yet (app closed, OBS mode off): keep knocking
     p.on('error', (e: Error & { type?: string }) => {
       if (e.type === 'peer-unavailable') {
-        setStatus({ state: 'connecting', viewers: 0 });
+        update();
         setTimeout(connect, 2500);
       } else {
-        setStatus({ state: 'error', detail: e.type });
+        update();
         p?.destroy();
         setTimeout(boot, 3000);
       }

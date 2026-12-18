@@ -278,11 +278,20 @@ function ObsBadge({ t }: { t: (en: string, ru: string) => string }) {
 }
 /** OBS mirror placeholder: while the tablet is away, or on screens only the operator needs */
 function ObsStandby({ t, kind }: { t: (en: string, ru: string) => string; kind: 'waiting' | 'pause' }) {
+  const link = useSyncExternalStore(subscribeStatus, getLinkStatus);
   return (
     <div className={`obs-standby ${kind}`}>
       <BrandEmblem />
       <h1 className="metallic-title">{kind === 'waiting' ? t('STAND BY', 'СЕЙЧАС НАЧНЁМ') : t('BE RIGHT BACK', 'СКОРО ПРОДОЛЖИМ')}</h1>
       <span>{kind === 'waiting' ? t('Waiting for the tablet…', 'Ждём подключения планшета…') : t('The host is setting things up', 'Ведущий готовит следующий раунд')}</span>
+      {kind === 'waiting' && link.hint === 'no-tablet' && (
+        <small className="obs-standby-hint">
+          {t(
+            'The tablet does not answer on this link: open the game on the tablet, turn on OBS mode, and take the link from that same app.',
+            'Планшет не отвечает по этой ссылке: открой игру на планшете, включи «Режим OBS» и возьми ссылку из этого же приложения.',
+          )}
+        </small>
+      )}
     </div>
   );
 }

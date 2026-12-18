@@ -9,6 +9,7 @@
 .obs-standby.pause { position: relative; inset: auto; min-height: 100svh; background: none; }
 .obs-standby .brand-emblem { width: 120px; height: 120px; animation: emblem-spin 3.2s linear infinite; }
 .obs-standby h1 { font-size: clamp(2.2rem, 5vw, 4.4rem); letter-spacing: 0.06em; margin: 0; }
+.obs-standby-hint { max-width: 640px; text-align: center; font: 600 0.85rem 'Roboto Condensed', sans-serif; color: rgba(255,255,255,0.55); line-height: 1.4; }
 .obs-standby span { font: 700 clamp(0.9rem, 1.6vw, 1.2rem) Cond, 'Roboto Condensed', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: #f3c56b; opacity: 0.85; }
 /* settings: OBS link panel */
 .obs-link { display: grid; gap: 10px; margin-top: 10px; }
