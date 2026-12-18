@@ -317,12 +317,12 @@ function Experience() {
     if (isViewer && link.state === 'ready' && catalogReady) setSynced(true);
   }, [link.state, catalogReady]);
   // a short drop (Wi-Fi blip, tablet woke up) keeps the last picture on air while the link comes
-  // back; only a tablet gone for a while puts the stand-by screen up
+  // back; only a tablet gone for half a minute puts the stand-by screen up
   const [away, setAway] = useState(false);
   useEffect(() => {
     if (!isViewer) return;
     if (link.state === 'ready') return setAway(false);
-    const id = setTimeout(() => setAway(true), 15000);
+    const id = setTimeout(() => setAway(true), 30000);
     return () => clearTimeout(id);
   }, [link.state]);
   const standby = isViewer && (!synced || away);

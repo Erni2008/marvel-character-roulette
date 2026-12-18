@@ -20,10 +20,13 @@ export interface Snapshot {
   revealBg: string;
   crystalSound: string;
 }
+/** e/q: the tablet's page id and message number. The same message may arrive twice (direct link
+ *  and relay both carry it): OBS applies the first copy and drops the other. */
+type Stamp = { e?: string; q?: number };
 type Msg =
-  | { t: 'state'; s: Snapshot; now: number }
-  | { t: 'ui'; k: string; v: unknown; now: number }
-  | { t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number }
+  | ({ t: 'state'; s: Snapshot; now: number } & Stamp)
+  | ({ t: 'ui'; k: string; v: unknown; now: number } & Stamp)
+  | ({ t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number } & Stamp)
   | { t: 'ping'; c: number }
   | { t: 'hi' }
   | { t: 'diag'; d: ViewerDiag }
@@ -72,6 +75,10 @@ export type ViewerDiag = {
   /** the CSS this game relies on is all there (old OBS browsers lack some of it) */
   modern?: boolean;
   os?: string;
+  /** the link as OBS sees it */
+  via?: 'direct' | 'relay' | 'both';
+  rtt?: number;
+  drops?: number;
   at?: number;
 };
 export type LinkStatus = {
@@ -149,18 +156,24 @@ let relay: Relay | null = null,
 const relayAlive = () => !!relay && Date.now() - relayHeard < 15000;
 function countViewers() {
   const r = relayAlive();
-  setStatus({ viewers: conns.length + (r ? 1 : 0), via: conns.length ? 'direct' : r ? 'relay' : undefined });
+  setStatus({ viewers: conns.length || (r ? 1 : 0), via: conns.length ? 'direct' : r ? 'relay' : undefined });
 }
+const epoch = Math.random().toString(36).slice(2, 10);
+let seq = 0;
+const stamp = <T extends Msg>(m: T): T => ({ ...m, e: epoch, q: ++seq });
+const hello = () => stamp({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } as Msg);
+/** every message goes on every live path: a stall or drop on one never shows in OBS */
 function send(m: Msg) {
-  for (const c of conns) if (c.open) c.send(m);
-  if (relayAlive()) relay!.send(m);
+  const out = 'q' in m && m.q ? m : stamp(m);
+  for (const c of conns) if (c.open) c.send(out);
+  if (relayAlive()) relay!.send(out);
 }
 function onRelay(raw: unknown) {
   const m = raw as Msg;
   if (!m || typeof m !== 'object') return;
   const fresh = !relayAlive();
   relayHeard = Date.now();
-  if (m.t === 'hi') relay?.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
+  if (m.t === 'hi') relay?.send(hello());
   else if (m.t === 'ping') relay?.send({ t: 'pong', c: m.c, h: Date.now() } satisfies Msg);
   else if (m.t === 'diag') setStatus({ diag: { ...m.d, at: Date.now() } });
   if (fresh) countViewers();
@@ -207,13 +220,15 @@ export async function startHost() {
           heard.delete(c);
         }
       countViewers();
+      // a full picture now and then: anything a path lost is put right within seconds
+      if (conns.length || relayAlive()) send(hello());
     }, 5000);
   p.on('open', () => setStatus({ state: 'ready' }));
   p.on('connection', (c) => {
     c.on('open', () => {
       conns.push(c);
       countViewers();
-      c.send({ t: 'hello', ui: [...ui.entries()], s: lastState, now: Date.now() } satisfies Msg);
+      c.send(hello());
     });
     // clock sync: the mirror measures the round trip and sets its clock to the tablet's; the pings
     // double as a heartbeat (a mirror that went quiet is dropped)
@@ -334,10 +349,12 @@ let viewerConn: DataConnection | null = null,
   viewerRelay: Relay | null = null,
   lastDiag: ViewerDiag | null = null;
 /** OBS: tell the tablet how this page runs (frame rate, graphics card) */
+let linkInfo: Pick<ViewerDiag, 'via' | 'rtt' | 'drops'> = {};
 export function reportDiag(d: ViewerDiag) {
   lastDiag = d;
-  if (viewerConn?.open) viewerConn.send({ t: 'diag', d } satisfies Msg);
-  else viewerRelay?.send({ t: 'diag', d } satisfies Msg);
+  const msg = { t: 'diag', d: { ...d, ...linkInfo } } satisfies Msg;
+  if (viewerConn?.open) viewerConn.send(msg);
+  else viewerRelay?.send(msg);
 }
 let clockOffset = 0,
   bestRtt = Infinity,
@@ -351,6 +368,12 @@ export async function startViewer(onState: (s: Snapshot) => void) {
   setStatus({ state: 'connecting' });
   // test switch: `&p2p=0` skips the direct link (checks the relay path on a network where both work)
   const noP2P = new URLSearchParams(location.search).get('p2p') === '0';
+  // Both paths run at once and carry the same numbered messages: the first copy is applied, the
+  // other dropped. A drop or stall on one path never shows; switching paths costs nothing.
+  let epoch = '',
+    lastQ = 0,
+    synced = false,
+    drops = 0;
   const handle = (m: Msg) => {
     if (m?.t === 'pong') {
       const now = Date.now(),
@@ -363,60 +386,78 @@ export async function startViewer(onState: (s: Snapshot) => void) {
       }
       return;
     }
+    if (m.t !== 'state' && m.t !== 'ui' && m.t !== 'hello') return;
+    if (m.e && m.e !== epoch) {
+      // the tablet reloaded: its numbering starts over
+      epoch = m.e;
+      lastQ = 0;
+      synced = false;
+    }
+    if (typeof m.q === 'number') {
+      if (m.q <= lastQ) return;
+      // before the first full picture, deltas can't be applied safely
+      if (!synced && m.t !== 'hello') return;
+      lastQ = m.q;
+    }
     // until the first pong: a rough offset from the message stamp
-    if (bestRtt === Infinity && 'now' in m && typeof m.now === 'number') clockOffset = m.now - Date.now();
+    if (bestRtt === Infinity && typeof m.now === 'number') clockOffset = m.now - Date.now();
     if (m.t === 'hello') {
-      ui.clear();
-      for (const [k, v] of m.ui) ui.set(k, v);
-      notifyUi();
+      synced = true;
+      // the periodic full picture: only touch what actually changed
+      const next = new Map(m.ui);
+      let changed = next.size !== ui.size;
+      if (!changed) for (const [k, v] of next) if (JSON.stringify(ui.get(k)) !== JSON.stringify(v)) changed = true;
+      if (changed) {
+        ui.clear();
+        for (const [k, v] of next) ui.set(k, v);
+        notifyUi();
+      }
       if (m.s) onState(m.s);
     } else if (m.t === 'state') onState(m.s);
-    else if (m.t === 'ui') {
+    else {
       ui.set(m.k, m.v);
       notifyUi();
     }
   };
   const direct = () => !!viewerConn?.open;
 
-  /* ---- the relay: used while there is no direct link */
+  /* ---- the relay: always on, alongside the direct link */
   let relay: Relay | null = null,
     relayRx = 0,
     relayHello = false,
-    directLostAt = Date.now(),
     knocking = 0;
-  const relayLive = () => !direct() && relayHello && Date.now() - relayRx < 7000;
+  const relayLive = () => relayHello && Date.now() - relayRx < 7000;
+  let wasReady = false;
   const update = () => {
-    if (direct()) setStatus({ state: 'ready', viewers: 1, via: 'direct', hint: undefined });
-    else if (relayLive()) setStatus({ state: 'ready', viewers: 1, via: 'relay', hint: undefined });
-    else setStatus({ state: 'connecting', viewers: 0, via: undefined, hint: knocking >= 4 ? 'no-tablet' : undefined });
+    const d = direct(),
+      r = relayLive(),
+      ready = (d || r) && synced;
+    if (wasReady && !ready) drops++;
+    wasReady = ready;
+    setStatus(
+      ready
+        ? { state: 'ready', viewers: 1, via: d ? 'direct' : 'relay', hint: undefined }
+        : { state: 'connecting', viewers: 0, via: undefined, hint: knocking >= 4 ? 'no-tablet' : undefined },
+    );
+    linkInfo = { via: d && r ? 'both' : d ? 'direct' : r ? 'relay' : undefined, rtt: Number.isFinite(bestRtt) ? Math.round(bestRtt) : undefined, drops };
   };
   void joinRelay(room, 'viewer', (raw) => {
     const m = raw as Msg;
-    // the direct link carries everything while it is up
-    if (!m || typeof m !== 'object' || direct()) return;
+    if (!m || typeof m !== 'object') return;
     relayRx = Date.now();
-    if (m.t === 'hello') {
-      if (!relayHello) bestRtt = Infinity;
-      relayHello = true;
-    }
-    if (!relayHello) return;
+    if (m.t === 'hello') relayHello = true;
     handle(m);
     if (m.t === 'hello' || m.t === 'pong') update();
   })
     .then((r) => (relay = viewerRelay = r))
     .catch(() => {});
   setInterval(() => {
-    if (!relay || direct()) {
-      relayHello = false;
-      return;
-    }
-    // give the direct link a head start; then ask the tablet through the relay
-    if (!noP2P && Date.now() - directLostAt < 4000) return;
-    if (!relayHello || Date.now() - relayRx > 7000) {
+    if (!relay) return;
+    if (!relayLive()) {
       relayHello = false;
       relay.send({ t: 'hi' } satisfies Msg);
-      knocking++;
-      if (lastDiag) relay.send({ t: 'diag', d: lastDiag } satisfies Msg);
+      if (!direct()) knocking++;
+      if (lastDiag) relay.send({ t: 'diag', d: { ...lastDiag, ...linkInfo } } satisfies Msg);
     } else knocking = 0;
     relay.send({ t: 'ping', c: Date.now() } satisfies Msg);
     update();
@@ -444,12 +485,11 @@ export async function startViewer(onState: (s: Snapshot) => void) {
       clearTimeout(timer);
       viewerConn = c;
       knocking = 0;
-      if (lastDiag) c.send({ t: 'diag', d: lastDiag } satisfies Msg);
-      bestRtt = Infinity;
+      if (lastDiag) c.send({ t: 'diag', d: { ...lastDiag, ...linkInfo } } satisfies Msg);
       update();
       const ping = () => c.open && c.send({ t: 'ping', c: Date.now() } satisfies Msg);
       // a quick burst for a precise start, then a keep-alive that also detects a dead link: a
-      // connection can die without any 'close' (tablet asleep, Wi-Fi switch) and OBS would freeze
+      // connection can die without any 'close' (tablet asleep, Wi-Fi switch)
       [0, 150, 300, 450, 600].forEach((d) => setTimeout(ping, d));
       lastRx = Date.now();
       pinger = setInterval(() => {
@@ -465,7 +505,9 @@ export async function startViewer(onState: (s: Snapshot) => void) {
       // test hook: simulate a link that died without a 'close'
       if (import.meta.env.DEV && (window as unknown as { __obsDeaf?: boolean }).__obsDeaf) return;
       lastRx = Date.now();
-      handle(raw as Msg);
+      const m = raw as Msg;
+      handle(m);
+      if (m?.t === 'hello') update();
     });
     const lost = () => {
       clearTimeout(timer);
@@ -473,7 +515,6 @@ export async function startViewer(onState: (s: Snapshot) => void) {
       if (!alive) return;
       alive = false;
       if (viewerConn === c) viewerConn = null;
-      directLostAt = Date.now();
       update();
       setTimeout(connect, 1500);
     };

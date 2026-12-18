@@ -296,3 +296,5 @@
 .ts-credit { white-space: nowrap; }
 @media (max-width: 600px) { .ts-credit { letter-spacing: 0.28em; font-size: 11px; } }
 .obs-perf .obs-old { padding: 8px 10px; border-radius: 9px; background: rgba(255, 90, 95, 0.16); color: #ffd2d4; font-weight: 700; }
+
+.obs-perf .obs-linkinfo { display: block; margin-top: 4px; opacity: 0.8; font-size: 0.78rem; letter-spacing: 0.02em; }

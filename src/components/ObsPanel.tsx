@@ -55,6 +55,18 @@ export default function ObsPanel({ t }: { t: (en: string, ru: string) => string 
           <b>
             {t('OBS runs at', 'OBS работает на')} {status.diag.fps} FPS
           </b>
+          {status.diag.via && (
+            <small className="obs-linkinfo">
+              {t('Link', 'Связь')}:{' '}
+              {status.diag.via === 'both'
+                ? t('direct + relay (backup)', 'напрямую + ретранслятор (запасной)')
+                : status.diag.via === 'direct'
+                  ? t('direct', 'напрямую')
+                  : t('through the relay', 'через ретранслятор')}
+              {status.diag.rtt != null ? ` · ${t('delay', 'задержка')} ${status.diag.rtt} ${t('ms', 'мс')}` : ''}
+              {` · ${t('drops', 'обрывов')}: ${status.diag.drops ?? 0}`}
+            </small>
+          )}
           {status.diag.software ? (
             <>
               <p>
