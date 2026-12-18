@@ -150,3 +150,63 @@
 .chat-pop .cp-empty { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
 .chat-alert { position: absolute; right: 0; top: calc(100% + 6px); width: max-content; max-width: min(420px, 60vw); padding: 6px 10px; border-radius: 10px; white-space: normal;
   background: rgba(120, 10, 20, 0.92); border: 1px solid rgba(255, 90, 95, 0.6); color: #fff; font: 700 12px var(--cond, 'Roboto Condensed'), sans-serif; letter-spacing: 0.02em; }
+/* round screen: the secret-card controls in one row */
+.secret-controls.row { display: flex; gap: 8px; align-items: stretch; }
+.secret-controls.row .secret-arm { flex: 1 1 auto; min-width: 0; padding: 8px 10px; font-size: 12.5px; }
+.secret-controls.row .secret-arm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.secret-controls.row .secret-show { flex: none; padding: 8px 14px; font-size: 14px; box-shadow: 0 0 0 1px rgba(185, 156, 255, 0.6), 0 6px 18px rgba(120, 70, 255, 0.45), inset 0 1px 0 #fff; }
+.secret-controls.row .secret-show .ss-lock { opacity: 0.7; }
+.secret-controls.row .secret-done { flex: none; }
+/* phones: the chat strip sits under the header (no room beside the timer), the OBS badge becomes a dot */
+@media (max-width: 600px) {
+  .chat-strip-wrap { top: calc(100% + 2px); transform: none; right: 0; max-width: 92vw; }
+  .chat-strip .cs-names { display: none; }
+  .chat-alert { top: calc(100% + 40px); }
+  .secret-controls.row .secret-arm span { font-size: 12px; }
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .obs-badge { top: max(4px, env(safe-area-inset-top)); bottom: auto; right: auto; left: max(4px, env(safe-area-inset-left)); padding: 3px; font-size: 0; gap: 0; background: transparent; border: 0; }
+  .obs-badge i { width: 8px; height: 8px; }
+}
+/* Phone held sideways (short landscape): card on the left, controls on the right — the narrow-screen
+ * rule further up turned it into one column and the panel slid over the card. The panel scrolls if a
+ * very small phone still can't fit everything, so no button is ever unreachable. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .guess-screen { grid-template-columns: auto minmax(0, 1fr); align-items: stretch; }
+  .guess-character { grid-row: 2; }
+  .guess-screen { grid-template-rows: auto minmax(0, 1fr); }
+  .guess-panel { grid-row: 2; align-content: start; gap: 6px; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+  /* all four answer buttons in one row */
+  .guess-controls { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: none !important; gap: 6px !important; max-width: none; }
+  .guess-controls > * { grid-column: auto !important; grid-row: auto !important; }
+  .guess-screen .guess-panel .guess-controls > *, .guess-screen .guess-panel .guess-controls > :not(.correct-control) { grid-row: 1 !important; grid-column: auto !important; }
+  .guess-screen .guess-panel .guess-controls .correct-control { grid-column: auto !important; grid-row: 1 !important; min-height: 44px; order: 3; }
+  .guess-panel .answer-nameplate small { display: none; }
+  .guess-panel .answer-nameplate { gap: 0; }
+  .guess-controls .metallic-tile .metallic-button-content { flex-direction: row; gap: 5px; font-size: 11px; }
+  /* nothing put aside yet: the empty tray row is hidden to save height */
+  .held-open:not(.has) { display: none; }
+  .guess-panel .answer-nameplate > span { display: none; }
+  .guess-panel .answer-nameplate strong { font-size: clamp(22px, 4.2vw, 34px); }
+  .guess-panel .class-hint { padding: 6px 10px; font-size: 12px; min-height: 0; }
+  .guess-panel .guess-timer { gap: 8px; }
+  .guess-panel .stopwatch { padding: 4px 10px; }
+  .guess-panel .stopwatch .sw-time { font-size: 22px; }
+  .guess-panel .stopwatch .sw-label { font-size: 9px; }
+  .guess-controls .metallic-tile { min-height: 44px; padding: 4px 6px; }
+  .guess-controls .metallic-tile svg { width: 18px; height: 18px; }
+  .secret-controls.row .secret-arm { padding: 6px 8px; }
+  .secret-controls.row .secret-show { padding: 6px 10px; font-size: 12px; }
+  .chat-strip .cs-names { display: none; }
+}
+/* very narrow phones: the hide-next switch and the show button stack */
+@media (max-width: 380px) {
+  .secret-controls.row { flex-wrap: wrap; }
+  .secret-controls.row .secret-show, .secret-controls.row .secret-done { flex: 1 1 100%; justify-content: center; }
+}
+
+.secret-arm .sa-short { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .secret-arm .sa-long { display: none; }
+  .secret-arm .sa-short { display: inline; }
+}

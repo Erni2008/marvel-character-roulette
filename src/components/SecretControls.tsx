@@ -30,6 +30,36 @@ export default function SecretControls({ session, t, compact = false, arm = true
     secret = !compact && isSecret(hero, session, chatOn);
   // without the arm switch (draw screen) there is nothing to show unless this card is secret
   if (!arm && !secret && justShown !== hero?.id) return null;
+  const show = () => {
+    if (!hero) return;
+    sfx.click();
+    showToViewers(hero.id);
+    setJustShown(hero.id);
+  };
+  // Round screen: one compact row — the "hide next" switch, and the "show to viewers" button while
+  // this card is secret. It must fit with all the round buttons even on an iPad mini or a phone.
+  if (arm && !compact)
+    return (
+      <div className={`secret-controls row ${className}`}>
+        <button type="button" className={`secret-arm ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => armNext(!armed)}>
+          <i aria-hidden="true">{armed ? <EyeOff size={15} /> : <Eye size={15} />}</i>
+          <span className="sa-long">{armed ? t('Next card: hidden', 'След. карта: скрыта') : t('Hide next card', 'Скрыть след. карту')}</span>
+          <span className="sa-short">{armed ? t('Hidden', 'Скрыта') : t('Hide next', 'Скрыть')}</span>
+          <b className="secret-switch" aria-hidden="true" />
+        </button>
+        <AnimatePresence initial={false} mode="wait">
+          {secret && hero ? (
+            <m.button key="show" type="button" className="secret-show" title={t('Viewers do not see this hero', 'Зрители не видят этого героя')} onClick={show} initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}>
+              <EyeOff size={15} className="ss-lock" /> {t('SHOW TO VIEWERS', 'ПОКАЗАТЬ ЗРИТЕЛЯМ')}
+            </m.button>
+          ) : hero && justShown === hero.id ? (
+            <m.span key="done" className="secret-done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+              <Check size={15} /> {t('VIEWERS SEE IT', 'ЗРИТЕЛИ ВИДЯТ')}
+            </m.span>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    );
   return (
     <div className={`secret-controls ${compact ? 'compact' : ''} ${className}`}>
       <AnimatePresence initial={false} mode="wait">
@@ -41,11 +71,7 @@ export default function SecretControls({ session, t, compact = false, arm = true
             <button
               type="button"
               className="secret-show"
-              onClick={() => {
-                sfx.click();
-                showToViewers(hero.id);
-                setJustShown(hero.id);
-              }}
+              onClick={show}
             >
               <Eye size={18} /> {t('SHOW TO VIEWERS', 'ПОКАЗАТЬ ЗРИТЕЛЯМ')}
             </button>
