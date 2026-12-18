@@ -310,9 +310,18 @@ if (typeof document !== 'undefined' && !isViewer)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !hostEnabled()) return;
     if (wantAwake) keepAwake(true);
-    // back from the background (iOS suspends the page): get the link up again right away
+    // back from the background (iOS suspends the page): get the link up again right away, and
+    // hand OBS the current picture at once
+    relay?.kick();
     if (!peer || peer.destroyed) void startHost();
     else if (peer.disconnected) peer.reconnect();
+    setTimeout(() => (conns.length || relayAlive()) && send(hello()), 800);
+  });
+
+if (typeof window !== 'undefined' && !isViewer)
+  window.addEventListener('online', () => {
+    relay?.kick();
+    if (peer?.disconnected && !peer.destroyed) peer.reconnect();
   });
 
 /* ------------------------------------------------------------------ viewer (OBS) */
@@ -472,6 +481,7 @@ export async function startViewer(onState: (s: Snapshot) => void) {
   })
     .then((r) => (relay = viewerRelay = r))
     .catch(() => {});
+  window.addEventListener('online', () => relay?.kick());
   setInterval(() => {
     if (!relay) return;
     if (!relayLive()) {

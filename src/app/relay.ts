@@ -6,10 +6,11 @@
  * Privacy: the topic is a hash of the room and every message is AES-GCM encrypted with a key derived
  * from the room, so the broker (and anyone listening on it) sees only noise.
  *
- * The tablet listens on every broker; OBS uses the first one that answers. A tiny MQTT 3.1.1 client
- * (QoS 0 only) keeps this dependency-free.
+ * Both sides use every broker at once (the messages are numbered, OBS keeps the first copy): one
+ * broker stalling or going down changes nothing. A tiny MQTT 3.1.1 client (QoS 0 only) keeps this
+ * dependency-free.
  */
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
 
 /* ------------------------------------------------------------------ crypto */
 const enc = new TextEncoder(),
@@ -77,6 +78,7 @@ class Broker {
   private buf = new Uint8Array(0);
   private ping: ReturnType<typeof setInterval> | null = null;
   private tries = 0;
+  private again: ReturnType<typeof setTimeout> | null = null;
   constructor(
     readonly url: string,
     private topic: string,
@@ -118,9 +120,23 @@ class Broker {
   private retry() {
     if (this.closed) return;
     this.tries++;
-    setTimeout(() => this.connect(), Math.min(15000, 1000 * this.tries));
+    if (this.again) clearTimeout(this.again);
+    this.again = setTimeout(() => {
+      this.again = null;
+      this.connect();
+    }, Math.min(10000, 1000 * this.tries));
   }
+  /** back from sleep / network back: reconnect now instead of waiting for the back-off */
+  kick() {
+    if (this.closed || this.ws) return;
+    if (this.again) clearTimeout(this.again);
+    this.again = null;
+    this.tries = 0;
+    this.connect();
+  }
+  private rx = 0;
   private feed(chunk: Uint8Array) {
+    this.rx = Date.now();
     const all = new Uint8Array(this.buf.length + chunk.length);
     all.set(this.buf);
     all.set(chunk, this.buf.length);
@@ -156,7 +172,21 @@ class Broker {
       }
       this.tries = 0;
       this.ws?.send(packet(0x82, [0, 1, ...str(this.topic), 0]));
-      this.ping = setInterval(() => this.ws?.readyState === 1 && this.ws.send(new Uint8Array([0xc0, 0])), 20000);
+      // keep-alive every 10 s; a socket that went silent (half-open after sleep or a network
+      // change) is dropped and reconnected instead of hanging there
+      this.rx = Date.now();
+      this.ping = setInterval(() => {
+        if (Date.now() - this.rx > 25000) {
+          // don't wait for a close handshake that may never come
+          const dead = this.ws;
+          this.ws = null;
+          this.drop();
+          dead?.close();
+          this.retry();
+          return;
+        }
+        if (this.ws?.readyState === 1) this.ws.send(new Uint8Array([0xc0, 0]));
+      }, 10000);
     } else if (kind === 9) {
       // SUBACK: ready to talk
       this.up = true;
@@ -178,6 +208,7 @@ class Broker {
   }
   close() {
     this.closed = true;
+    if (this.again) clearTimeout(this.again);
     this.drop();
     this.ws?.close();
     this.ws = null;
@@ -189,6 +220,8 @@ export type Relay = {
   send: (m: unknown) => void;
   /** at least one broker is connected */
   online: () => boolean;
+  /** reconnect the brokers that are down, right now */
+  kick: () => void;
   close: () => void;
 };
 
@@ -229,8 +262,8 @@ export async function joinRelay(room: string, side: 'host' | 'viewer', onMsg: (m
         const data = await seal(k.key, m).catch(() => null);
         if (!data) return;
         if (side === 'viewer') {
-          // the first broker that is up; the tablet listens on all of them
-          brokers.find((x) => x.publish(speak, data));
+          // every broker that is up: the tablet answers on each, so one stalling changes nothing
+          for (const x of brokers) x.publish(speak, data);
           return;
         }
         const now = Date.now();
@@ -238,6 +271,7 @@ export async function joinRelay(room: string, side: 'host' | 'viewer', onMsg: (m
       });
     },
     online: () => brokers.some((x) => x.up),
+    kick: () => brokers.forEach((x) => x.kick()),
     close: () => brokers.forEach((x) => x.close()),
   };
 }
