@@ -29,7 +29,6 @@ type Msg =
   | ({ t: 'hello'; ui: [string, unknown][]; s: Snapshot | null; now: number } & Stamp)
   | { t: 'ping'; c: number }
   | { t: 'hi' }
-  | { t: 'beat' }
   | { t: 'diag'; d: ViewerDiag }
   | { t: 'pong'; c: number; h: number; now?: number };
 
@@ -82,8 +81,6 @@ export type ViewerDiag = {
   drops?: number;
   /** the longest silence from the tablet in the last minute, ms (a freeze on stream if long) */
   gap?: number;
-  /** the longest time this OBS page itself was frozen / hidden in the last minute, ms */
-  selfStall?: number;
   at?: number;
 };
 export type LinkStatus = {
@@ -95,8 +92,6 @@ export type LinkStatus = {
   via?: 'direct' | 'relay';
   /** OBS: why it is still waiting (no tablet answers on this link) */
   hint?: 'no-tablet';
-  /** tablet: the longest time this page itself was frozen / in the background in the last minute, ms */
-  selfStall?: number;
 };
 let status: LinkStatus = { state: 'off', viewers: 0 };
 const statusListeners = new Set<() => void>();
@@ -109,34 +104,6 @@ export function subscribeStatus(f: () => void) {
   statusListeners.add(f);
   return () => void statusListeners.delete(f);
 }
-
-/* ------------------------------------------------------------------ own freezes (both sides) */
-/** Watches this page's own clock: a timer that fires seconds late means the page was frozen (in the
- *  background, screen off, device overloaded). Tells "my side stalled" apart from "the network did". */
-function stallWatch() {
-  const stalls: [number, number][] = [];
-  let last = Date.now(),
-    hiddenAt = 0;
-  setInterval(() => {
-    const now = Date.now();
-    if (now - last > 1500) stalls.push([now, now - last]);
-    last = now;
-  }, 500);
-  document.addEventListener('visibilitychange', () => {
-    const now = Date.now();
-    if (document.visibilityState === 'hidden') hiddenAt = now;
-    else if (hiddenAt) {
-      stalls.push([now, now - hiddenAt]);
-      hiddenAt = 0;
-    }
-  });
-  return () => {
-    const now = Date.now();
-    while (stalls.length && now - stalls[0][0] > 60000) stalls.shift();
-    return Math.max(0, ...stalls.map((x) => x[1]), hiddenAt ? now - hiddenAt : 0);
-  };
-}
-const ownStall = typeof document !== 'undefined' ? stallWatch() : () => 0;
 
 /* ------------------------------------------------------------------ host (tablet) */
 const ROOM_KEY = 'roulette.obs.room',
@@ -178,7 +145,6 @@ export function hostEnabled() {
     return false;
   }
 }
-let beat: ReturnType<typeof setInterval> | null = null;
 let peer: Peer | null = null,
   conns: DataConnection[] = [],
   heartbeat: ReturnType<typeof setInterval> | null = null,
@@ -248,8 +214,6 @@ export async function startHost() {
   }
   if (!heartbeat)
     heartbeat = setInterval(() => {
-      const st = ownStall();
-      if (st !== status.selfStall) setStatus({ selfStall: st });
       const now = Date.now();
       for (const c of [...conns])
         if (now - (heard.get(c) ?? now) > 15000) {
@@ -262,13 +226,6 @@ export async function startHost() {
       if (conns.length || relayAlive()) send(hello());
     }, 5000);
   p.on('open', () => setStatus({ state: 'ready' }));
-  // "still here" on every path, every 1.5 s: OBS can tell a quiet game from a dead link
-  if (!beat)
-    beat = setInterval(() => {
-      const m = { t: 'beat' } satisfies Msg;
-      for (const c of conns) if (c.open) c.send(m);
-      if (relayAlive()) relay!.send(m);
-    }, 1500);
   p.on('connection', (c) => {
     c.on('open', () => {
       conns.push(c);
@@ -317,8 +274,6 @@ export function stopHost() {
   }
   if (retry) clearTimeout(retry);
   if (heartbeat) clearInterval(heartbeat);
-  if (beat) clearInterval(beat);
-  beat = null;
   heartbeat = null;
   keepAwake(false);
   peer?.destroy();
@@ -405,7 +360,7 @@ let viewerConn: DataConnection | null = null,
   viewerRelay: Relay | null = null,
   lastDiag: ViewerDiag | null = null;
 /** OBS: tell the tablet how this page runs (frame rate, graphics card) */
-let linkInfo: Pick<ViewerDiag, 'via' | 'rtt' | 'drops' | 'gap' | 'selfStall'> = {};
+let linkInfo: Pick<ViewerDiag, 'via' | 'rtt' | 'drops' | 'gap'> = {};
 export function reportDiag(d: ViewerDiag) {
   lastDiag = d;
   const msg = { t: 'diag', d: { ...d, ...linkInfo } } satisfies Msg;
@@ -444,7 +399,7 @@ export async function startViewer(onState: (s: Snapshot) => void) {
     return Math.max(0, ...gaps.map((g) => g[1]), lastRx ? now - lastRx : 0);
   };
   const handle = (m: Msg) => {
-    if (m && (m.t === 'pong' || m.t === 'beat' || m.t === 'state' || m.t === 'ui' || m.t === 'hello')) heardNow();
+    if (m && (m.t === 'pong' || m.t === 'state' || m.t === 'ui' || m.t === 'hello')) heardNow();
     if (m?.t === 'pong') {
       const now = Date.now(),
         rtt = now - m.c;
@@ -514,7 +469,6 @@ export async function startViewer(onState: (s: Snapshot) => void) {
       rtt: Number.isFinite(bestRtt) ? Math.round(bestRtt) : undefined,
       drops,
       gap: synced ? worstGap() : undefined,
-      selfStall: ownStall(),
     };
   };
   void joinRelay(room, 'viewer', (raw) => {
