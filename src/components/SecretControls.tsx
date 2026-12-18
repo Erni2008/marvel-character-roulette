@@ -9,7 +9,7 @@ import { sfx } from '../fx/sound';
 
 /**
  * Tablet only, OBS mode on: what the stream sees of the hero.
- *  - "Hide in the next round": the next drawn card starts hidden from viewers.
+ *  - "Hide new cards": every drawn card starts hidden from viewers, until switched off.
  *  - The visibility switch: shows / hides THIS hero on stream, as many times as the host likes.
  *    It always states what viewers see now and what a tap will do.
  *  - With chat guesses on: when the card opens for viewers (after the round / at the first right
@@ -50,10 +50,16 @@ export default function SecretControls({
   return (
     <div className={`secret-controls row ${compact ? 'compact' : ''} ${className}`}>
       {arm && (
-        <button type="button" className={`secret-arm ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => armNext(!armed)}>
+        <button
+          type="button"
+          className={`secret-arm ${armed ? 'on' : ''}`}
+          aria-pressed={armed}
+          title={armed ? t('Every new card is hidden from viewers. Tap to stop.', 'Каждая новая карта скрыта от зрителей. Нажми, чтобы выключить.') : t('Hide every new card from viewers until you turn it off', 'Скрывать каждую новую карту от зрителей, пока не выключишь')}
+          onClick={() => armNext(!armed)}
+        >
           <i aria-hidden="true">{armed ? <EyeOff size={15} /> : <Eye size={15} />}</i>
-          <span className="sa-long">{armed ? t('Next round: hidden', 'След. раунд: скрыт') : t('Hide in the next round', 'Скрыть в след. раунде')}</span>
-          <span className="sa-short">{armed ? t('Next: hidden', 'След.: скрыт') : t('Hide next round', 'Скрыть в след.')}</span>
+          <span className="sa-long">{armed ? t('New cards: hidden', 'Новые карты: скрыты') : t('Hide new cards', 'Скрывать новые карты')}</span>
+          <span className="sa-short">{armed ? t('Hidden: on', 'Скрытие: вкл') : t('Hide cards', 'Скрывать карты')}</span>
           <b className="secret-switch" aria-hidden="true" />
         </button>
       )}

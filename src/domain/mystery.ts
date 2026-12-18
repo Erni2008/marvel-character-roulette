@@ -24,19 +24,3 @@ export function isHidden(c: Pick<Character, 'id'> | null | undefined) {
 export function maskPath(path: string) {
   return paths.size && paths.has(path.replace(/^\//, '')) ? MYSTERY_ART : path;
 }
-
-/* "It was…": a secret hero that left the round without being shown (not guessed, skipped) is shown
- * to the stream for a moment, so viewers always learn the answer. */
-export type Announcement = { character: Character; outcome: string; at: number } | null;
-let announced: Announcement = null;
-const announceListeners = new Set<() => void>();
-export function announce(character: Character, outcome: string) {
-  announced = { character, outcome, at: Date.now() };
-  // called while the mirror renders: let the overlay update right after
-  setTimeout(() => announceListeners.forEach((f) => f()), 0);
-}
-export const getAnnouncement = () => announced;
-export function subscribeAnnouncement(f: () => void) {
-  announceListeners.add(f);
-  return () => void announceListeners.delete(f);
-}

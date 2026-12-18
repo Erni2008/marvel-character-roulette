@@ -2,7 +2,7 @@
  * Secret cards: the host (tablet) can hide the next drawn card from the stream. The tablet shows the
  * hero as usual; OBS shows the mystery card until the host taps "Show to viewers" (or the round is
  * decided). Shared through the OBS UI channel:
- *   hide.next  — armed: the next drawn card goes secret
+ *   hide.next  — "hide new cards" is on: every drawn card goes secret until the host turns it off
  *   hide.ids   — heroes currently secret (current round and held ones)
  *   hide.open  — heroes the host has shown on purpose (also lifts the chat-guess mystery)
  */
@@ -33,7 +33,7 @@ function save(next: State) {
   setUi('hide.open', state.open);
   setUi('hide.next', state.next);
 }
-/** tablet: hide the next drawn card from the stream (or cancel) */
+/** tablet: hide every new card from the stream from now on (or stop) */
 export function armNext(on: boolean) {
   save({ ...state, next: on });
 }
@@ -46,13 +46,14 @@ export function showToViewers(id: string) {
 export function hideNow(id: string) {
   save({ ...state, ids: [...state.ids.filter((x) => x !== id), id], open: state.open.filter((x) => x !== id) });
 }
-/** tablet: follow the game — an armed secret takes the next drawn card */
+/** tablet: follow the game — while "hide new cards" is on, each drawn card goes secret */
 export function syncSecret(session: GameSession | null) {
   if (isViewer || !session) return;
   if (session.sessionId !== state.sessionId) save({ sessionId: session.sessionId, next: state.next, ids: [], open: [] });
   const c = session.character;
-  if (state.next && c && session.phase === 'selecting' && !state.ids.includes(c.id))
-    save({ ...state, next: false, ids: [...state.ids, c.id], open: state.open.filter((x) => x !== c.id) });
+  // (stays on for the following cards; a hero the host already showed on purpose stays shown)
+  if (state.next && c && session.phase === 'selecting' && !state.ids.includes(c.id) && !state.open.includes(c.id))
+    save({ ...state, ids: [...state.ids, c.id] });
   // the round is decided: a secret card opens for everyone, once. If the host hides it again
   // afterwards, it stays hidden.
   const key = `${session.sessionId}:${session.round}:${c?.id ?? ''}`;

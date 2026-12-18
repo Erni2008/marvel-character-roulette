@@ -15,7 +15,6 @@ import { roundKey } from '../domain/game';
 import { setVolume, startAudioNow, unlockAudio } from '../fx/sound';
 import { getLinkStatus, isViewer, subscribeStatus } from './obs';
 import ViewerHud from '../components/ViewerHud';
-import SecretAnswer from '../components/SecretAnswer';
 import Home from '../screens/Home';
 import SelectMode from '../screens/SelectMode';
 import Selection from '../screens/Selection';
@@ -413,7 +412,6 @@ function Experience() {
         <AnimatePresence>{modal && <Dialog pwa={pwa} />}</AnimatePresence>
         {standby && <ObsStandby t={t} kind="waiting" />}
         {isViewer && <ViewerHud t={t} standby={standby || ['settings', 'gallery', 'stats', 'crystals'].includes(screen)} />}
-        {isViewer && <SecretAnswer t={t} language={g.settings.language} motion={g.motion} />}
         {!isViewer && <ObsBadge t={t} />}
         <div className="notifications" aria-live="polite" hidden={isViewer}>
           {g.toast && (
