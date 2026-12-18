@@ -10,11 +10,11 @@ import type { Character, GameSession } from '../domain/game';
 import { getUi, isViewer, setUi } from './obs';
 
 const KEY = 'roulette.hide.v1';
-type State = { sessionId: string; next: boolean; ids: string[]; open: string[] };
+type State = { sessionId: string; next: boolean; ids: string[]; open: string[]; decided?: string };
 function load(): State {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && Array.isArray(s.ids) && Array.isArray(s.open)) return { sessionId: String(s.sessionId ?? ''), next: !!s.next, ids: s.ids, open: s.open };
+    if (s && Array.isArray(s.ids) && Array.isArray(s.open)) return { sessionId: String(s.sessionId ?? ''), next: !!s.next, ids: s.ids, open: s.open, decided: s.decided };
   } catch {
     /* fresh */
   }
@@ -40,8 +40,9 @@ export function armNext(on: boolean) {
 /** tablet: show this hero on stream now */
 export function showToViewers(id: string) {
   save({ ...state, ids: state.ids.filter((x) => x !== id), open: [...state.open.filter((x) => x !== id), id] });
+  window.dispatchEvent(new CustomEvent('roulette:shown', { detail: id }));
 }
-/** tablet: hide the hero on screen right now as well (changed mind during the draw) */
+/** tablet: take this hero off the stream again (mystery card), whatever the round's state */
 export function hideNow(id: string) {
   save({ ...state, ids: [...state.ids.filter((x) => x !== id), id], open: state.open.filter((x) => x !== id) });
 }
@@ -52,6 +53,11 @@ export function syncSecret(session: GameSession | null) {
   const c = session.character;
   if (state.next && c && session.phase === 'selecting' && !state.ids.includes(c.id))
     save({ ...state, next: false, ids: [...state.ids, c.id], open: state.open.filter((x) => x !== c.id) });
+  // the round is decided: a secret card opens for everyone, once. If the host hides it again
+  // afterwards, it stays hidden.
+  const key = `${session.sessionId}:${session.round}:${c?.id ?? ''}`;
+  if (c && (session.phase === 'settled' || session.phase === 'finished') && state.decided !== key)
+    save({ ...state, decided: key, ids: state.ids.filter((x) => x !== c.id) });
 }
 
 const OPEN: GameSession['phase'][] = ['selecting', 'revealed', 'guessing'];
@@ -61,10 +67,12 @@ export function isSecret(c: Character | null | undefined, session: GameSession |
   const ids = getUi<string[]>('hide.ids', []),
     open = getUi<string[]>('hide.open', []),
     current = session.character?.id === c.id;
+  // the host's own choice wins: shown on purpose → visible, hidden on purpose → hidden
   if (open.includes(c.id)) return false;
+  if (ids.includes(c.id)) return true;
   // a decided round is revealed to everyone
   if (current && !OPEN.includes(session.phase)) return false;
-  if (ids.includes(c.id) || chatOn) return true;
+  if (chatOn) return true;
   // the draw reached OBS before the hidden list did: armed means this card is secret
   return current && session.phase === 'selecting' && getUi<boolean>('hide.next', false);
 }

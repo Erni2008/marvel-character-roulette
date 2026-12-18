@@ -21,7 +21,8 @@ export default function ChatHud({ roundKey, settled, t, motion }: { roundKey: st
   const round = r && r.key === roundKey ? r : null,
     guessers = round?.guessers ?? [],
     first = guessers[0],
-    decided = settled && !!round?.closedAt,
+    // the card is open (round decided, or the first right answer opened it): who was first can show
+    decided = (settled && !!round?.closedAt) || !!round?.revealedByChat,
     beatStreamer = decided && round?.outcome === 'correct' && first && first.at < (round?.closedAt ?? 0);
   return (
     <m.aside

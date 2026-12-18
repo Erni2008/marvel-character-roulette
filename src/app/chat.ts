@@ -9,6 +9,7 @@
  */
 import type { Character, GameSession, Screen } from '../domain/game';
 import { isViewer, setUi } from './obs';
+import { showToViewers } from './secret';
 
 /* ------------------------------------------------------------------ config */
 export interface ChatConfig {
@@ -16,6 +17,9 @@ export interface ChatConfig {
   /** channel (@handle, link) or the live stream's link */
   source: string;
   key: string;
+  /** when the stream sees the hero: 'end' — when the round is decided (or the host shows it),
+   *  'first' — the moment the first viewer gets it right */
+  reveal: 'end' | 'first';
 }
 const CFG_KEY = 'roulette.chat.v1',
   BOARD_KEY = 'roulette.chat.board.v2',
@@ -24,9 +28,9 @@ const CFG_KEY = 'roulette.chat.v1',
 export function chatConfig(): ChatConfig {
   try {
     const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-    return { on: !!c.on, source: String(c.source ?? ''), key: String(c.key ?? '') };
+    return { on: !!c.on, source: String(c.source ?? ''), key: String(c.key ?? ''), reveal: c.reveal === 'first' ? 'first' : 'end' };
   } catch {
-    return { on: false, source: '', key: '' };
+    return { on: false, source: '', key: '', reveal: 'end' };
   }
 }
 export function setChatConfig(patch: Partial<ChatConfig>) {
@@ -38,6 +42,7 @@ export function setChatConfig(patch: Partial<ChatConfig>) {
   }
   if ('source' in patch || 'key' in patch) resetLink();
   setUi('chat.on', next.on);
+  setUi('chat.reveal', next.reveal);
   pump();
 }
 
@@ -88,17 +93,30 @@ export function normalize(s: string) {
     .replace(/ё/g, 'е')
     .replace(/[^a-zа-я0-9]/g, '');
 }
-/** every way of naming this hero that counts: full name and base name (no "(variant)"), en + ru */
+/** a name without anything in brackets: "Человек-паук (Стелс-костюм)" → "Человек-паук" */
+export function withoutBrackets(s: string) {
+  const base = s.replace(/\s*[([（{][^)\]）}]*[)\]）}]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return base || s.trim();
+}
+/** what counts as the answer: the hero's name in Russian and in English, WITHOUT what is in
+ *  brackets (the costume / variant is never part of the answer) */
 export function answersFor(c: Pick<Character, 'name' | 'nameRu'>): string[] {
   const out = new Set<string>();
   for (const n of [c.name, c.nameRu]) {
     if (!n) continue;
-    for (const v of [n, n.replace(/\s*\(.*?\)\s*/g, ' '), n.replace(/^the\s+/i, '')]) {
+    const base = withoutBrackets(n);
+    for (const v of [base, base.replace(/^the\s+/i, '')]) {
       const k = normalize(v);
       if (k.length >= 2) out.add(k);
     }
   }
   return [...out];
+}
+/** the answer as the host should read it: "Человек-паук / Spider-Man" */
+export function answerLabel(c: Pick<Character, 'name' | 'nameRu'>) {
+  const ru = c.nameRu ? withoutBrackets(c.nameRu) : '',
+    en = withoutBrackets(c.name);
+  return ru && ru !== en ? `${ru} / ${en}` : en;
 }
 function distance(a: string, b: string, max: number) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -117,7 +135,8 @@ function distance(a: string, b: string, max: number) {
 }
 /** a typo or two is fine on long names, none on short ones */
 export function isRightAnswer(guess: string, answers: string[]) {
-  const g = normalize(guess);
+  // a viewer who adds the costume in brackets still gets it: brackets are ignored on both sides
+  const g = normalize(withoutBrackets(guess));
   if (g.length < 2) return false;
   return answers.some((a) => {
     if (a === g) return true;
@@ -135,11 +154,17 @@ export function parseGuess(text: string): string | null {
 export interface ChatGuesser {
   id: string;
   name: string;
-  /** tablet clock, ms */
+  /** when the viewer SENT it (YouTube's timestamp): the order of the race, not arrival order */
   at: number;
 }
 export interface ChatRound {
   key: string;
+  heroId?: string;
+  /** the first right answer made the card open on stream (reveal mode 'first') */
+  revealedByChat?: boolean;
+  /** when the card opened on stream before the round was decided: later answers can be copied
+   *  from the stream, so only the ones sent before (plus a few seconds) count */
+  revealedAt?: number;
   openedAt: number;
   closedAt?: number;
   outcome?: string | null;
@@ -158,7 +183,7 @@ export interface ChatRow {
 const POINTS = [3, 2];
 /** the stream's "day": a stream that runs past midnight is still the same stream (cut at 6:00) */
 const streamDay = () => new Date(Date.now() - 6 * 3600e3).toLocaleDateString('sv');
-type Round = ChatRound & { answers: string[]; seen: Set<string> };
+type Round = ChatRound & { answers: string[]; seen: Set<string>; awards?: Record<string, number> };
 let round: Round | null = loadRound(),
   board: { day: string; rows: Record<string, ChatRow> } = loadBoard();
 /** the chat's top runs for the whole stream (all games of the evening), not one game */
@@ -204,9 +229,10 @@ function publishBoard() {
 function publishRound() {
   saveRound();
   if (!round) return;
-  const { answers: _a, seen: _s, ...pub } = round;
+  const { answers: _a, seen: _s, awards: _w, ...pub } = round;
   void _a;
   void _s;
+  void _w;
   // all of them (the stream lists the newest, the tablet's list shows everyone)
   setUi('chat.round', { ...pub, guessers: pub.guessers.slice(0, 300) } satisfies ChatRound);
 }
@@ -222,6 +248,7 @@ export function onChatMessage(author: { id: string; name: string }, text: string
   // (3 s of slack: the tablet's and YouTube's clocks may disagree a little; the stream itself runs
   // 5+ s behind, so nobody in chat has seen the reveal within that window)
   if (sentAt < round.openedAt - 3000 || (round.closedAt && sentAt > round.closedAt + 3000)) return;
+  if (round.revealedAt && sentAt > round.revealedAt + 3000) return;
   if (round.seen.has(author.id)) return;
   round.tries++;
   if (!isRightAnswer(guess, round.answers)) {
@@ -229,17 +256,37 @@ export function onChatMessage(author: { id: string; name: string }, text: string
     return;
   }
   round.seen.add(author.id);
-  const place = round.guessers.length;
-  round.guessers.push({ id: author.id, name: author.name.slice(0, 32), at: Date.now() });
+  // keep the race in the order the messages were SENT: a message that reaches us later but was
+  // written earlier still ranks before (points follow the place, so they are re-dealt)
+  const entry = { id: author.id, name: author.name.slice(0, 32), at: sentAt };
+  let i = round.guessers.length;
+  while (i > 0 && round.guessers[i - 1].at > sentAt) i--;
+  round.guessers.splice(i, 0, entry);
   round.count++;
   if (board.day !== streamDay()) board = { day: streamDay(), rows: {} };
   // the first real viewer to score clears the names typed in the settings' test box
   if (!author.id.startsWith('test-')) for (const id of Object.keys(board.rows)) if (id.startsWith('test-')) delete board.rows[id];
   const row = (board.rows[author.id] ??= { id: author.id, name: author.name, pts: 0, hits: 0, firsts: 0 });
   row.name = author.name.slice(0, 32);
-  row.pts += POINTS[place] ?? 1;
   row.hits++;
-  if (place === 0) row.firsts++;
+  // re-deal this round's points by place (only the entries from `i` on can have moved)
+  round.awards ??= {};
+  round.guessers.forEach((g, place) => {
+    const pts = POINTS[place] ?? 1,
+      had = round!.awards![g.id] ?? 0,
+      r = board.rows[g.id];
+    if (!r || pts === had) return;
+    r.pts += pts - had;
+    if (had === POINTS[0]) r.firsts--;
+    if (pts === POINTS[0]) r.firsts++;
+    round!.awards![g.id] = pts;
+  });
+  // reveal mode "first": the first right answer opens the card on stream at once
+  if (chatConfig().reveal === 'first' && round.heroId && !round.closedAt && !round.revealedByChat) {
+    round.revealedByChat = true;
+    round.revealedAt = sentAt;
+    showToViewers(round.heroId);
+  }
   publishRound();
   publishBoard();
 }
@@ -255,7 +302,7 @@ export function syncChat(session: GameSession | null, screen: Screen) {
       // a new round: give a parked connection (no stream yet, bad key) one more try
       parked = false;
       notLiveTries = 0;
-      round = { key, openedAt: Date.now(), guessers: [], count: 0, tries: 0, answers: answersFor(session.character), seen: new Set() };
+      round = { key, heroId: session.character.id, openedAt: Date.now(), guessers: [], count: 0, tries: 0, answers: answersFor(session.character), seen: new Set(), awards: {} };
       publishRound();
     }
   } else if (round && !round.closedAt && session && round.key === key && (session.phase === 'settled' || session.phase === 'finished')) {
@@ -366,7 +413,9 @@ interface YtPage {
 }
 function take(page: YtPage) {
   if (page.nextPageToken) pageToken = page.nextPageToken;
-  for (const m of page.items ?? []) {
+  // oldest first, so the first to write is the first to score
+  const items = [...(page.items ?? [])].sort((a, b) => (Date.parse(a.snippet?.publishedAt ?? '') || 0) - (Date.parse(b.snippet?.publishedAt ?? '') || 0));
+  for (const m of items) {
     const text = m.snippet?.displayMessage ?? m.snippet?.textMessageDetails?.messageText,
       id = m.authorDetails?.channelId,
       name = m.authorDetails?.displayName;
@@ -545,7 +594,17 @@ async function loop() {
 
 /* ------------------------------------------------------------------ boot (tablet) */
 if (typeof window !== 'undefined' && !isViewer) {
+  // the host showed the hero on stream mid-round ("Show to viewers"): from now on the answer is
+  // visible to everyone, so later chat answers no longer count
+  window.addEventListener('roulette:shown', (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    if (round && round.heroId === id && !round.closedAt && !round.revealedAt) {
+      round.revealedAt = Date.now();
+      publishRound();
+    }
+  });
   setUi('chat.on', chatConfig().on);
+  setUi('chat.reveal', chatConfig().reveal);
   setUi('chat.board', topRows(10));
   publishRound();
   pump();

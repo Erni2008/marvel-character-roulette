@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answersFor, isRightAnswer, jsonObjects, parseGuess, videoIdFrom } from '../src/app/chat';
+import { answerLabel, answersFor, isRightAnswer, jsonObjects, parseGuess, videoIdFrom } from '../src/app/chat';
 import { builtInCharacters } from '../src/domain/game';
 
 describe('chat guesses', () => {
@@ -17,7 +17,12 @@ describe('chat guesses', () => {
     expect(isRightAnswer('человек паук', a)).toBe(true);
     expect(isRightAnswer('Человек-Паук', a)).toBe(true);
     expect(isRightAnswer('spiderman', a)).toBe(true);
-    expect(isRightAnswer('spider man stealth suit', a)).toBe(true);
+    // what is in brackets is never part of the answer
+    expect(isRightAnswer('spider man stealth suit', a)).toBe(false);
+    expect(isRightAnswer('стелс-костюм', a)).toBe(false);
+    expect(isRightAnswer('Человек-паук (Стелс-костюм)', a)).toBe(true);
+    expect(answersFor({ name: 'Crossbones', nameRu: 'Кроссбоунс (Череп и кости)' })).toEqual(['crossbones', 'кроссбоунс']);
+    expect(answerLabel({ name: 'Spider-Man (Stealth Suit)', nameRu: 'Человек-паук (Стелс-костюм)' })).toBe('Человек-паук / Spider-Man');
     expect(isRightAnswer('человек пак', a)).toBe(true);
     expect(isRightAnswer('веном', a)).toBe(false);
     const t = answersFor({ name: 'Thor', nameRu: 'Тор' });
@@ -30,6 +35,7 @@ describe('chat guesses', () => {
       const a = answersFor(c);
       expect(a.length).toBeGreaterThan(0);
       expect(isRightAnswer(c.nameRu ?? c.name, a)).toBe(true);
+      expect(a.some((x) => /[()]/.test(x))).toBe(false);
     }
   });
   it('finds the video in links', () => {

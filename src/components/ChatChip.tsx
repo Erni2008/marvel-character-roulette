@@ -3,7 +3,8 @@ import { AnimatePresence, motion as m } from 'motion/react';
 import { MessageCircle, Trophy } from 'lucide-react';
 import { useShared } from '../app/useShared';
 import type { ChatRound, ChatRow } from '../app/chat';
-import { getChatStatus, subscribeChat } from '../app/chat';
+import { answerLabel, getChatStatus, subscribeChat } from '../app/chat';
+import type { Character } from '../domain/game';
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -14,7 +15,7 @@ const clock = (ms: number) => {
  * Tablet: the chat's progress in the header — who already got this hero (newest first), and once
  * the round is decided, who was first. The stream has the full panel; this is the host's copy.
  */
-export default function ChatChip({ roundKey, settled, t }: { roundKey: string; settled: boolean; t: (en: string, ru: string) => string }) {
+export default function ChatChip({ roundKey, settled, hero, t }: { roundKey: string; settled: boolean; hero?: Character | null; t: (en: string, ru: string) => string }) {
   const [on] = useShared('chat.on', false),
     [r] = useShared<ChatRound | null>('chat.round', null),
     [board] = useShared<ChatRow[]>('chat.board', []),
@@ -69,6 +70,11 @@ export default function ChatChip({ roundKey, settled, t }: { roundKey: string; s
       <AnimatePresence>
         {open && (
           <m.div className="chat-pop" initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.16 }}>
+            {hero && (
+              <p className="cp-answer">
+                {t('Counts as right', 'Засчитывается')}: <b>!г {answerLabel(hero)}</b>
+              </p>
+            )}
             <h4>
               {t('Got this hero', 'Угадали этого героя')} · {guessers.length}
             </h4>

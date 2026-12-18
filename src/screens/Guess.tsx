@@ -178,7 +178,7 @@ export default function Guess() {
           <span className="sc-miss"><X size={15} /> {s.records.filter((r) => r.outcome !== 'correct').length}</span>
           <span className="sc-deck">{t('LEFT IN DECK', 'ОСТАЛОСЬ')} {deckRemaining(game.characters, s.used ?? [])}</span>
         </div>
-        {!isViewer && <ChatChip roundKey={key} settled={isSettled} t={t} />}
+        {!isViewer && <ChatChip roundKey={key} settled={isSettled} hero={s.character} t={t} />}
         {!settings.stream && (
           <button className="guess-settings" aria-label={t('Game settings', 'Настройки игры')} onClick={openSettings}>
             <Settings2 size={18} />
