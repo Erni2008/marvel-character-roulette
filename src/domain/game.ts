@@ -292,12 +292,12 @@ export function resumeHeld(s: GameSession, id: string, elapsed: number, duration
   if (s.phase === 'guessing' && s.character) {
     const swapped = [...held];
     swapped[i] = { character: s.character, elapsed };
-    return { ...s, held: swapped, character: target.character, elapsed: target.elapsed, runningAt: now, outcome: null };
+    return { ...s, held: swapped, character: target.character, elapsed: target.elapsed, runningAt: now, outcome: null, draw: (s.draw ?? 0) + 1 };
   }
   if (s.phase === 'settled') {
     const next = advanceRound(s, duration);
     if (next.phase === 'finished') return next;
-    return { ...next, held: held.filter((_, k) => k !== i), character: target.character, phase: 'guessing', elapsed: target.elapsed, runningAt: now };
+    return { ...next, held: held.filter((_, k) => k !== i), character: target.character, phase: 'guessing', elapsed: target.elapsed, runningAt: now, draw: (next.draw ?? 0) + 1 };
   }
   return s;
 }

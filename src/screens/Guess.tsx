@@ -45,7 +45,8 @@ export default function Guess() {
     settle('correct', remaining(), key);
   }, [timer, settle, key]);
   // per hero, not per round: after "Later" the next hero has the same round number
-  const uiKey = `${key}:${s.character?.id ?? ''}`;
+  // (and per draw: a hero put aside and brought back is a fresh start for this screen)
+  const uiKey = `${key}:${s.draw ?? 0}:${s.character?.id ?? ''}`;
   const [exit, setExit] = useShared<null | 'miss' | 'later'>(`guess.exit:${uiKey}`, null);
   // OBS mirror: the 'not guessed' sound is played by the tablet's action, so play it here on the mirrored exit
   useEffect(() => {
