@@ -287,7 +287,7 @@ export default function Guess() {
             <Flag size={14} /> {t('FINISH & RESULTS', 'ЗАВЕРШИТЬ И ИТОГИ')}
           </button>
         </m.div>
-        <m.div variants={rise}>
+        <m.div variants={rise} className="held-row">
           <HeldTray
             held={s.held ?? []}
             t={t}
@@ -295,6 +295,17 @@ export default function Guess() {
             onOpen={() => timer.pause()}
             onResume={(heroId) => game.resumeHeld(heroId, timer.measure())}
           />
+          {/* phones: the timer moves into the header and its "finish" button with it — this one stays */}
+          <button
+            type="button"
+            className="finish-mobile"
+            onClick={() => {
+              timer.pause();
+              game.finish(isSettled ? s.remaining : remaining());
+            }}
+          >
+            <Flag size={15} /> {t('RESULTS', 'ИТОГИ')}
+          </button>
         </m.div>
         <m.div variants={rise} className="guess-controls">
           <MetallicButton tone="red" shape="tile" className="remove-control wrong-control" onClick={skip} disabled={isSettled} aria-label={t('Not guessed', 'Не угадал')}>

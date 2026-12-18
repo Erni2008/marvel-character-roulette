@@ -129,6 +129,9 @@ export default function Home() {
           <span>{t('GUESS THE CHARACTER', 'УГАДАЙ ПЕРСОНАЖА')}</span>
           <i />
         </m.div>
+        <m.div className="ts-credit" {...rise(0.55, 8)}>
+          made by <b>ERNI</b>
+        </m.div>
       </div>
       <m.div className="home-actions" {...rise(0.6)}>
         <MetallicButton className="play-button" onClick={() => navigate('modes')}>
